@@ -13,6 +13,27 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than our code, so they get their own cached chunk
+        // and keep the app chunk under Vite's 500 kB warning.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/,
+            },
+            {
+              name: 'data',
+              test: /node_modules[\\/](zod|@tanstack|axios|react-hook-form|@hookform)[\\/]/,
+            },
+            { name: 'vendor', test: /node_modules[\\/].*\.m?js$/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     // Testing Library's automatic cleanup relies on test globals.

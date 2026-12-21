@@ -1,7 +1,5 @@
 import axios from 'axios'
 import { STORAGE_KEY } from '@/domain/constants.js'
-import { createMockAdapter } from '@/mocks/adapter.js'
-import { resetDemoDb } from '@/mocks/db.js'
 
 const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true') === 'true'
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api'
@@ -47,14 +45,26 @@ export function clearToken() {
 }
 
 /** Resets demo database in Phase 1 mock mode so components never import mocks/. */
-export function resetMockDemoData() {
+export async function resetMockDemoData() {
   if (!USE_MOCK) return
+  const { resetDemoDb } = await import('@/mocks/db.js')
   resetDemoDb()
+}
+
+// The mock layer (seed data, handlers) loads on the first request instead of in the
+// main bundle, so Phase 3 can drop it without touching anything else (README §11).
+let mockAdapter = null
+async function lazyMockAdapter(config) {
+  if (!mockAdapter) {
+    const { createMockAdapter } = await import('@/mocks/adapter.js')
+    mockAdapter = createMockAdapter()
+  }
+  return mockAdapter(config)
 }
 
 export const http = axios.create({
   baseURL: BASE_URL,
-  adapter: USE_MOCK ? createMockAdapter() : undefined,
+  adapter: USE_MOCK ? lazyMockAdapter : undefined,
 })
 
 http.interceptors.request.use((config) => {
