@@ -27,7 +27,8 @@ describe('app setup (P2-01)', () => {
   })
 
   it('returns 404 in the envelope for an unknown route', async () => {
-    const res = await request(app).get('/api/nope')
+    // Unknown paths under /api need a login first (401), so test one outside /api.
+    const res = await request(app).get('/nope')
     expect(res.status).toBe(404)
     expect(res.body.error).toMatchObject({ code: 'NOT_FOUND' })
   })

@@ -9,6 +9,8 @@ import { config } from '../config.js'
 export const SESSION_COOKIE = 'campusfix_session'
 const SESSION_DAYS = 7
 const SESSION_MS = SESSION_DAYS * 24 * 60 * 60 * 1000
+// Only this algorithm is accepted, so a token cannot pick a weaker one (alg confusion).
+const JWT_ALGORITHM = 'HS256'
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -20,6 +22,7 @@ const cookieOptions = () => ({
 /** The token carries the user id and their tokenVersion; logout raises the version. */
 export function signSession(user) {
   return jwt.sign({ sub: user.id, ver: user.tokenVersion }, config.jwtSecret, {
+    algorithm: JWT_ALGORITHM,
     expiresIn: `${SESSION_DAYS}d`,
   })
 }
@@ -28,7 +31,7 @@ export function signSession(user) {
 export function readSession(token) {
   if (!token) return null
   try {
-    return jwt.verify(token, config.jwtSecret)
+    return jwt.verify(token, config.jwtSecret, { algorithms: [JWT_ALGORITHM] })
   } catch {
     return null
   }
