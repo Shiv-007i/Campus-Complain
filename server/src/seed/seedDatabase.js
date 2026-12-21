@@ -40,17 +40,26 @@ export async function seedDatabase(prisma, now = new Date()) {
       await tx.category.createMany({
         data: CATEGORIES.map(({ id, name, icon }) => ({ id, name, icon })),
       })
-      for (const block of data.locations) {
+      for (const [position, block] of data.locations.entries()) {
         await tx.block.create({
           data: {
             id: block.id,
+            position,
             code: block.code,
             name: block.name,
             floors: {
-              create: block.floors.map((floor) => ({
+              create: block.floors.map((floor, floorPos) => ({
                 id: floor.id,
+                position: floorPos,
                 label: floor.label,
-                rooms: { create: floor.rooms.map(({ id, code, name }) => ({ id, code, name })) },
+                rooms: {
+                  create: floor.rooms.map(({ id, code, name }, roomPos) => ({
+                    id,
+                    code,
+                    name,
+                    position: roomPos,
+                  })),
+                },
               })),
             },
           },

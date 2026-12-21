@@ -102,27 +102,30 @@ model Category {
 }
 
 model Block {
-  id     String  @id
-  code   String  @unique
-  name   String
-  floors Floor[]
+  id       String  @id
+  position Int     @default(0) // display order from the location list (§7.3)
+  code     String  @unique
+  name     String
+  floors   Floor[]
 }
 
 model Floor {
-  id      String @id
-  label   String
-  blockId String
-  block   Block  @relation(fields: [blockId], references: [id])
-  rooms   Room[]
+  id       String @id
+  position Int    @default(0)
+  label    String
+  blockId  String
+  block    Block  @relation(fields: [blockId], references: [id])
+  rooms    Room[]
 }
 
 model Room {
-  id      String  @id
-  code    String  @unique
-  name    String
-  floorId String
-  floor   Floor   @relation(fields: [floorId], references: [id])
-  issues  Issue[]
+  id       String  @id
+  position Int     @default(0)
+  code     String  @unique
+  name     String
+  floorId  String
+  floor    Floor   @relation(fields: [floorId], references: [id])
+  issues   Issue[]
 }
 
 model Issue {

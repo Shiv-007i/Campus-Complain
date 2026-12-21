@@ -59,7 +59,11 @@ export const loginSchema = z.object({
     .string({ error: 'Enter your roll number or staff ID' })
     .trim()
     .refine(isLoginIdentifier, 'Enter a 13-digit roll number or a staff ID such as CRD-001'),
-  password: z.string({ error: 'Enter your password' }).min(1, 'Enter your password'),
+  // bcrypt reads only the first 72 bytes, so a cap keeps huge inputs from costing CPU.
+  password: z
+    .string({ error: 'Enter your password' })
+    .min(1, 'Enter your password')
+    .max(200, 'Password is too long'),
 })
 
 // ── Report an issue (§7.1) and edit it while REPORTED (§7.6) ─────────────────

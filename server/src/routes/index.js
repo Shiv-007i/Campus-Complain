@@ -1,5 +1,7 @@
 import { Router } from 'express'
+import { requireAuth } from '../middleware/auth.js'
 import { authRouter } from './auth.js'
+import { referenceRouter } from './reference.js'
 
 /** Everything under /api. Each resource adds its own router here. */
 export const apiRouter = Router()
@@ -8,3 +10,7 @@ apiRouter.get('/health', (_req, res) => {
   res.json({ data: { status: 'ok' } })
 })
 apiRouter.use('/auth', authRouter)
+
+// Every route below needs a signed-in user (§11 rule 3).
+apiRouter.use(requireAuth)
+apiRouter.use(referenceRouter)
