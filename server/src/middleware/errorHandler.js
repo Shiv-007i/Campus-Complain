@@ -1,0 +1,42 @@
+import { ERROR_CODE } from '@/domain/constants.js'
+import { ApiError, SERVER_ERROR_CODE } from '../http/errors.js'
+
+/** Any request that matched no route. */
+export function notFoundHandler(req, _res, next) {
+  next(new ApiError(404, ERROR_CODE.NOT_FOUND, `No route for ${req.method} ${req.path}.`))
+}
+
+const envelope = (code, message, fields) => ({
+  error: fields ? { code, message, fields } : { code, message },
+})
+
+/**
+ * Last middleware: every error leaves the server in the §12 envelope.
+ * Express 5 sends errors thrown in async handlers here too.
+ */
+// Express recognises an error handler by its 4 arguments, so _next must stay.
+export function errorHandler(err, _req, res, _next) {
+  if (err instanceof ApiError) {
+    return res.status(err.status).json(envelope(err.code, err.message, err.fields))
+  }
+  // Errors raised by express.json() while reading the body.
+  if (err.type === 'entity.parse.failed') {
+    return res
+      .status(400)
+      .json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request body is not valid JSON.'))
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request is too large.'))
+  }
+
+  // Unexpected: log it here, but never send internals (stack, SQL) to the client.
+  console.error(err)
+  return res
+    .status(500)
+    .json(
+      envelope(
+        SERVER_ERROR_CODE.SERVER_ERROR,
+        'Something went wrong on the server. Please try again.',
+      ),
+    )
+}

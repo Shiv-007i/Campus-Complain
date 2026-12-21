@@ -77,3 +77,15 @@ Decision: keep the letter roll and line trace on buttons and the pen underline o
 ## D-019 · 2026-12-22 · Phase 1 approved; Phase 2 starts
 Context: owner: "i approve of phase 1 and move to phase 2".
 Decision: P1-30 ticked. The current phase is now Phase 2 (backend). Approved by owner.
+
+## D-020 · 2026-12-22 · Phase 2 runs as one continuous pass
+Context: owner: "complete the phase 2 in one go use sub agents to test and run the website on the go and if you want to change anything just ask me and come back to me when whole phase 2 is done".
+Decision: the agent works P2-01 to P2-09 in order without stopping between items. Each item still gets its own commit and push (§17). After an item, a reviewer and tester subagent checks the code and runs the server. The agent comes back to the owner for real decisions and at P2-10. This replaces the start-of-phase proposal step (§1.2) for Phase 2 only. Approved by owner.
+
+## D-021 · 2026-12-22 · Phase 2 infrastructure
+Context: owner chose from the options offered.
+Decision: PostgreSQL runs in Docker on the owner's PC (docker compose in the repo; Neon comes at deploy time, Phase 5). Uploaded photos are saved to local disk in `server/uploads` (git-ignored); Cloudinary comes at deploy time. Prisma is pinned to version 6 (the classic client without driver adapters; simpler to explain). `cookie-parser` (reads the JWT cookie), `jsonwebtoken` (JWT), `supertest` (P2-09) are added as the official helpers for the §9.2 stack. Approved by owner.
+
+## D-022 · 2026-12-22 · The server imports the client's domain rules
+Context: owner: "do what you feel right i got no idea" (asked whether to share rules via React or a shared folder).
+Decision: the website stays React; the server is Express (§9.2). `server/` imports `client/src/domain/*.js` directly (pure JS, no React), so every business rule exists in one place. A small Node resolve hook maps the `@/` alias to `client/src`. Approved by owner.

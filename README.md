@@ -1100,8 +1100,10 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 ### Phase 2: Backend ← **current**
 
-- [ ] P2-01 Express app setup: structure, helmet, CORS, rate limiting, error handler.
-- [ ] P2-02 Prisma schema (§20), first migration, seed script that reuses the Phase 1 generators.
+Run as one continuous pass (D-020): items in order, one commit each, a reviewer and tester subagent after each item.
+
+- [x] P2-01 Express app setup: structure, helmet, CORS, rate limiting, error handler.
+- [ ] 🔄 P2-02 Prisma schema (§20), first migration, seed script that reuses the Phase 1 generators.
 - [ ] P2-03 Auth: login, me, logout, bcrypt, JWT in an httpOnly cookie.
 - [ ] P2-04 Categories and locations endpoints.
 - [ ] P2-05 Issues: list, detail, create with Multer photo upload, edit.
