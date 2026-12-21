@@ -25,10 +25,7 @@ export function handleStudentDashboard(db, viewer, now = new Date()) {
     (i) => !isTerminal(i.status) && getDeadlineInfo(i, now)?.state === DEADLINE_STATE.OVERDUE,
   ).length
   const closedThisMonth = mine.filter(
-    (i) =>
-      i.status === S.CLOSED &&
-      i.closedAt &&
-      new Date(i.closedAt).getTime() >= monthStart,
+    (i) => i.status === S.CLOSED && i.closedAt && new Date(i.closedAt).getTime() >= monthStart,
   ).length
 
   const attention = []
@@ -105,9 +102,7 @@ export function handleCoordinatorDashboard(db, viewer, now = new Date()) {
     (i) => !isTerminal(i.status) && getDeadlineInfo(i, now)?.state === DEADLINE_STATE.OVERDUE,
   )
 
-  const unackedEscByIssue = new Set(
-    db.escalations.filter((e) => !e.ackAt).map((e) => e.issueId),
-  )
+  const unackedEscByIssue = new Set(db.escalations.filter((e) => !e.ackAt).map((e) => e.issueId))
   const escalated = scoped
     .filter((i) => !isTerminal(i.status) && unackedEscByIssue.has(i.id))
     .sort(
@@ -119,8 +114,7 @@ export function handleCoordinatorDashboard(db, viewer, now = new Date()) {
 
   const todayCutoff = now.getTime() - DAY_MS
   const resolvedToday = scoped.filter(
-    (i) =>
-      i.resolvedAt && new Date(i.resolvedAt).getTime() >= todayCutoff,
+    (i) => i.resolvedAt && new Date(i.resolvedAt).getTime() >= todayCutoff,
   ).length
 
   const categories = db.categories.filter((c) =>
@@ -151,9 +145,8 @@ export function handleCoordinatorDashboard(db, viewer, now = new Date()) {
       identifier: member.identifier,
       name: member.name,
       trade: member.trade,
-      openAssignments: db.issues.filter(
-        (i) => i.assigneeId === member.id && !isTerminal(i.status),
-      ).length,
+      openAssignments: db.issues.filter((i) => i.assigneeId === member.id && !isTerminal(i.status))
+        .length,
     }))
 
   return ok({

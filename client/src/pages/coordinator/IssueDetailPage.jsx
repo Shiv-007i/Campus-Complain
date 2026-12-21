@@ -57,7 +57,10 @@ export default function CoordinatorIssueDetailPage() {
   if (isError || !issue) {
     return (
       <div className="flex flex-col gap-4">
-        <Link to={ROUTES.COORDINATOR_ISSUES} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent">
+        <Link
+          to={ROUTES.COORDINATOR_ISSUES}
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent"
+        >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Issue queue
         </Link>
@@ -107,7 +110,10 @@ export default function CoordinatorIssueDetailPage() {
         {issue.duplicateOfCode && (
           <p className="mt-3 text-sm text-ink-2">
             Duplicate of{' '}
-            <Link to={coordinatorIssuePath(issue.duplicateOfCode)} className="font-mono text-accent underline">
+            <Link
+              to={coordinatorIssuePath(issue.duplicateOfCode)}
+              className="font-mono text-accent underline"
+            >
               {issue.duplicateOfCode}
             </Link>
             .
@@ -168,7 +174,9 @@ export default function CoordinatorIssueDetailPage() {
               <div>
                 <dt className="text-sm text-ink-2">Assigned to</dt>
                 <dd className="text-ink">
-                  {issue.assignee ? `${issue.assignee.name} · ${issue.assignee.trade}` : 'Unassigned'}
+                  {issue.assignee
+                    ? `${issue.assignee.name} · ${issue.assignee.trade}`
+                    : 'Unassigned'}
                 </dd>
               </div>
               <div>

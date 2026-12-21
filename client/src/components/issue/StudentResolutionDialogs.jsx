@@ -4,13 +4,7 @@ import Dialog from '@/components/ui/Dialog.jsx'
 import FileDrop from '@/components/ui/FileDrop.jsx'
 import FormField from '@/components/ui/FormField.jsx'
 import Textarea from '@/components/ui/Textarea.jsx'
-import {
-  ACTION,
-  ESCALATION,
-  PHOTO_LIMITS,
-  REOPEN,
-  TEXT_LIMITS,
-} from '@/domain/constants.js'
+import { ACTION, ESCALATION, PHOTO_LIMITS, REOPEN, TEXT_LIMITS } from '@/domain/constants.js'
 import { TRANSITION_SCHEMAS, escalationSchema, toFieldErrors } from '@/domain/schemas.js'
 import { downscaleImage } from '@/utils/downscaleImage.js'
 
@@ -168,8 +162,8 @@ export default function StudentResolutionDialogs({
       >
         <form onSubmit={submitReopen} className="flex flex-col gap-4" noValidate>
           <p className="text-sm text-ink-2">
-            This returns the issue to the same assignee. You have reopened it{' '}
-            {issue.reopenCount} of {REOPEN.MAX_COUNT} allowed times.
+            This returns the issue to the same assignee. You have reopened it {issue.reopenCount} of{' '}
+            {REOPEN.MAX_COUNT} allowed times.
           </p>
           <FormField
             label="What is still wrong?"

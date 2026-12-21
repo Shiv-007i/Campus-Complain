@@ -2,10 +2,7 @@ import { AxiosError } from 'axios'
 import { ERROR_CODE } from '@/domain/constants.js'
 import { getDb } from '@/mocks/db.js'
 import { handleLogin, handleLogout, handleMe } from '@/mocks/handlers/auth.js'
-import {
-  handleCoordinatorDashboard,
-  handleStudentDashboard,
-} from '@/mocks/handlers/dashboard.js'
+import { handleCoordinatorDashboard, handleStudentDashboard } from '@/mocks/handlers/dashboard.js'
 import {
   handleAckEscalation,
   handleAddComment,
@@ -19,11 +16,7 @@ import {
   handleToggleMeToo,
   handleTransition,
 } from '@/mocks/handlers/issues.js'
-import {
-  handleGetCategories,
-  handleGetLocations,
-  handleGetStaff,
-} from '@/mocks/handlers/meta.js'
+import { handleGetCategories, handleGetLocations, handleGetStaff } from '@/mocks/handlers/meta.js'
 import {
   handleGetNotifications,
   handleMarkAllRead,
@@ -61,7 +54,7 @@ function extractBearer(headers = {}) {
   const raw =
     typeof headers.get === 'function'
       ? headers.get('Authorization')
-      : headers.Authorization ?? headers.authorization
+      : (headers.Authorization ?? headers.authorization)
   if (!raw || typeof raw !== 'string') return null
   const match = /^Bearer\s+(.+)$/i.exec(raw.trim())
   return match ? match[1] : null
@@ -122,7 +115,14 @@ async function routeRequest({ method, path, params, body, token, now }) {
     return handleGetEscalationEligibility(db, viewer, decodeURIComponent(m[1]), now)
   }
   if ((m = /^\/issues\/([^/]+)\/escalations\/([^/]+)\/ack$/.exec(path)) && method === 'POST') {
-    return handleAckEscalation(db, viewer, decodeURIComponent(m[1]), decodeURIComponent(m[2]), body, now)
+    return handleAckEscalation(
+      db,
+      viewer,
+      decodeURIComponent(m[1]),
+      decodeURIComponent(m[2]),
+      body,
+      now,
+    )
   }
   if ((m = /^\/issues\/([^/]+)\/escalations$/.exec(path)) && method === 'POST') {
     return handleEscalate(db, viewer, decodeURIComponent(m[1]), body, now)

@@ -107,7 +107,15 @@ describe('createSeedData', () => {
     const mine = issues.filter((i) => i.reporterId === aarav.id)
     expect(mine).toHaveLength(7)
 
-    const [freshReported, overdueReported, dueSoonAssigned, cooldownInProgress, resolved, closed, dupRejected] = mine
+    const [
+      freshReported,
+      overdueReported,
+      dueSoonAssigned,
+      cooldownInProgress,
+      resolved,
+      closed,
+      dupRejected,
+    ] = mine
 
     expect(freshReported.status).toBe(S.REPORTED)
     expect(getDeadlineInfo(freshReported, NOW).state).toBe(DEADLINE_STATE.ON_TRACK)

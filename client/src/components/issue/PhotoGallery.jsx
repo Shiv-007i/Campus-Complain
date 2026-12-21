@@ -21,7 +21,10 @@ function PhotoFrame({ photo, categoryId, alt, className }) {
     <img
       src={photo.url}
       alt={alt}
-      className={clsx('aspect-[4/3] w-full border border-rule bg-surface-2 object-cover', className)}
+      className={clsx(
+        'aspect-[4/3] w-full border border-rule bg-surface-2 object-cover',
+        className,
+      )}
     />
   )
 }

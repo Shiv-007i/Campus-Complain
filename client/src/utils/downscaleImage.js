@@ -27,9 +27,8 @@ export async function downscaleImage(file) {
           resolve(file)
           return
         }
-        const scale = longEdge > PHOTO_LIMITS.MAX_LONG_EDGE_PX
-          ? PHOTO_LIMITS.MAX_LONG_EDGE_PX / longEdge
-          : 1
+        const scale =
+          longEdge > PHOTO_LIMITS.MAX_LONG_EDGE_PX ? PHOTO_LIMITS.MAX_LONG_EDGE_PX / longEdge : 1
         const targetWidth = Math.max(1, Math.round(width * scale))
         const targetHeight = Math.max(1, Math.round(height * scale))
         const canvas = document.createElement('canvas')

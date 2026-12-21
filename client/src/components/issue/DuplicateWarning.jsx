@@ -20,8 +20,9 @@ export default function DuplicateWarning({ issues, categoryName, roomLabel, onMe
       className="mt-4 rounded-md border border-warning bg-surface p-4"
     >
       <p className="text-sm font-medium text-ink">
-        {issues.length} open {issues.length === 1 ? 'report already exists' : 'reports already exist'}{' '}
-        for {roomLabel} · {categoryName}.
+        {issues.length} open{' '}
+        {issues.length === 1 ? 'report already exists' : 'reports already exist'} for {roomLabel} ·{' '}
+        {categoryName}.
       </p>
       <p className="mt-1 text-xs text-ink-2">
         If yours is the same problem, add “Me too” instead of creating a duplicate. You can still

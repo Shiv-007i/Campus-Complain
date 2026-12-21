@@ -35,9 +35,7 @@ export async function editIssue(codeOrId, patch) {
 }
 
 export async function transitionIssue(codeOrId, payload) {
-  return unwrapData(
-    await http.post(`/issues/${encodeURIComponent(codeOrId)}/transitions`, payload),
-  )
+  return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/transitions`, payload))
 }
 
 export async function getEscalationEligibility(codeOrId) {
@@ -62,9 +60,7 @@ export async function ackEscalation(codeOrId, escId, note) {
 }
 
 export async function addComment(codeOrId, body) {
-  return unwrapData(
-    await http.post(`/issues/${encodeURIComponent(codeOrId)}/comments`, { body }),
-  )
+  return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/comments`, { body }))
 }
 
 export async function toggleMeToo(codeOrId) {

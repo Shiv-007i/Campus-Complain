@@ -1,9 +1,4 @@
-import {
-  EVENT_TYPE as E,
-  NOTIFICATION_TYPE as N,
-  ROLE,
-  SYSTEM_ROLE,
-} from '@/domain/constants.js'
+import { EVENT_TYPE as E, NOTIFICATION_TYPE as N, ROLE, SYSTEM_ROLE } from '@/domain/constants.js'
 import { isCategoryCoordinator } from '@/domain/actors.js'
 
 export const publicUser = (user) => {
@@ -13,9 +8,7 @@ export const publicUser = (user) => {
 }
 
 export const actorSummary = (user) =>
-  user === SYSTEM_ROLE
-    ? { role: SYSTEM_ROLE }
-    : { id: user.id, name: user.name, role: user.role }
+  user === SYSTEM_ROLE ? { role: SYSTEM_ROLE } : { id: user.id, name: user.name, role: user.role }
 
 export function findIssue(db, idOrCode) {
   return db.issues.find((i) => i.id === idOrCode || i.code === idOrCode) ?? null
@@ -54,9 +47,7 @@ export function decorateIssue(db, issue, viewer) {
     affectedCount: issueAffected.length,
     viewerAffected,
     categoryName: category?.name ?? issue.categoryId,
-    assignee: assignee
-      ? { id: assignee.id, name: assignee.name, trade: assignee.trade }
-      : null,
+    assignee: assignee ? { id: assignee.id, name: assignee.name, trade: assignee.trade } : null,
     duplicateOfCode: duplicateOf?.code ?? null,
     escalations,
   }
