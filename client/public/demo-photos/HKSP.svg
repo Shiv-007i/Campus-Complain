@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Demo photo - Housekeeping and Sanitation">
+  <rect width="640" height="480" fill="#EFEBE3"/>
+  <rect x="24" y="24" width="592" height="432" fill="none" stroke="#DAD4C8" stroke-width="2"/>
+  <path d="M320 162 L338 222 L398 240 L338 258 L320 318 L302 258 L242 240 L302 222 Z" fill="none" stroke="#6B675E" stroke-width="8" stroke-linejoin="round"/>
+  <text x="320" y="384" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#4A4740">Demo photo · Housekeeping and Sanitation</text>
+</svg>

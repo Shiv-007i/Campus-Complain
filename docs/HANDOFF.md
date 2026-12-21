@@ -1,15 +1,12 @@
 # Handoff
-Updated: 2026-12-21 23:48 IST · Agent: Antigravity
+Updated: 2026-12-21 23:50 IST · Agent: Antigravity
 
-Working on: P1-12 Seed data generators (§8). P1-11 done and ticked; its hash goes on its README line in the next commit (D-002).
-Done so far: P1-01 to P1-11. P1-11 completed the issue components in `client/src/components/issue/`:
-- New: `IssueRow.jsx` (semantic `<tr>` with row-header code, status, priority, SLA meter, escalation mark, optional reporter), `IssueCard.jsx` (mobile/dashboard card with the same domain marks), `LocationPicker.jsx` (cascading Block → Floor → Room using `FormField` render prop, `Select`, and `formatLocationLabel`), `PhotoGallery.jsx` (responsive thumbnails, `PhotoPlaceholder` fallback for `demo:` URLs, keyboard-navigable `Dialog`).
-- Reused existing drafts: `StatusBadge`, `PriorityMark`, `DeadlineMeter`, `IssueTimeline` (with hollow future steps), `EscalationPanel` (driven by `domain/escalation.js`).
-- `/_design`: added `IssueComponentsSheet.jsx` showcasing all new and interactive issue components.
-- Tests: `LocationPicker.test.jsx`, `PhotoGallery.test.jsx`, `IssueDisplay.test.jsx` (8 new; 194 total passing).
-Not done yet: P1-12 (seed data generators), P1-13 (mock layer), P1-14 (services & hooks), then Phase 1b (student pages), Phase 1c (coordinator pages), Phase 1d (sign-off).
-Uncommitted files: none after P1-11 commit. `.claude/` and `client/.env` are local only: never commit them.
-Checks last run (23:48 IST): lint ✓ (0 warnings), test ✓ (194), build ✓. Browser visual check pending for P1-11+ (will be done in Phase 1d or when verifying pages).
-Push status: previously failed with `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)`; will check on commit without changing git config.
-Next step: build P1-12 seed data generators (`client/src/mocks/data/` + `client/public/demo-photos/`) with deterministic PRNG and §8.2/§8.3 tests.
-Watch out: `FormField` uses a render-prop (`children(field)`). Tests do not use `@testing-library/jest-dom`; use standard Vitest matchers. Never commit `.claude/` or `client/.env`.
+Working on: P1-13 Mock API layer. P1-12 done and ticked; its hash goes on its README line in the next commit (D-002).
+Done so far: P1-01 to P1-12. P1-12 added deterministic seeded demo data (`campusfix-2026`) in `client/src/mocks/data/`:
+- `random.js` (FNV-1a + mulberry32 PRNG), `categories.js`, `locations.js` (10 blocks per §7.3 with `buildLocationIndex`), `users.js` (85 students + 5 coordinators + 10 staff + 1 admin), `issueTemplates.js` (53 unique templates), `issues.js` (60 unique issues including exact 7 curated issues for Aarav Mehta `2599900000001`), `seed.js`, and 7 neutral SVG placeholders in `client/public/demo-photos/`.
+- `seed.test.js` proves determinism, exact user counts/uniqueness, every §8.2 minimum, and Aarav's exact 7 §8.3 issues + 2 unread notifications + 1 "Me too".
+Not done yet: P1-13 (mock db + adapter + handlers), P1-14 (services + hooks), Phase 1b (student pages), Phase 1c (coordinator pages), Phase 1d (sign-off).
+Uncommitted files: none after P1-12 commit. `.claude/` and `client/.env` are local only: never commit them.
+Checks last run (23:50 IST): lint ✓ (0 warnings), test ✓ (198), build ✓, manual n/a.
+Next step: build P1-13 (`client/src/mocks/db.js`, `adapter.js`, `handlers/*.js`) implementing all §12.1 endpoints, auth, validation, permissions, lazy auto-close and localStorage persistence.
+Watch out: Never commit `.claude/` or `client/.env`. Always pass `now` when testing time-dependent rules.

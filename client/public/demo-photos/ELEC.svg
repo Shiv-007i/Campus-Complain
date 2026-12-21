@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Demo photo - Electrical">
+  <rect width="640" height="480" fill="#EFEBE3"/>
+  <rect x="24" y="24" width="592" height="432" fill="none" stroke="#DAD4C8" stroke-width="2"/>
+  <polygon points="336,156 276,252 322,252 304,324 364,228 318,228" fill="none" stroke="#6B675E" stroke-width="8" stroke-linejoin="round"/>
+  <text x="320" y="384" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#4A4740">Demo photo · Electrical</text>
+</svg>
