@@ -3,7 +3,7 @@ Updated: 2026-12-22 04:10 IST · Agent: Claude Code
 
 **Claude Code is leading (D-016). `docs/BRIEF.md` is ON HOLD: implementing agents do not start it unless its status says READY FOR IMPLEMENTER. Its round 1 is done by Claude Code (12d1485, bfaea1b).**
 
-Working on: P2-03 Auth. Done: P2-01, P2-02 (Prisma 6 schema, migration init, seed from the Phase 1 generators; Postgres in Docker on port 5434 because printer_project uses 5432/5433). Run: docker compose up -d; cd server; npm run db:migrate; npm run db:seed; npm run dev. Tests use database campusfix_test.
+Working on: P2-04 Categories and locations. Done: P2-01, P2-02, P2-03 (bcrypt login, JWT in httpOnly cookie campusfix_session, logout raises User.tokenVersion; login body returns { user } only, no token: Phase 3 client services must stop sending Bearer) (Prisma 6 schema, migration init, seed from the Phase 1 generators; Postgres in Docker on port 5434 because printer_project uses 5432/5433). Run: docker compose up -d; cd server; npm run db:migrate; npm run db:seed; npm run dev. Tests use database campusfix_test.
 Done so far: P1-01 to P1-27 and P1-27b. BRIEF round 1 done: long pages split into page-local parts (`pages/student/{issue,report,dashboard}/`, `pages/coordinator/issue/` with one dialog per action on `ActionForm`), the old `components/issue/CoordinatorActionDialogs.jsx` removed (12d1485). Pages and the mock layer load lazily and vendor code is split into react/data/vendor chunks; largest chunk 316 kB, no size warning (bfaea1b).
 Not done yet: P1-30 owner approval. StudentResolutionDialogs.jsx is 210 lines (split when next touched).
 Uncommitted files: none. `.claude/` and `client/.env` are local only: never commit them.
