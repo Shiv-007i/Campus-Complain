@@ -1064,9 +1064,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* the layout follows the §14.5 breakpoints; the bell shows the unread count; "Reset demo data" appears only in demo mode.
 - [x] P1-17 Student dashboard. (f73ed67)
   - *Done when:* every block in the §13.1 student dashboard spec is present, with loading, empty and error states.
-- [x] P1-18 Report issue form: validation, mandatory photos, cascading location, duplicate panel and "Me too", success screen.
+- [x] P1-18 Report issue form: validation, mandatory photos, cascading location, duplicate panel and "Me too", success screen. (7cb663c)
   - *Done when:* every §7 rule holds (fields, photo rules and downscaling, duplicate panel, the 5-open-reports limit), the first invalid field gets focus, unsaved changes are confirmed before leaving, and the success screen matches §13.1.
-- [ ] P1-19 My complaints: tabs, filters in the URL, table on desktop and cards on mobile, pagination.
+- [x] P1-19 My complaints: tabs, filters in the URL, table on desktop and cards on mobile, pagination.
   - *Done when:* tabs, filters, search and sort match §13.1 and live in the URL; Back restores them; 20 per page.
 - [ ] P1-20 Issue detail: gallery, details, timeline, actions panel, comments.
   - *Done when:* the page matches §13.1; the actions panel shows only what `getAvailableActions()` returns; other students' issues hide the reporter (§3.1).
