@@ -75,6 +75,17 @@ function hydrate(now = new Date()) {
   return { ...seeded, tokens: {} }
 }
 
+// Set when a write to localStorage fails (usually the ~5 MB quota, photos are stored
+// inline). The adapter turns it into an error so a change is never lost silently.
+let saveFailed = false
+
+/** True if a save failed since the last call; clears the flag. */
+export function takeSaveFailure() {
+  const failed = saveFailed
+  saveFailed = false
+  return failed
+}
+
 export function saveDb(db = memoryDb) {
   if (!db) return
   const store = safeStorage()
@@ -82,7 +93,7 @@ export function saveDb(db = memoryDb) {
   try {
     store.setItem(STORAGE_KEY.MOCK_DB, JSON.stringify(db))
   } catch {
-    // Ignore storage quota errors in restricted browsing modes.
+    saveFailed = true
   }
 }
 

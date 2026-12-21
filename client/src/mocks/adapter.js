@@ -1,6 +1,6 @@
 import { AxiosError } from 'axios'
 import { ERROR_CODE } from '@/domain/constants.js'
-import { getDb } from '@/mocks/db.js'
+import { getDb, takeSaveFailure } from '@/mocks/db.js'
 import { handleLogin, handleLogout, handleMe } from '@/mocks/handlers/auth.js'
 import { handleCoordinatorDashboard, handleStudentDashboard } from '@/mocks/handlers/dashboard.js'
 import {
@@ -163,7 +163,8 @@ export function createMockAdapter({ latencyMs = DEFAULT_LATENCY, getNow = () => 
     const params = parseQuery(config.url, config.params)
     const body = parseBody(config.data)
     const token = extractBearer(config.headers)
-    const { status, body: payload } = await routeRequest({
+    takeSaveFailure() // start each request with a clean flag
+    let { status, body: payload } = await routeRequest({
       method,
       path,
       params,
@@ -171,6 +172,14 @@ export function createMockAdapter({ latencyMs = DEFAULT_LATENCY, getNow = () => 
       token,
       now: getNow(),
     })
+    // A change that could not be saved would be gone after a reload: say so (README §11).
+    if (method !== 'GET' && status < 400 && takeSaveFailure()) {
+      ;({ status, body: payload } = fail(
+        409,
+        ERROR_CODE.LIMIT_REACHED,
+        'Demo storage is full, so this change will be lost on reload. Use "Reset demo data" in the user menu.',
+      ))
+    }
     return buildAxiosResponse(config, status, payload)
   }
 }

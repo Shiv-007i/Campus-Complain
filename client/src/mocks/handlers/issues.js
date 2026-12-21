@@ -61,7 +61,9 @@ function sortIssues(list, sort, now) {
 }
 
 export function handleListIssues(db, viewer, params = {}, now = new Date()) {
-  const scope = params.scope ?? (viewer.role === ROLE.COORDINATOR ? 'queue' : 'mine')
+  let scope = params.scope ?? (viewer.role === ROLE.COORDINATOR ? 'queue' : 'mine')
+  // Students have no queue: anything but their own list is the public feed (§3.1).
+  if (viewer.role === ROLE.STUDENT && scope !== 'mine') scope = 'public'
   let items = db.issues
 
   if (scope === 'mine') {
@@ -339,10 +341,16 @@ export async function handleTransition(db, viewer, idOrCode, body, now = new Dat
     let dupId = null
     if (input.rejectReason === REJECT_REASON.DUPLICATE) {
       const target = findIssue(db, input.duplicateOfId)
-      if (!target) {
-        return fail(422, ERROR_CODE.VALIDATION_ERROR, 'Original issue not found.', {
-          duplicateOfId: 'Choose a valid existing issue',
-        })
+      // The original must be another issue that is still open (§4.2).
+      if (!target || target.id === issue.id || isTerminal(target.status)) {
+        return fail(
+          422,
+          ERROR_CODE.VALIDATION_ERROR,
+          'Choose another open issue as the original.',
+          {
+            duplicateOfId: 'Choose another open issue',
+          },
+        )
       }
       dupId = target.id
     }

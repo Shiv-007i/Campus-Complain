@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ERROR_CODE,
   HOUR_MS,
@@ -227,5 +227,89 @@ describe('mock API adapter (§11, §12)', () => {
     currentNow = new Date(BASE_NOW.getTime() + 73 * HOUR_MS)
     const updated = await client.get(`/issues/${resolved.code}`, { headers: authHeader(stuToken) })
     expect(updated.data.data.status).toBe(S.CLOSED)
+  })
+})
+
+describe('mock API audit fixes', () => {
+  beforeEach(() => {
+    currentNow = BASE_NOW
+    window.localStorage.clear()
+    resetDemoDb(BASE_NOW)
+  })
+
+  async function aaravIssues(client) {
+    const { token, user } = await loginAs(client, '2599900000001', 'Student@123')
+    const res = await client.get('/issues', {
+      params: { scope: 'mine' },
+      headers: authHeader(token),
+    })
+    return { token, user, mine: res.data.data }
+  }
+
+  it('hides the reporter in timeline events and comments from other students (§3.1)', async () => {
+    const client = makeClient()
+    const { user: aarav, mine } = await aaravIssues(client)
+    const closed = mine.find((i) => i.status === S.CLOSED)
+    const { token: otherToken } = await loginAs(client, '2599900000002', 'Student@123')
+    const detail = (await client.get(`/issues/${closed.code}`, { headers: authHeader(otherToken) }))
+      .data.data
+    const shown = JSON.stringify({ events: detail.events, comments: detail.comments })
+    expect(detail.events.length).toBeGreaterThan(0)
+    expect(shown).not.toContain(aarav.id)
+    expect(shown).not.toContain(aarav.name)
+  })
+
+  it('gives students only their own list or the public feed, whatever scope they send', async () => {
+    const client = makeClient()
+    const { token } = await loginAs(client, '2599900000002', 'Student@123')
+    const res = await client.get('/issues', {
+      params: { scope: 'queue', pageSize: 100 },
+      headers: authHeader(token),
+    })
+    const hidden = res.data.data.filter((i) => [S.WITHDRAWN, S.REJECTED].includes(i.status))
+    expect(hidden).toHaveLength(0)
+  })
+
+  it('refuses a duplicate link to the issue itself or to a closed issue', async () => {
+    const client = makeClient()
+    const { mine } = await aaravIssues(client)
+    const reported = mine.find((i) => i.status === S.REPORTED && i.categoryId === 'FURN')
+    const closed = mine.find((i) => i.status === S.CLOSED)
+    const { token: crdToken } = await loginAs(client, 'CRD-003', 'Coord@123')
+    for (const original of [reported, closed]) {
+      await expect(
+        client.post(
+          `/issues/${reported.code}/transitions`,
+          {
+            to: S.REJECTED,
+            rejectReason: 'DUPLICATE',
+            duplicateOfId: original.id,
+            note: 'Same problem was already reported.',
+          },
+          { headers: authHeader(crdToken) },
+        ),
+      ).rejects.toMatchObject({ response: { status: 422 } })
+    }
+  })
+
+  it('reports a change that could not be saved instead of losing it silently', async () => {
+    const client = makeClient()
+    const { token, mine } = await aaravIssues(client)
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    try {
+      await expect(
+        client.post(
+          `/issues/${mine[0].code}/comments`,
+          { body: 'Any update on this one?' },
+          { headers: authHeader(token) },
+        ),
+      ).rejects.toMatchObject({
+        response: { status: 409, data: { error: { code: ERROR_CODE.LIMIT_REACHED } } },
+      })
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

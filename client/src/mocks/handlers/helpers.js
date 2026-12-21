@@ -70,14 +70,22 @@ export function decorateIssue(db, issue, viewer) {
   return base
 }
 
+// Stands in for the reporter on timeline events and comments that other students see (§3.1).
+const ANONYMOUS_REPORTER = { role: ROLE.STUDENT, name: 'The reporter' }
+
 export function decorateIssueDetail(db, issue, viewer) {
   const decorated = decorateIssue(db, issue, viewer)
+  // Hide the reporter wherever they acted, not only in the reporter field.
+  const hide = !canSeeReporterIdentity(issue, viewer)
+  const mask = (person) => (hide && person?.id === issue.reporterId ? ANONYMOUS_REPORTER : person)
   const events = db.events
     .filter((e) => e.issueId === issue.id)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((e) => ({ ...e, actor: mask(e.actor) }))
   const comments = db.comments
     .filter((c) => c.issueId === issue.id)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((c) => ({ ...c, author: mask(c.author) }))
   return { ...decorated, events, comments }
 }
 
