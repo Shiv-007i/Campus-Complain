@@ -3,21 +3,19 @@
  * Pure functions, no React. The UI, the mock API and (Phase 2) the server
  * all call these, so the rules live in exactly one place.
  *
- * Actor shape: { id, role, identifier }, where `identifier` is the roll number
- * or staff ID (coordinators are matched to categories by staff ID, §3.2).
- * The system actor (auto-close) is { role: SYSTEM_ROLE }.
+ * Actor shape: see actors.js. The system actor (auto-close) is { role: SYSTEM_ROLE }.
  */
+import { isAssignee, isCategoryManager, isReporter, isSystem, isWorker } from '@/domain/actors.js'
 import {
   ACTION,
-  CATEGORIES,
   CONFIRM_WINDOW_MS,
   ERROR_CODE,
   ISSUE_STATUS as S,
   REOPEN,
   ROLE,
-  SYSTEM_ROLE,
   isTerminal,
 } from '@/domain/constants.js'
+import { canAcknowledgeEscalation, getEscalationEligibility } from '@/domain/escalation.js'
 
 /** Error thrown by assertTransition; `code` is one of ERROR_CODE (§12). */
 export class DomainError extends Error {
@@ -28,25 +26,7 @@ export class DomainError extends Error {
   }
 }
 
-// ── Who is this actor to this issue? ────────────────────────────────────────
 const toMs = (value) => new Date(value).getTime()
-
-const isReporter = (issue, actor) => actor.role === ROLE.STUDENT && actor.id === issue.reporterId
-
-const isAssignee = (issue, actor) => actor.role === ROLE.STAFF && actor.id === issue.assigneeId
-
-const isSystem = (actor) => actor.role === SYSTEM_ROLE
-
-/** The coordinator who handles this issue's category, or any admin. */
-const isCategoryManager = (issue, actor) => {
-  if (actor.role === ROLE.ADMIN) return true
-  if (actor.role !== ROLE.COORDINATOR) return false
-  const category = CATEGORIES.find((c) => c.id === issue.categoryId)
-  return category?.coordinatorId === actor.identifier
-}
-
-/** Staff, or a coordinator acting for staff in the demo (§3.1, §22 q4). */
-const isWorker = (issue, actor) => isAssignee(issue, actor) || isCategoryManager(issue, actor)
 
 // ── Time guards ─────────────────────────────────────────────────────────────
 const msSinceResolved = (issue, now) => toMs(now) - toMs(issue.resolvedAt)
@@ -152,8 +132,8 @@ const canMeToo = (issue, actor) =>
 
 /**
  * Everything `actor` may do to `issue` right now. The Actions panel shows only these.
- * Escalate and Acknowledge escalation join this list in P1-06, through
- * getEscalationEligibility in escalation.js (§4.2 note, §6.4).
+ * Escalate comes from getEscalationEligibility, so this list is the panel's
+ * one source (§4.2 note, §6.4).
  * @returns {string[]} ACTION values
  */
 export function getAvailableActions(issue, actor, now = new Date()) {
@@ -166,6 +146,8 @@ export function getAvailableActions(issue, actor, now = new Date()) {
   ).map((row) => row.action)
 
   if (canEdit(issue, actor)) actions.push(ACTION.EDIT)
+  if (getEscalationEligibility(issue, actor, now).eligible) actions.push(ACTION.ESCALATE)
+  if (canAcknowledgeEscalation(issue, actor)) actions.push(ACTION.ACKNOWLEDGE_ESCALATION)
   if (canComment(issue, actor)) actions.push(ACTION.COMMENT)
   if (canMeToo(issue, actor)) actions.push(ACTION.ME_TOO)
   return actions

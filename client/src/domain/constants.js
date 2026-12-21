@@ -144,6 +144,15 @@ export const ESCALATION = Object.freeze({
   COOLDOWN_MS: 24 * HOUR_MS,
 })
 
+/** Why an issue cannot be escalated now; returned in `reasons[]` (§6.1, §6.4). */
+export const ESCALATION_BLOCK = Object.freeze({
+  NOT_REPORTER: 'NOT_REPORTER',
+  STATUS_NOT_OPEN: 'STATUS_NOT_OPEN',
+  NO_TRIGGER: 'NO_TRIGGER',
+  MAX_LEVEL_REACHED: 'MAX_LEVEL_REACHED',
+  COOLDOWN: 'COOLDOWN',
+})
+
 // ── Text, photo and report limits (§4.2, §6.3, §7, §12.1) ───────────────────
 export const TEXT_LIMITS = Object.freeze({
   TITLE_MIN: 8,

@@ -1,0 +1,31 @@
+/**
+ * Who an actor is in relation to an issue (README §3.1, §3.2).
+ * Shared by lifecycle.js and escalation.js so the checks live in one place.
+ *
+ * Actor shape: { id, role, identifier }, where `identifier` is the roll number
+ * or staff ID. Coordinators are matched to categories by staff ID (§3.2).
+ */
+import { CATEGORIES, ROLE, SYSTEM_ROLE } from '@/domain/constants.js'
+
+export const isReporter = (issue, actor) =>
+  actor.role === ROLE.STUDENT && actor.id === issue.reporterId
+
+export const isAssignee = (issue, actor) =>
+  actor.role === ROLE.STAFF && actor.id === issue.assigneeId
+
+export const isSystem = (actor) => actor.role === SYSTEM_ROLE
+
+/** The coordinator whose domain includes this issue's category (§3.2). */
+export const isCategoryCoordinator = (issue, actor) => {
+  if (actor.role !== ROLE.COORDINATOR) return false
+  const category = CATEGORIES.find((c) => c.id === issue.categoryId)
+  return category?.coordinatorId === actor.identifier
+}
+
+/** The category's coordinator, or any admin (verify, reject, assign, §3.1). */
+export const isCategoryManager = (issue, actor) =>
+  actor.role === ROLE.ADMIN || isCategoryCoordinator(issue, actor)
+
+/** Staff, or a coordinator acting for staff in the demo (§3.1, §22 q4). */
+export const isWorker = (issue, actor) =>
+  isAssignee(issue, actor) || isCategoryManager(issue, actor)
