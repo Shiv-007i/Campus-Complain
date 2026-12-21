@@ -1081,9 +1081,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 - [x] P1-24 Coordinator dashboard. (e64e2da)
   - *Done when:* counts, the escalated list (level 2 first), the CSS workload bars and the staff load table match §13.1.
-- [x] P1-25 Coordinator issue queue.
+- [x] P1-25 Coordinator issue queue. (65930eb)
   - *Done when:* the five saved filter tabs from §13.1 work, filters live in the URL, and the coordinator sees only their own categories.
-- [ ] P1-26 Coordinator issue detail: verify, reject, assign, start, resolve, acknowledge escalation.
+- [x] P1-26 Coordinator issue detail: verify, reject, assign, start, resolve, acknowledge escalation.
   - *Done when:* each form follows §4.2 and §6.3 (the priority picker shows the computed deadline, the assign list shows each person's load), and the student sees each change on their timeline.
 
 **1d. Phase 1 sign-off**
