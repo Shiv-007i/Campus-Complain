@@ -1,3 +1,7 @@
+import TraceOutline from '@/components/motion/TraceOutline.jsx'
+import RollText from '@/components/motion/RollText.jsx'
+import Reveal from '@/components/motion/Reveal.jsx'
+import CountUp from '@/components/motion/CountUp.jsx'
 import { formatInTimeZone } from 'date-fns-tz'
 import { FilePlus2 } from 'lucide-react'
 import { useState } from 'react'
@@ -46,7 +50,11 @@ function Counts({ counts }) {
       {items.map(([label, value, tone]) => (
         <div key={label} className="px-4 py-4 sm:px-5">
           <dt className="label-caps">{label}</dt>
-          <dd className={`mt-1 font-display text-3xl font-semibold ${tone}`}>{value}</dd>
+          <dd
+            className={`mt-2 font-display text-5xl leading-none font-medium tracking-tight ${tone}`}
+          >
+            <CountUp value={value} />
+          </dd>
         </div>
       ))}
     </dl>
@@ -90,10 +98,11 @@ export default function StudentDashboardPage() {
         actions={
           <Link
             to={ROUTES.STUDENT_REPORT}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink hover:bg-accent/90"
+            className="trace-trigger roll-trigger inline-flex min-h-11 items-center gap-2 rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink transition-transform hover:bg-accent/90 active:scale-[0.97]"
           >
             <FilePlus2 aria-hidden="true" className="size-4" />
-            Report an issue
+            <RollText>Report an issue</RollText>
+            <TraceOutline />
           </Link>
         }
       />
@@ -112,7 +121,7 @@ export default function StudentDashboardPage() {
       )}
 
       {data && (
-        <>
+        <Reveal className="flex flex-col gap-8">
           <Counts counts={data.counts} />
           <div className="grid gap-8 lg:grid-cols-12">
             <AttentionList items={data.attention} />
@@ -124,7 +133,7 @@ export default function StudentDashboardPage() {
             onMeToo={handleMeToo}
             pending={meTooMutation.isPending}
           />
-        </>
+        </Reveal>
       )}
     </div>
   )

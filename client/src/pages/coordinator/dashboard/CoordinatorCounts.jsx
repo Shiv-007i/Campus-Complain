@@ -1,3 +1,4 @@
+import CountUp from '@/components/motion/CountUp.jsx'
 import { clsx } from 'clsx'
 
 /** One figure in the counts row; danger colour only when the number needs attention. */
@@ -7,11 +8,11 @@ function Count({ label, value, alert = false, note }) {
       <dt className="label-caps">{label}</dt>
       <dd
         className={clsx(
-          'mt-1 font-display text-3xl font-semibold',
+          'mt-2 font-display text-5xl leading-none font-medium tracking-tight',
           alert && value > 0 ? 'text-danger' : 'text-ink',
         )}
       >
-        {value}
+        <CountUp value={value} />
       </dd>
       {note && <dd className="mt-0.5 text-xs font-medium text-danger">{note}</dd>}
     </div>

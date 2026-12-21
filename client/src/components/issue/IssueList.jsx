@@ -1,3 +1,4 @@
+import Reveal from '@/components/motion/Reveal.jsx'
 import IssueCard from '@/components/issue/IssueCard.jsx'
 import IssueRow from '@/components/issue/IssueRow.jsx'
 
@@ -36,7 +37,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-rule">
+          <Reveal as="tbody" className="divide-y divide-rule" stagger={0.035} y={10}>
             {issues.map((issue) => (
               <IssueRow
                 key={issue.id}
@@ -46,11 +47,11 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
                 showReporter={showReporter}
               />
             ))}
-          </tbody>
+          </Reveal>
         </table>
       </div>
 
-      <div className="grid gap-3 md:hidden">
+      <Reveal className="grid gap-3 md:hidden" stagger={0.05}>
         {issues.map((issue) => (
           <IssueCard
             key={issue.id}
@@ -60,7 +61,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
             showReporter={showReporter}
           />
         ))}
-      </div>
+      </Reveal>
     </>
   )
 }

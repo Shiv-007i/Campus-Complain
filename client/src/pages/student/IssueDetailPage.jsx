@@ -1,3 +1,4 @@
+import Reveal from '@/components/motion/Reveal.jsx'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -114,7 +115,7 @@ export default function StudentIssueDetailPage() {
       <IssueHeader issue={issue} now={now} />
 
       {/* Phones show actions first, then the report, then the timeline (README §14.5). */}
-      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+      <Reveal className="mt-8 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]" stagger={0.1}>
         <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
           <ActionsPanel issue={issue} viewer={user} now={now} onAction={handleAction} />
         </div>
@@ -141,7 +142,7 @@ export default function StudentIssueDetailPage() {
             onSubmitComment={(body) => addCommentMutation.mutateAsync(body)}
           />
         </div>
-      </div>
+      </Reveal>
 
       {/* Each dialog shows its own error when a request fails, and closes on success. */}
       <EditDialog

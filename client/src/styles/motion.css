@@ -1,0 +1,110 @@
+/*
+ * Signature micro-interactions (D-017). Plain CSS so they cost no JavaScript;
+ * the reduced-motion rule in base.css switches every transition here off.
+ * Each effect fires on hover *and* keyboard focus (README §14.7).
+ */
+
+:root {
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Letter roll: each letter slides up and its copy rolls in from below ── */
+.roll {
+  display: inline-flex;
+  white-space: pre;
+}
+.roll-char {
+  display: inline-block;
+  position: relative;
+  height: 1.25em;
+  line-height: 1.25em;
+  overflow: hidden;
+}
+.roll-char > span {
+  display: block;
+  transition: transform 460ms var(--ease-out-expo);
+  transition-delay: calc(var(--i) * 16ms);
+}
+.roll-char > span + span {
+  position: absolute;
+  inset: 100% 0 auto;
+}
+:is(.roll-trigger:hover, .roll-trigger:focus-visible) .roll-char > span {
+  transform: translateY(-100%);
+}
+
+/* ── Line trace: an outline is drawn around the control, starting top-left ── */
+.trace-trigger {
+  position: relative;
+  --trace-color: var(--color-accent);
+}
+.trace {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  pointer-events: none;
+}
+.trace rect {
+  fill: none;
+  stroke: var(--trace-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 300ms var(--ease-ink);
+}
+:is(.trace-trigger:hover, .trace-trigger:focus-visible) .trace rect {
+  stroke-dashoffset: 0;
+  transition-duration: 650ms;
+}
+.trace-trigger:disabled .trace {
+  display: none;
+}
+
+/* ── Pen underline: an uneven ink stroke drawn under a word ── */
+.ink {
+  position: relative;
+  display: inline-block;
+}
+.ink-line {
+  position: absolute;
+  left: -2%;
+  bottom: -0.38em;
+  width: 104%;
+  height: 0.55em;
+  overflow: visible;
+  pointer-events: none;
+}
+.ink-line path {
+  fill: none;
+  stroke: var(--ink-color, var(--color-accent));
+  stroke-width: 2;
+  stroke-linecap: round;
+  /* Gap longer than the line, offset a little past 1: no round cap peeks out. */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.1;
+  transition: stroke-dashoffset 520ms var(--ease-ink);
+}
+:is(.ink-trigger:hover, .ink-trigger:focus-visible) .ink-line path,
+.ink[data-active='true'] .ink-line path {
+  stroke-dashoffset: 0;
+}
+/* Large titles sit the line closer to the baseline so it clears the subtitle. */
+h1 .ink-line {
+  bottom: -0.14em;
+  height: 0.32em;
+}
+/* Titles draw their underline once when the page appears. */
+.ink-line.is-drawn path {
+  animation: ink-draw 900ms var(--ease-ink) 250ms both;
+}
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

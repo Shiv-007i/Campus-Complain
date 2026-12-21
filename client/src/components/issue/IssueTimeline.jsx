@@ -1,3 +1,4 @@
+import Reveal from '@/components/motion/Reveal.jsx'
 import { clsx } from 'clsx'
 import {
   ArrowRight,
@@ -64,7 +65,7 @@ function upcomingSteps(status) {
 export default function IssueTimeline({ events, status, now = new Date() }) {
   const future = upcomingSteps(status)
   return (
-    <ol className="flex flex-col">
+    <Reveal as="ol" className="flex flex-col" stagger={0.08} y={10}>
       {events.map((event, index) => {
         const Icon = EVENT_ICON[event.type]
         const isLast = index === events.length - 1 && future.length === 0
@@ -107,6 +108,6 @@ export default function IssueTimeline({ events, status, now = new Date() }) {
           </p>
         </li>
       ))}
-    </ol>
+    </Reveal>
   )
 }

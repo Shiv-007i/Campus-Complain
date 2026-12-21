@@ -17,7 +17,7 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
   const level = issue.escalationLevel ?? 0
 
   return (
-    <tr className="hover:bg-paper">
+    <tr className="transition-colors duration-200 hover:bg-paper hover:shadow-[inset_3px_0_0_var(--color-accent)] focus-within:bg-paper focus-within:shadow-[inset_3px_0_0_var(--color-accent)]">
       <th
         scope="row"
         className="px-3 py-3 align-top font-mono text-sm font-normal whitespace-nowrap text-ink"
