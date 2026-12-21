@@ -22,7 +22,7 @@ export default function TopBar({ userName, unreadCount = 0, notificationsPath })
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute top-1.5 right-1.5 min-w-4 rounded-sm bg-danger px-1 text-center font-mono text-[0.6875rem] leading-4 text-accent-ink"
+              className="absolute top-1.5 right-1.5 min-w-4 rounded-sm bg-danger px-1 text-center font-mono text-xs leading-4 text-accent-ink"
             >
               {unreadCount}
             </span>

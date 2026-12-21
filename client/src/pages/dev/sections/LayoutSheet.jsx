@@ -25,9 +25,7 @@ export default function LayoutSheet({ institution }) {
             notificationsPath={ROUTES.STUDENT_NOTIFICATIONS}
           />
           <div className="flex-1 p-6">
-            <p className="font-display text-[1.75rem] leading-[1.15] font-semibold text-ink">
-              My complaints
-            </p>
+            <p className="font-display text-2xl font-semibold text-ink">My complaints</p>
             <p className="mt-2 text-ink-2">Page content sits in a 1200 px column.</p>
           </div>
           <MobileNav items={STUDENT_NAV} currentPath={ROUTES.STUDENT_COMPLAINTS} />

@@ -66,7 +66,7 @@ export default function TokenSheet() {
     <DesignSection
       id="tokens"
       title="Colour tokens"
-      intro="Every value below is read from theme.css at runtime and measured against WCAG AA: 4.5:1 for text, 3:1 for UI marks and borders. ink-3 was darkened from #7a766d, which failed on paper."
+      intro="Every value below is read from theme.css at runtime and measured against WCAG AA: 4.5:1 for text, 3:1 for UI marks and borders. ink-3 was darkened at P1-08 because its first value failed on paper."
     >
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {COLOR_TOKENS.map((name) => (
@@ -81,9 +81,7 @@ export default function TokenSheet() {
         ))}
       </ul>
 
-      <h3 className="mt-8 mb-3 text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]">
-        Text on backgrounds (needs 4.5:1)
-      </h3>
+      <h3 className="mt-8 mb-3 label-caps">Text on backgrounds (needs 4.5:1)</h3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[36rem] border-collapse bg-surface">
           <thead>
@@ -120,9 +118,7 @@ export default function TokenSheet() {
         </table>
       </div>
 
-      <h3 className="mt-8 mb-3 text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]">
-        Buttons, borders and markers
-      </h3>
+      <h3 className="mt-8 mb-3 label-caps">Buttons, borders and markers</h3>
       <ul className="grid gap-2 sm:grid-cols-2">
         {OTHER_PAIRS.map(([fg, bg, minimum, use]) => (
           <li

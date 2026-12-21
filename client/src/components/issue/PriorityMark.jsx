@@ -16,7 +16,7 @@ export default function PriorityMark({ priority, className }) {
           <span
             key={level}
             className={clsx(
-              'h-3.5 w-1.5 rounded-[1px] border',
+              'h-3.5 w-1.5 border',
               index < filled
                 ? isCritical
                   ? 'border-danger bg-danger'

@@ -12,7 +12,7 @@ const VARIANTS = {
 // md is 44 px tall to meet the touch-target rule (§14.5); sm is for dense desktop tables.
 const SIZES = {
   sm: 'min-h-9 px-3 text-sm',
-  md: 'min-h-11 px-4 text-[0.9375rem]',
+  md: 'min-h-11 px-4 text-base',
 }
 
 /**
