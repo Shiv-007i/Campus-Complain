@@ -28,10 +28,7 @@ export default function ActionsPanel({ issue, viewer, now = new Date(), onAction
   const buttons = getAvailableActions(issue, viewer, now).filter((action) => ACTION_BUTTON[action])
   return (
     <section aria-labelledby="actions-heading" className="border border-rule bg-surface p-5">
-      <h2
-        id="actions-heading"
-        className="text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]"
-      >
+      <h2 id="actions-heading" className="label-caps">
         Actions
       </h2>
       {buttons.length > 0 ? (

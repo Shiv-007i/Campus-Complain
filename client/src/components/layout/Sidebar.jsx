@@ -27,7 +27,7 @@ export default function Sidebar({ items, currentPath, institution }) {
                 aria-current={current ? 'page' : undefined}
                 title={label}
                 className={clsx(
-                  'flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-[0.9375rem] lg:justify-start',
+                  'flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-base lg:justify-start',
                   current
                     ? 'border border-rule bg-surface font-medium text-accent'
                     : 'text-ink-2 hover:bg-surface hover:text-ink',

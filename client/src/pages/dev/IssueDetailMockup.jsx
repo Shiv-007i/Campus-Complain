@@ -18,9 +18,6 @@ import { ACTION, CATEGORIES, PRIORITY_LABEL } from '@/domain/constants.js'
 import { getAvailableActions } from '@/domain/lifecycle.js'
 import { buildDemoIssue } from '@/pages/dev/demoIssue.js'
 
-const LABEL =
-  'text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]'
-
 /**
  * Static Issue detail page (README §13.1) for demo issue #4, viewed by its reporter.
  * Everything shown comes from domain/: the deadline from sla.js, the actions from
@@ -52,7 +49,7 @@ export default function IssueDetailMockup() {
 
       <header className="mt-2 border-b border-rule pb-6">
         <p className="font-mono text-sm text-ink-2">{issue.code}</p>
-        <h1 className="mt-1 font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.01em] text-ink sm:text-[2.25rem]">
+        <h1 className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">
           {issue.title}
         </h1>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -71,7 +68,7 @@ export default function IssueDetailMockup() {
 
         <div className="flex flex-col gap-8 lg:col-span-7 lg:row-span-2 lg:row-start-1">
           <section aria-labelledby="photos-heading">
-            <h2 id="photos-heading" className={LABEL}>
+            <h2 id="photos-heading" className="label-caps">
               Photos (1)
             </h2>
             <button
@@ -85,14 +82,14 @@ export default function IssueDetailMockup() {
           </section>
 
           <section aria-labelledby="description-heading">
-            <h2 id="description-heading" className={LABEL}>
+            <h2 id="description-heading" className="label-caps">
               Description
             </h2>
-            <p className="mt-2 max-w-[65ch] text-ink">{issue.description}</p>
+            <p className="mt-2 max-w-prose text-ink">{issue.description}</p>
           </section>
 
           <section aria-labelledby="details-heading">
-            <h2 id="details-heading" className={LABEL}>
+            <h2 id="details-heading" className="label-caps">
               Details
             </h2>
             <dl className="mt-3 grid gap-x-6 gap-y-4 border-t border-rule pt-4 sm:grid-cols-2">
@@ -134,7 +131,7 @@ export default function IssueDetailMockup() {
 
         <div className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:row-start-2">
           <section aria-labelledby="timeline-heading">
-            <h2 id="timeline-heading" className={LABEL}>
+            <h2 id="timeline-heading" className="label-caps">
               Status timeline
             </h2>
             <div className="mt-4">

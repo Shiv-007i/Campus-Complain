@@ -24,7 +24,7 @@ export default function AppShell({
           unreadCount={unreadCount}
           notificationsPath={notificationsPath}
         />
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 pb-24 sm:px-6 sm:pb-8 lg:py-8">
+        <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 pb-24 sm:px-6 sm:pb-8 lg:py-8">
           {children}
         </main>
       </div>

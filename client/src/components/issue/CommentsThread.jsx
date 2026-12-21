@@ -40,10 +40,7 @@ export default function CommentsThread({ comments, viewer, canComment, now = new
 
   return (
     <section aria-labelledby="comments-heading">
-      <h2
-        id="comments-heading"
-        className="text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]"
-      >
+      <h2 id="comments-heading" className="label-caps">
         Comments ({items.length})
       </h2>
       <ul className="mt-3 flex flex-col divide-y divide-rule border-y border-rule">

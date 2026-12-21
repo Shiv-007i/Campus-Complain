@@ -29,7 +29,7 @@ export default function ButtonSheet() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[40rem] border-collapse">
           <thead>
-            <tr className="text-left text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]">
+            <tr className="text-left label-caps">
               <th scope="col" className="py-2 pr-4">
                 Variant
               </th>

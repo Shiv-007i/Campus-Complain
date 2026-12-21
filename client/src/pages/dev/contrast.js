@@ -6,7 +6,7 @@
 /** WCAG AA minimums: 4.5:1 for body text, 3:1 for large text and UI marks. */
 export const AA = Object.freeze({ TEXT: 4.5, UI: 3 })
 
-/** "#1c1b19" or "#fff" → [r, g, b] in 0–255. */
+/** A 3- or 6-digit hex colour string (as theme.css stores it) → [r, g, b] in 0–255. */
 export function hexToRgb(hex) {
   let digits = hex.trim().replace('#', '')
   if (digits.length === 3) digits = [...digits].map((d) => d + d).join('')

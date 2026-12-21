@@ -1,8 +1,8 @@
 /*
  * CampusFix design tokens (README §14).
- * Starting values from §14.2. They are proposed in P1-08 and finalised in P1-09
- * after the owner approves them. This is the only file allowed to contain hex
- * colour values (§14.6); components use these tokens through Tailwind classes.
+ * Final values, approved by the owner at P1-08 (DECISIONS D-012, D-013). This is
+ * the only file allowed to contain hex colour values (§14.6); components use
+ * these tokens through Tailwind classes such as bg-paper, text-2xl, max-w-content.
  */
 @import 'tailwindcss';
 @import './base.css';
@@ -37,10 +37,38 @@
   --color-status-rejected: #7a766d;
   --color-status-withdrawn: #7a766d;
 
-  /* Font files are self-hosted from @fontsource packages (P1-08 / P1-09). */
-  --font-display: 'Fraunces Variable', 'Newsreader Variable', Georgia, serif;
+  /* Self-hosted from @fontsource packages, imported in main.jsx (§9.1). Fraunces
+     headings were chosen over Newsreader at the P1-08 approval (D-013). */
+  --font-display: 'Fraunces Variable', Georgia, serif;
   --font-sans: 'Public Sans Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Type scale (§14.3): exactly these eight sizes. Body sizes use a 1.55 line
+     height; heading sizes (xl and up) use 1.15 with slight negative tracking. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.15;
+  --text-xl--letter-spacing: -0.01em;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.15;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.15;
+  --text-3xl--letter-spacing: -0.01em;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.15;
+  --text-4xl--letter-spacing: -0.01em;
+
+  /* Content column is at most 1200 px wide (§14.4); spacing uses Tailwind's 4 px base. */
+  --container-content: 1200px;
 
   /* 2 px for inputs, buttons and badges; 4 px maximum for panels; circles only for avatars (§14.4). */
   --radius-*: initial;
@@ -78,4 +106,13 @@
       transform: none;
     }
   }
+}
+
+/* Section labels and table headers: small caps with 0.04em tracking (§14.3). */
+@utility label-caps {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-caps: all-small-caps;
+  color: var(--color-ink-2);
 }

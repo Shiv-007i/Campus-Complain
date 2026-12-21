@@ -1,11 +1,15 @@
 # Handoff
-Updated: 2026-12-22 01:10 IST · Agent: Claude Code
+Updated: 2026-12-22 01:40 IST · Agent: Claude Code
 
-Working on: nothing in progress. P1-08 approved by the owner (D-013) and ticked; its hash (eee5c9f is the build commit) goes on the line with the next commit per D-002. Next item: P1-09.
-Done so far: P1-01 to P1-08. P1-08 built the dev-only `/_design` and `/_design/issue` pages and first-draft components in `components/ui`, `components/issue`, `components/layout` (see eee5c9f). Approved tokens: D-012 + D-013 (ink-3 #6B675E, rule-strong #8A857B, `@theme static`, Fraunces headings).
-Not done yet: P1-09 Design tokens final in `theme.css` and self-hosted fonts. Most of it already exists: confirm tokens match D-012/D-013, no hex outside theme.css (only a code comment in `pages/dev/contrast.js`), fonts load from @fontsource. Newsreader is imported only by `pages/dev/sections/TypeSpecimen.jsx`; it can be removed there and from package.json if the owner agrees it is no longer needed.
-Uncommitted files: none after the approval commit. `.claude/launch.json` and `client/.env` are local only: never commit them.
-Checks last run (00:55 IST): lint ✓, test ✓ (170), build ✓, browser ✓ 390/768/1280, 0 console errors/warnings.
-Push status: see the commit message of the approval commit / the owner's chat. If `git push` fails with `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)`, the local network or antivirus is intercepting HTTPS; do not change git config, report it and leave commits local.
-Next step: wait for the owner to say "Start P1-09".
-Watch out: the static mockup data in `pages/dev/` is not seed data; P1-12 builds the real generators. Prefer playwright-cli for screenshots and delete `.playwright-cli/` afterwards. The ECC config-protection hook blocks edits to `client/eslint.config.js`. D-010 (`@testing-library/dom`) still awaits owner approval.
+Working on: nothing in progress. P1-09 done (ticked); its hash goes on its README line in the next commit (D-002). Next item: P1-10 Base UI components.
+Done so far: P1-01 to P1-09. P1-09 made `client/src/styles/theme.css` final (D-012/D-013):
+- Colours unchanged from the approved sheet. New tokens: type scale `--text-*` reset to exactly the §14.3 sizes (xs .75, sm .875, base 1, lg 1.125, xl 1.375, 2xl 1.75, 3xl 2.25, 4xl 3 rem; xl and up carry line-height 1.15 and -0.01em tracking), `--container-content` 1200px (`max-w-content`), and an `@utility label-caps` (small caps, 0.04em, semibold, ink-2) for section labels and table headers.
+- Components now use these tokens instead of arbitrary values (`text-[1.75rem]`, `leading-[1.15]`, `max-w-[1200px]` etc. are gone); `max-w-prose` for 65ch. Button md and sidebar links are `text-base`.
+- Fonts: Fraunces Variable (opsz), Public Sans Variable, IBM Plex Mono 400/500, all from @fontsource imported in `main.jsx`. Newsreader was uninstalled and removed from the specimen (owner chose Fraunces, D-013).
+- No hex value anywhere outside theme.css (checked with grep, prose included).
+Not done yet: P1-10.
+Uncommitted files: none after the P1-09 commit. `.claude/launch.json` and `client/.env` are local only: never commit them.
+Checks last run (01:40 IST): lint ✓, test ✓ (170), build ✓, browser ✓ `/_design` and `/_design/issue` at 390/768/1280 (screenshots refreshed), 0 console errors/warnings; computed styles confirm the heading and label tokens and that all three fonts load.
+Push status: pushes have been failing since eee5c9f with `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)` (local network or antivirus intercepting HTTPS). Commits are local until the owner fixes the network and runs `git push origin master`. Do not change git config.
+Next step: wait for the owner to say "Start P1-10". P1-10 needs the remaining §14.6 base components (Badge, Card, Table, Tabs, Toast, EmptyState, Skeleton, FileDrop; Dialog exists) built from tokens, keyboard-accessible, and shown on `/_design`.
+Watch out: font sizes outside the eight tokens no longer exist (`text-5xl` etc. produce nothing), so use only the scale. Prefer playwright-cli for screenshots and delete `.playwright-cli/` afterwards. The ECC config-protection hook blocks edits to `client/eslint.config.js`. D-010 (`@testing-library/dom`) still awaits owner approval.

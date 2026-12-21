@@ -28,14 +28,12 @@ export default function DesignPage() {
   return (
     <div className="min-h-dvh bg-paper">
       <header className="border-b border-rule">
-        <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:py-12">
-          <p className="text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]">
-            {INSTITUTION} · Design proposal for owner review
-          </p>
-          <h1 className="mt-2 font-display text-[2.25rem] leading-[1.15] font-semibold tracking-[-0.01em] text-ink sm:text-[3rem]">
+        <div className="mx-auto max-w-content px-4 py-8 sm:px-6 lg:py-12">
+          <p className="label-caps">{INSTITUTION} · Design proposal for owner review</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold text-ink sm:text-4xl">
             CampusFix, “Campus Gazette”
           </h1>
-          <p className="mt-3 max-w-[65ch] text-[1.125rem] text-ink-2">
+          <p className="mt-3 max-w-prose text-lg text-ink-2">
             A printed notice board meets an operations desk: serif headlines, hairline rules, a warm
             paper background, crisp tables and honest status marks.
           </p>
@@ -59,7 +57,7 @@ export default function DesignPage() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 py-10 sm:px-6">
+      <main className="mx-auto flex max-w-content flex-col gap-12 px-4 py-10 sm:px-6">
         <TokenSheet />
         <TypeSpecimen />
         <ButtonSheet />
