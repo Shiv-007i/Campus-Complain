@@ -1,0 +1,7 @@
+import { LayoutDashboard, ListFilter } from 'lucide-react'
+import { ROUTES } from '@/app/routes.js'
+
+export const COORDINATOR_NAV = Object.freeze([
+  { to: ROUTES.COORDINATOR_HOME, label: 'Dashboard', short: 'Home', Icon: LayoutDashboard },
+  { to: ROUTES.COORDINATOR_ISSUES, label: 'Issue queue', short: 'Queue', Icon: ListFilter },
+])

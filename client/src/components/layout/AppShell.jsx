@@ -4,15 +4,18 @@ import TopBar from '@/components/layout/TopBar.jsx'
 
 /**
  * Page frame (README §14.4, §14.5): sidebar, top bar, a 1200 px content column,
- * and the bottom bar on phones. P1-16 wires it to the signed-in user and routes.
+ * and the bottom bar on phones.
  */
 export default function AppShell({
   navItems,
   currentPath,
   institution,
   userName,
+  userIdentifier,
   unreadCount,
   notificationsPath,
+  onLogout,
+  onResetDemo,
   children,
 }) {
   return (
@@ -21,8 +24,11 @@ export default function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           userName={userName}
+          userIdentifier={userIdentifier}
           unreadCount={unreadCount}
           notificationsPath={notificationsPath}
+          onLogout={onLogout}
+          onResetDemo={onResetDemo}
         />
         <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 pb-24 sm:px-6 sm:pb-8 lg:py-8">
           {children}

@@ -1058,9 +1058,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 **1b. Student experience**
 
-- [x] P1-15 Login page, auth flow, role redirect, protected routes, demo accounts helper.
+- [x] P1-15 Login page, auth flow, role redirect, protected routes, demo accounts helper. (6d0d403)
   - *Done when:* the page matches §13.1 (one generic error message, identifier format check, show/hide password); each role lands on its own home; wrong roles get `/403`; the demo helper appears only when `VITE_DEMO_MODE=true`.
-- [ ] P1-16 App shell: sidebar, top bar, mobile bottom nav, notifications bell, "Reset demo data".
+- [x] P1-16 App shell: sidebar, top bar, mobile bottom nav, notifications bell, "Reset demo data".
   - *Done when:* the layout follows the §14.5 breakpoints; the bell shows the unread count; "Reset demo data" appears only in demo mode.
 - [ ] P1-17 Student dashboard.
   - *Done when:* every block in the §13.1 student dashboard spec is present, with loading, empty and error states.
