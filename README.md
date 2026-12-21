@@ -36,7 +36,8 @@ Whichever tool you are, do this every session. The details are in [§1](#1-read-
 
 - [ ] Every §16 check passes.
 - [ ] The item is ticked `[x]` in §19 and `HANDOFF.md` is updated, in the same commit as the work ([§17](#17-auto-commit-rule)).
-- [ ] Never push. The owner pushes.
+- [ ] Push the commit to `origin` on the current branch (D-011). Never force-push.
+- [ ] Make sure the dev server is running and tell the owner the URL (http://localhost:5173) so they can test it.
 
 **When instructions conflict, this order wins**
 
@@ -98,7 +99,7 @@ These rules apply to every agent session, every time.
 - **No placeholder content.** No "Lorem ipsum", no "John Doe", no `TODO: add data`. Use the demo data generators.
 - **No real people, no real logos.** All names are fictional. Do not use the real college's logo or name in the UI. The institution name comes from `VITE_INSTITUTION_NAME`.
 - **The owner must be able to explain the code in a viva.** Prefer clear code over clever code. Add a short comment where the *why* is not obvious.
-- **Never commit secrets**, never push, never force-push, never rewrite history (see [§17](#17-auto-commit-rule)).
+- **Never commit secrets**, never force-push, never rewrite history. Push each commit to `origin` (see [§17](#17-auto-commit-rule)).
 - **Finish with verification.** A task is not done until §16 passes and the log entry is written.
 
 ### 1.3 When you are unsure
@@ -909,7 +910,9 @@ After completing a feature **and** passing every check in §16, the agent **comm
    For an item with no UI, write `manual n/a` instead of `manual(390/768/1280) ✓` (see §16).
    Types: `feat`, `fix`, `style`, `refactor`, `test`, `docs`, `chore`. Scopes: `design-system`, `auth`, `student`, `coordinator`, `domain`, `mocks`, `layout`, `docs`.
    Example: `feat(student): add report issue form with mandatory photo upload`
-5. **Never:** commit `.env`, `node_modules/`, `dist/`, uploads or secrets. Never `git push`, `push --force`, `rebase`, `reset --hard`, or `commit --amend` on someone else's commit. Never change git config. The owner pushes.
+5. **Never:** commit `.env`, `node_modules/`, `dist/`, uploads or secrets. Never `push --force`, `rebase`, `reset --hard`, or `commit --amend` on someone else's commit. Never change git config.
+5a. **Push after every commit** (D-011): `git push origin <current branch>` (the first push uses `git push -u origin master`). If the push fails, do not force it: report the exact error to the owner and write it in `HANDOFF.md`.
+5b. **Show the owner:** after pushing, make sure the dev server is running (`npm run dev` in `client/`) and give the owner the URL, http://localhost:5173, plus the route that changed, so they can test it themselves.
 6. **Branching:** work on the repository's current branch (`master` at the time of writing). Do not create, rename or switch branches unless the owner sets them up. If branches are used, name them `feat/<scope>-<short-name>`.
 7. After committing, print the commit hash and summary in the final message to the owner.
 8. **Commit hash in the checklist.** A commit cannot contain its own hash. Tick the item `[x]` in the commit that finishes it, then write that commit's short hash at the end of the line in the **next** commit (normally the first commit of the next item). An item that is ticked but has no hash yet is still done.
@@ -1025,7 +1028,7 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 - [x] P1-01 Scaffold `client/`: Vite, React, Tailwind v4, React Router, react-query, ESLint, Prettier, Vitest, `@/` alias, `.env.example`, `.gitignore`. (b2c58a0)
   - *Done when:* `npm run dev`, `build`, `preview`, `lint`, `test` and `format` all work inside `client/`; `package.json` holds only §9.1 packages; Tailwind reads its tokens from `src/styles/theme.css`; the `@/` alias works in the app and in tests; `.env.example` has every §9.3 variable; `.gitignore` covers `node_modules/`, `dist/`, `.env` and `*.local`.
-- [x] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`.
+- [x] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`. (1b6b8c1)
   - *Done when:* the three pointer files contain exactly the §10.1 text; `DECISIONS.md` uses the §18.6 format and records every decision the owner has approved so far; `HANDOFF.md` follows the §18.3 template.
 - [ ] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`).
   - *Done when:* one place defines the statuses and the terminal set, roles, priorities, SLA windows, the 24 h verification window, the 72 h confirm/reopen window, the reopen cap (2), the escalation level cap (2) and 24 h cooldown, minimum note and reason lengths, and categories with their coordinator and icon. No other file repeats these strings or numbers.
@@ -1242,7 +1245,7 @@ Agents: do not resolve these yourselves. Use the default shown until the owner a
 3. **Should students see public issues from all blocks, or only blocks relevant to them?** Default: all blocks in "Around campus" search; the dashboard shows relevant blocks only.
 4. **Coordinator acting for staff in the demo?** Default: yes, until the Phase 4 staff UI exists.
 5. **Accent colour and fonts.** Default: §14 tokens, confirmed at the step-3 approval.
-6. **Branches?** Default: the current branch (`master`), commits only, the owner pushes.
+6. **Branches?** Answered: the current branch (`master`), pushed to `origin` after every commit (D-001, D-011).
 7. **Date-range filters on lists?** Default: none in Phase 1; they arrive with Phase 4 analytics.
 
 ---

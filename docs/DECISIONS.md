@@ -41,3 +41,7 @@ Decision: added owner and course details, §2.4 goals and outcomes, more §21 di
 ## D-010 · 2026-12-21 · Proposed: `@testing-library/dom` as a required peer
 Context: `@testing-library/react` 16 (listed in §9.1) no longer bundles `@testing-library/dom`; it must be installed alongside it or tests cannot run.
 Decision: **Proposed**, awaiting owner approval. Installed in P1-01 and listed in the §9.1 note on setup packages. If the owner declines, remove it and drop `@testing-library/react`, since it cannot work without it.
+
+## D-011 · 2026-12-21 · Push every commit and show the owner the running site
+Context: README §17 said agents never push and the owner pushes.
+Decision: after every commit, push the current branch to `origin` (https://github.com/Shiv-007i/Campus-Complain.git); never force-push or rewrite history. Then make sure the dev server runs and give the owner the URL to test. README quick start, §1.2, §17 rules 5a–5b and §22 updated. Approved by owner ("always push the code to git and open the website so that i can see and test it for myself", 2026-12-21).
