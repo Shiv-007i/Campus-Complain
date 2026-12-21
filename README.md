@@ -1089,14 +1089,14 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 **1d. Phase 1 sign-off**
 
 - [x] P1-27 Full walkthrough: log in as `2599900000001`, see every state in §8.3, report a new issue with a photo, verify and assign it as the coordinator, then see the updated timeline as the student. (1f1c1de)
-- [ ] P1-28 Responsive pass at 360, 390, 768, 1024, 1280 and 1440 px, with screenshots in `docs/screenshots/phase-1/`.
+- [x] P1-28 Responsive pass at 360, 390, 768, 1024, 1280 and 1440 px, with screenshots in `docs/screenshots/phase-1/`.
 - [ ] P1-29 Keyboard-only pass of the student flow and a contrast check.
 - [ ] P1-30 Owner approves Phase 1.
 
 **Added during work**
 
-- [ ] P1-27a Browser walkthrough of P1-27 by hand (reason: P1-27 was ticked from an automated test only; see docs/reviews/2026-12-22-review-p1-11-to-p1-27.md).
-- [x] P1-27b Review fixes after the agent switch: phone and tablet overflow, empty-state text, queue table, search history, wording, Prettier.
+- [x] P1-27a Browser walkthrough of P1-27 by hand (reason: P1-27 was ticked from an automated test only; see docs/reviews/2026-12-22-review-p1-11-to-p1-27.md).
+- [x] P1-27b Review fixes after the agent switch: phone and tablet overflow, empty-state text, queue table, search history, wording, Prettier. (968c557)
 
 ### Phase 2: Backend
 
