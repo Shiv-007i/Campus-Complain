@@ -15,6 +15,12 @@ export const DAY_MS = 24 * HOUR_MS
 /** All dates are shown in Indian Standard Time (§5.3). */
 export const TIMEZONE = 'Asia/Kolkata'
 
+/** date-fns patterns: "21 Dec 2026, 9:40 pm" and, inside deadline labels, "23 Dec, 6:00 pm" (§5.2, §5.3). */
+export const DATE_FORMAT = Object.freeze({
+  ABSOLUTE: 'd MMM yyyy, h:mm aaa',
+  SHORT: 'd MMM, h:mm aaa',
+})
+
 // ── Roles (§3) ──────────────────────────────────────────────────────────────
 export const ROLE = Object.freeze({
   STUDENT: 'STUDENT',
@@ -83,6 +89,12 @@ export const VERIFICATION_WINDOW_MS = 24 * HOUR_MS
 
 /** "Due soon" once 25 % or less of the window remains (§5.2). */
 export const DUE_SOON_FRACTION = 0.25
+
+/** The two clocks (§5.1): verifying a REPORTED issue, then resolving a verified one. */
+export const DEADLINE_CLOCK = Object.freeze({
+  VERIFICATION: 'VERIFICATION',
+  RESOLUTION: 'RESOLUTION',
+})
 
 /** Derived deadline states, computed in sla.js and never stored (§5.2). */
 export const DEADLINE_STATE = Object.freeze({
