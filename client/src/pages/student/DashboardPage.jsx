@@ -77,7 +77,7 @@ export default function StudentDashboardPage() {
         subtitle={
           user?.hostelRoom
             ? `${user.section} · Hostel ${user.hostelRoom}`
-            : user?.section ?? 'Track your complaints and campus updates.'
+            : (user?.section ?? 'Track your complaints and campus updates.')
         }
         actions={
           <Link
@@ -113,7 +113,11 @@ export default function StudentDashboardPage() {
                 data.counts.needsAction,
                 data.counts.needsAction > 0 ? 'text-accent' : 'text-ink',
               ],
-              ['Overdue', data.counts.overdue, data.counts.overdue > 0 ? 'text-danger' : 'text-ink'],
+              [
+                'Overdue',
+                data.counts.overdue,
+                data.counts.overdue > 0 ? 'text-danger' : 'text-ink',
+              ],
               ['Closed this month', data.counts.closedThisMonth, 'text-ink'],
             ].map(([label, value, tone]) => (
               <div key={label} className="px-4 py-4 sm:px-5">
@@ -129,17 +133,19 @@ export default function StudentDashboardPage() {
                 <h2 id="attention-heading" className="font-display text-xl font-semibold text-ink">
                   Needs your attention
                 </h2>
-                <Link to={ROUTES.STUDENT_COMPLAINTS} className="text-sm text-accent hover:underline">
+                <Link
+                  to={ROUTES.STUDENT_COMPLAINTS}
+                  className="text-sm text-accent hover:underline"
+                >
                   View all
                 </Link>
               </div>
 
               {data.attention.length === 0 ? (
                 <div className="mt-4">
-                  <EmptyState
-                    title="Nothing urgent right now"
-                    description="All of your active complaints are on track."
-                  />
+                  <EmptyState title="Nothing urgent right now">
+                    All of your active complaints are on track.
+                  </EmptyState>
                 </div>
               ) : (
                 <ul className="divide-y divide-rule border-b border-rule">
@@ -188,7 +194,7 @@ export default function StudentDashboardPage() {
                     const label =
                       event.type === EVENT_TYPE.STATUS_CHANGED && event.toStatus
                         ? STATUS_LABEL[event.toStatus]
-                        : EVENT_LABEL[event.type] ?? event.type
+                        : (EVENT_LABEL[event.type] ?? event.type)
                     return (
                       <li key={event.id} className="py-3">
                         <div className="flex items-baseline justify-between gap-2">

@@ -91,10 +91,9 @@ export default function NotificationsPage() {
       )}
 
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState
-          title="No notifications yet"
-          description="Updates about verification, assignments, comments and resolutions will appear here."
-        />
+        <EmptyState title="No notifications yet">
+          Updates about verification, assignments, comments and resolutions will appear here.
+        </EmptyState>
       )}
 
       {!isLoading && !isError && grouped.length > 0 && (
