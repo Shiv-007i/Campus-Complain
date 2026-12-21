@@ -1070,11 +1070,11 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* tabs, filters, search and sort match §13.1 and live in the URL; Back restores them; 20 per page.
 - [x] P1-20 Issue detail: gallery, details, timeline, actions panel, comments. (76cc6e3)
   - *Done when:* the page matches §13.1; the actions panel shows only what `getAvailableActions()` returns; other students' issues hide the reporter (§3.1).
-- [x] P1-21 Escalation flow, plus confirm-fix and reopen flows.
+- [x] P1-21 Escalation flow, plus confirm-fix and reopen flows. (8490e30)
   - *Done when:* the escalation dialog, the muted "available on" line, "Yes, it's fixed" and "Not fixed" follow §4.2 and §6; every action adds a timeline event.
-- [ ] P1-22 Notifications page.
+- [x] P1-22 Notifications page.
   - *Done when:* notifications are grouped by day, unread items are marked, "Mark all as read" works, and the bell count updates.
-- [ ] P1-23 Not found and Forbidden pages.
+- [x] P1-23 Not found and Forbidden pages. (6d0d403)
   - *Done when:* both pages explain what happened in the §14.9 voice and offer a way back.
 
 **1c. Coordinator experience**
