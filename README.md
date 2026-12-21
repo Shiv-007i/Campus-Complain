@@ -10,7 +10,7 @@
 | **Owner** | Suryansh Dixit (roll no. 2500321540200), CSE (Data Science), Section A |
 | **Course** | FSD Mini Project, course code 25VA351, Department of CSE (Data Science) |
 | **Type** | Full-stack web application (React + Express + PostgreSQL) |
-| **Current phase** | **Phase 1: Frontend design and prototype (mock data only)** |
+| **Current phase** | **Phase 2: Backend (Express + PostgreSQL)** |
 | **Agents** | Any AI coding agent (for example Claude Code, Gemini CLI, Codex or Cursor). Each reads its own pointer file (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`), and all of them point here. Agents may switch at any time, for example when one hits its usage limit; see [§18](#18-working-rules-for-any-agent). |
 
 ---
@@ -1022,7 +1022,7 @@ The owner switches agents when one runs out of usage (for example from Claude Co
 
 Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checklist-works).
 
-### Phase 1: Frontend design and prototype ← **current**
+### Phase 1: Frontend design and prototype ✅
 
 **1a. Foundation**
 
@@ -1090,15 +1090,15 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 - [x] P1-27 Full walkthrough: log in as `2599900000001`, see every state in §8.3, report a new issue with a photo, verify and assign it as the coordinator, then see the updated timeline as the student. (1f1c1de)
 - [x] P1-28 Responsive pass at 360, 390, 768, 1024, 1280 and 1440 px, with screenshots in `docs/screenshots/phase-1/`. (b1fe4d7)
-- [x] P1-29 Keyboard-only pass of the student flow and a contrast check.
-- [ ] P1-30 Owner approves Phase 1.
+- [x] P1-29 Keyboard-only pass of the student flow and a contrast check. (5bca7fd)
+- [x] P1-30 Owner approves Phase 1.
 
 **Added during work**
 
 - [x] P1-27a Browser walkthrough of P1-27 by hand (reason: P1-27 was ticked from an automated test only; see docs/reviews/2026-12-22-review-p1-11-to-p1-27.md). (b1fe4d7)
 - [x] P1-27b Review fixes after the agent switch: phone and tablet overflow, empty-state text, queue table, search history, wording, Prettier. (968c557)
 
-### Phase 2: Backend
+### Phase 2: Backend ← **current**
 
 - [ ] P2-01 Express app setup: structure, helmet, CORS, rate limiting, error handler.
 - [ ] P2-02 Prisma schema (§20), first migration, seed script that reuses the Phase 1 generators.

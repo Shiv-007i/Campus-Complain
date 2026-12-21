@@ -73,3 +73,7 @@ Decision: GSAP (with @gsap/react) and Lenis (smooth scroll) are allowed. README 
 ## D-018 · 2026-12-22 · Motion toned down to a minimal level
 Context: owner on the D-017 polish: "its good but it good so much performative … i like the minimilist look but make a bit better".
 Decision: keep the letter roll and line trace on buttons and the pen underline on sidebar links, faster and thinner. Remove Lenis smooth scrolling, the self-drawing page-title underlines and the sidebar letter roll. Reveals are a short 6 px fade; counts are smaller and count up quickly. Approved by owner.
+
+## D-019 · 2026-12-22 · Phase 1 approved; Phase 2 starts
+Context: owner: "i approve of phase 1 and move to phase 2".
+Decision: P1-30 ticked. The current phase is now Phase 2 (backend). Approved by owner.
