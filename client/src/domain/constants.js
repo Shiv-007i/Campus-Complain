@@ -43,6 +43,15 @@ export const ROLE = Object.freeze({
   ADMIN: 'ADMIN',
 })
 
+/** How each role is named on the timeline (§13.1). */
+export const ROLE_LABEL = Object.freeze({
+  STUDENT: 'Student',
+  COORDINATOR: 'Coordinator',
+  STAFF: 'Maintenance staff',
+  ADMIN: 'Admin',
+  SYSTEM: 'System',
+})
+
 /** Actor role for changes the system makes itself, such as auto-close (§4.2, §12.2). */
 export const SYSTEM_ROLE = 'SYSTEM'
 
@@ -79,6 +88,18 @@ export const HAPPY_PATH = Object.freeze([
 
 export const isTerminal = (status) => TERMINAL_STATUSES.includes(status)
 
+/** Display names for statuses (§4.1, §14.2). */
+export const STATUS_LABEL = Object.freeze({
+  REPORTED: 'Reported',
+  VERIFIED: 'Verified',
+  ASSIGNED: 'Assigned',
+  IN_PROGRESS: 'In progress',
+  RESOLVED: 'Resolved',
+  CLOSED: 'Closed',
+  REJECTED: 'Rejected',
+  WITHDRAWN: 'Withdrawn',
+})
+
 // ── Priorities and deadlines (§5) ───────────────────────────────────────────
 export const PRIORITY = Object.freeze({
   LOW: 'LOW',
@@ -89,6 +110,13 @@ export const PRIORITY = Object.freeze({
 
 /** Lowest to highest; the index + 1 is the number of filled ticks in PriorityMark (§14.2). */
 export const PRIORITIES = Object.freeze(Object.values(PRIORITY))
+
+export const PRIORITY_LABEL = Object.freeze({
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+  CRITICAL: 'Critical',
+})
 
 /** Resolution window counted from `verifiedAt`, by final priority (§5.1). */
 export const RESOLUTION_WINDOW_MS = Object.freeze({

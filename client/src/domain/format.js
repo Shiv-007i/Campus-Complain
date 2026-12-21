@@ -16,6 +16,10 @@ import {
 export const formatDateTime = (iso) =>
   formatInTimeZone(new Date(iso), TIMEZONE, DATE_FORMAT.ABSOLUTE)
 
+/** "23 Dec, 6:00 pm" in IST, for deadlines and "available on" lines (§5.2, §6.4). */
+export const formatShortDateTime = (iso) =>
+  formatInTimeZone(new Date(iso), TIMEZONE, DATE_FORMAT.SHORT)
+
 /** The largest whole unit: "5 min", "3 h", "2 d". */
 function coarseDuration(ms) {
   if (ms < HOUR_MS) return `${Math.floor(ms / MINUTE_MS)} min`

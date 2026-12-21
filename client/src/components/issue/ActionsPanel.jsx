@@ -1,0 +1,64 @@
+import EscalationPanel from '@/components/issue/EscalationPanel.jsx'
+import Button from '@/components/ui/Button.jsx'
+import { ACTION } from '@/domain/constants.js'
+import { getAvailableActions } from '@/domain/lifecycle.js'
+
+// Button text and style for each action (README §13.1). Comment and Escalate
+// have their own places (comments thread, EscalationPanel), so they are not here.
+const ACTION_BUTTON = {
+  [ACTION.CONFIRM_FIX]: { label: "Yes, it's fixed", variant: 'primary' },
+  [ACTION.REOPEN]: { label: 'Not fixed', variant: 'secondary' },
+  [ACTION.EDIT]: { label: 'Edit report', variant: 'secondary' },
+  [ACTION.WITHDRAW]: { label: 'Withdraw report', variant: 'danger' },
+  [ACTION.VERIFY]: { label: 'Verify', variant: 'primary' },
+  [ACTION.REJECT]: { label: 'Reject', variant: 'secondary' },
+  [ACTION.ASSIGN]: { label: 'Assign staff', variant: 'primary' },
+  [ACTION.REASSIGN]: { label: 'Reassign', variant: 'secondary' },
+  [ACTION.START]: { label: 'Start work', variant: 'primary' },
+  [ACTION.RESOLVE]: { label: 'Mark resolved', variant: 'primary' },
+  [ACTION.ACKNOWLEDGE_ESCALATION]: { label: 'Acknowledge escalation', variant: 'secondary' },
+  [ACTION.ME_TOO]: { label: 'Me too', variant: 'secondary' },
+}
+
+/**
+ * Shows only what getAvailableActions() returns (README §13.1), plus the
+ * escalation part (§6.4). `onAction(action)` is wired up in P1-20/P1-21.
+ */
+export default function ActionsPanel({ issue, viewer, now = new Date(), onAction }) {
+  const buttons = getAvailableActions(issue, viewer, now).filter((action) => ACTION_BUTTON[action])
+  return (
+    <section aria-labelledby="actions-heading" className="border border-rule bg-surface p-5">
+      <h2
+        id="actions-heading"
+        className="text-sm font-semibold tracking-[0.04em] text-ink-2 [font-variant-caps:all-small-caps]"
+      >
+        Actions
+      </h2>
+      {buttons.length > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-3">
+          {buttons.map((action) => (
+            <Button
+              key={action}
+              variant={ACTION_BUTTON[action].variant}
+              onClick={() => onAction?.(action)}
+            >
+              {ACTION_BUTTON[action].label}
+            </Button>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-2 text-ink-2">
+          Nothing needs your action right now. You will be notified when the status changes.
+        </p>
+      )}
+      <div className="mt-4 border-t border-rule pt-4">
+        <EscalationPanel
+          issue={issue}
+          viewer={viewer}
+          now={now}
+          onEscalate={() => onAction?.(ACTION.ESCALATE)}
+        />
+      </div>
+    </section>
+  )
+}

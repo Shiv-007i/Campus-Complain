@@ -45,3 +45,7 @@ Decision: **Proposed**, awaiting owner approval. Installed in P1-01 and listed i
 ## D-011 · 2026-12-21 · Push every commit and show the owner the running site
 Context: README §17 said agents never push and the owner pushes.
 Decision: after every commit, push the current branch to `origin` (https://github.com/Shiv-007i/Campus-Complain.git); never force-push or rewrite history. Then make sure the dev server runs and give the owner the URL to test. README quick start, §1.2, §17 rules 5a–5b and §22 updated. Approved by owner ("always push the code to git and open the website so that i can see and test it for myself", 2026-12-21).
+
+## D-012 · 2026-12-22 · Proposed: P1-08 token changes ("Campus Gazette")
+Context: measured on `/_design`, `ink-3` (#7A766D) was 4.15:1 on paper and 3.81:1 on surface-2, below AA for text; README §14.2 asks P1-08 to fix any failing pair. Form-control borders in `rule` (#DAD4C8, 1.35:1) were too faint for a 3:1 UI mark.
+Decision: **Proposed**, awaiting owner approval with P1-08. `ink-3` → #6B675E (5.17 paper, 5.63 surface, 4.74 surface-2). New `rule-strong` #8A857B for control borders and hollow timeline steps (≥ 3.09:1 everywhere); `rule` stays for dividers only. `@theme static` so every token reaches the page and `/_design` can measure it live. Motion tokens `animate-reveal` (180 ms) and `animate-enter` (160 ms). Heading face Fraunces (D-008), with Newsreader shown beside it on `/_design` for comparison.

@@ -257,7 +257,9 @@ describe('escalation, acknowledgement and comment inputs (README §6.3, §12.1)'
   })
 
   it('accepts comments of 1 to 500 characters', () => {
-    expect(commentSchema.safeParse({ body: '   ' }).success).toBe(false)
+    const empty = commentSchema.safeParse({ body: '   ' })
+    expect(empty.success).toBe(false)
+    expect(toFieldErrors(empty.error)).toEqual({ body: 'Required' })
     expect(commentSchema.safeParse({ body: 'x'.repeat(500) }).success).toBe(true)
     expect(commentSchema.safeParse({ body: 'x'.repeat(501) }).success).toBe(false)
   })

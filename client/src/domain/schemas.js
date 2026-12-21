@@ -19,7 +19,8 @@ import {
 /** A trimmed string with README length limits and plain error messages (§14.9). */
 const text = (min, max) => {
   let schema = z.string({ error: 'Required' }).trim()
-  if (min) schema = schema.min(min, `At least ${min} characters`)
+  // A one-character minimum just means "not empty", so say that plainly.
+  if (min) schema = schema.min(min, min === 1 ? 'Required' : `At least ${min} characters`)
   if (max) schema = schema.max(max, `At most ${max} characters`)
   return schema
 }
