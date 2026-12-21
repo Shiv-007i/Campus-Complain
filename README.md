@@ -1072,14 +1072,14 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* the page matches §13.1; the actions panel shows only what `getAvailableActions()` returns; other students' issues hide the reporter (§3.1).
 - [x] P1-21 Escalation flow, plus confirm-fix and reopen flows. (8490e30)
   - *Done when:* the escalation dialog, the muted "available on" line, "Yes, it's fixed" and "Not fixed" follow §4.2 and §6; every action adds a timeline event.
-- [x] P1-22 Notifications page.
+- [x] P1-22 Notifications page. (0edab12)
   - *Done when:* notifications are grouped by day, unread items are marked, "Mark all as read" works, and the bell count updates.
 - [x] P1-23 Not found and Forbidden pages. (6d0d403)
   - *Done when:* both pages explain what happened in the §14.9 voice and offer a way back.
 
 **1c. Coordinator experience**
 
-- [ ] P1-24 Coordinator dashboard.
+- [x] P1-24 Coordinator dashboard.
   - *Done when:* counts, the escalated list (level 2 first), the CSS workload bars and the staff load table match §13.1.
 - [ ] P1-25 Coordinator issue queue.
   - *Done when:* the five saved filter tabs from §13.1 work, filters live in the URL, and the coordinator sees only their own categories.
