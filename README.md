@@ -1045,9 +1045,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - Components and tokens built here are first drafts in their final folders. P1-09 to P1-11 finish them; do not rebuild them from scratch.
 - [x] P1-09 Design tokens in `theme.css` and fonts (self-hosted). (a72fcf4)
   - *Done when:* the approved tokens are final in `theme.css`; fonts load from `@fontsource` packages; no hex value appears outside `theme.css`.
-- [x] P1-10 Base UI components from §14.6 (Button, inputs, FormField, Badge, Card, Table, Tabs, Dialog, Toast, EmptyState, Skeleton, FileDrop).
+- [x] P1-10 Base UI components from §14.6 (Button, inputs, FormField, Badge, Card, Table, Tabs, Dialog, Toast, EmptyState, Skeleton, FileDrop). (f439d47)
   - *Done when:* each component exists, uses only tokens, works with the keyboard, meets §14.8, and is shown on `/_design`.
-- [ ] P1-11 Issue components: StatusBadge, PriorityMark, DeadlineMeter, IssueRow, IssueCard, IssueTimeline, EscalationPanel, LocationPicker, PhotoGallery.
+- [x] P1-11 Issue components: StatusBadge, PriorityMark, DeadlineMeter, IssueRow, IssueCard, IssueTimeline, EscalationPanel, LocationPicker, PhotoGallery.
   - *Done when:* each component gets its rules only from `domain/` (deadline state from `sla.js`, eligibility from `escalation.js`); IssueTimeline shows hollow future steps; all are shown on `/_design`.
 - [ ] P1-12 Seed data generators (§8): locations, categories, 85 students, coordinators, staff, admin, about 60 issues, the curated demo student + a test for the §8.2 minimums.
   - *Done when:* the same seed always gives the same data; a test proves every §8.2 minimum and the exact seven §8.3 issues; no placeholder text and no repeated descriptions.
