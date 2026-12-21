@@ -2,11 +2,19 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTES } from '@/app/routes.js'
 import AppShell from '@/components/layout/AppShell.jsx'
 import { COORDINATOR_NAV } from '@/components/layout/coordinatorNav.js'
+import { ADMIN_NAV, STAFF_NAV } from '@/components/layout/phaseFourNav.js'
 import { STUDENT_NAV } from '@/components/layout/studentNav.js'
 import { useToast } from '@/components/ui/toastContext.js'
 import { ROLE } from '@/domain/constants.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import { useNotifications } from '@/hooks/useNotifications.js'
+
+const NAV_BY_ROLE = {
+  [ROLE.STUDENT]: STUDENT_NAV,
+  [ROLE.COORDINATOR]: COORDINATOR_NAV,
+  [ROLE.STAFF]: STAFF_NAV,
+  [ROLE.ADMIN]: ADMIN_NAV,
+}
 
 const INSTITUTION = import.meta.env.VITE_INSTITUTION_NAME ?? 'Demo Institute of Technology'
 
@@ -30,7 +38,7 @@ export default function ConnectedAppShell() {
   const showToast = useToast()
 
   const isStudent = user?.role === ROLE.STUDENT
-  const navItems = isStudent ? STUDENT_NAV : COORDINATOR_NAV
+  const navItems = NAV_BY_ROLE[user?.role] ?? []
   const currentPath = activeNavMatch(navItems, location.pathname)
   const unreadCount = notifResponse?.meta?.unreadCount ?? 0
 

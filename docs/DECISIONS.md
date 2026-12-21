@@ -57,3 +57,11 @@ Decision: the "Campus Gazette" direction is approved, and with it the D-012 toke
 ## D-014 · 2026-12-22 · Senior/implementer workflow through `docs/BRIEF.md`
 Context: the owner wants Gemini (Antigravity) to do most of the coding to save Claude usage, with Claude Code reviewing like a senior developer.
 Decision: Claude Code writes one round of work at a time in `docs/BRIEF.md` (tasks, allowed files, "done when"). The implementing agent does only that round, commits and pushes per §17, sets the brief to READY FOR REVIEW and stops. Claude Code reviews the diff and the pages in a browser, writes `docs/reviews/<date>-*.md`, fixes small things itself without rewriting the implementer's work, and writes the next round. One agent at a time (§18.1); the README and this file still win over the brief. Approved by owner ("you act as a senior developer to Gemini and tell him what he needs to do every iteration. You just watch over it", 2026-12-22).
+
+## D-015 · 2026-12-22 · Staff and admin are kept out of the coordinator pages
+Context: P1-15 let STAFF and ADMIN open `/coordinator` (review of P1-11 to P1-27, item 13).
+Decision: `/coordinator` allows COORDINATOR only. Staff land on `/staff` and admin on `/admin`, each a placeholder home saying their screens arrive in Phase 4 (P4-01, P4-02). The mock API's permission checks are unchanged (§3.1 still lets an admin verify and assign through the API). Approved by owner ("admin and staff should not be allowed in the coordinator page. It should be different", 2026-12-22).
+
+## D-016 · 2026-12-22 · Briefs for Gemini are written only when the owner asks
+Context: follow-up to D-014.
+Decision: Claude Code leads and implements for now. It updates `docs/BRIEF.md` for the implementing agent only when the owner says so; until then the brief stays ON HOLD. Approved by owner ("when I tell you, then update the file so that I can transfer the stuff to Gemini. For now, you just take the lead", 2026-12-22).

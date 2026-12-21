@@ -15,6 +15,7 @@ import NotificationsPage from '@/pages/student/NotificationsPage.jsx'
 import ReportIssuePage from '@/pages/student/ReportIssuePage.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
 import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
+import ComingSoon from '@/pages/system/ComingSoon.jsx'
 import RouteLoading from '@/pages/system/RouteLoading.jsx'
 
 const devRoutes = import.meta.env.DEV
@@ -56,7 +57,7 @@ export const router = createBrowserRouter([
   {
     path: ROUTES.COORDINATOR_HOME,
     element: (
-      <RequireRole allowedRoles={[ROLE.COORDINATOR, ROLE.ADMIN, ROLE.STAFF]}>
+      <RequireRole allowedRoles={[ROLE.COORDINATOR]}>
         <ConnectedAppShell />
       </RequireRole>
     ),
@@ -66,6 +67,19 @@ export const router = createBrowserRouter([
       { path: 'issues/:code', Component: CoordinatorIssueDetailPage },
     ],
   },
+  // Staff and admin stay out of /coordinator (D-015); their screens come in Phase 4.
+  ...[
+    [ROUTES.STAFF_HOME, ROLE.STAFF],
+    [ROUTES.ADMIN_HOME, ROLE.ADMIN],
+  ].map(([path, role]) => ({
+    path,
+    element: (
+      <RequireRole allowedRoles={[role]}>
+        <ConnectedAppShell />
+      </RequireRole>
+    ),
+    children: [{ index: true, Component: ComingSoon }],
+  })),
   ...devRoutes,
   { path: '*', Component: NotFoundPage },
 ])
