@@ -1,0 +1,153 @@
+/**
+ * Validation schemas for every form and API input (README §4.2, §6.3, §7.1, §12.1, §13.1).
+ * The forms use them through react-hook-form, the mock API returns 422 with
+ * them, and Phase 2 reuses them on the server, so the limits live in one place.
+ */
+import { z } from 'zod'
+import {
+  ACTION,
+  CATEGORIES,
+  IDENTIFIER_PATTERN,
+  PHOTO_LIMITS,
+  PRIORITIES,
+  PRIORITY,
+  REJECT_REASON,
+  TEXT_LIMITS as T,
+} from '@/domain/constants.js'
+
+// ── Reusable field builders ─────────────────────────────────────────────────
+/** A trimmed string with README length limits and plain error messages (§14.9). */
+const text = (min, max) => {
+  let schema = z.string({ error: 'Required' }).trim()
+  if (min) schema = schema.min(min, `At least ${min} characters`)
+  if (max) schema = schema.max(max, `At most ${max} characters`)
+  return schema
+}
+
+/** A required choice from a select list. */
+const choice = (message) => z.string({ error: message }).trim().min(1, message)
+
+const priorityField = z.enum(PRIORITIES, { error: 'Choose a priority' })
+
+/**
+ * A photo: a browser File, or anything with the same `type` and `size`
+ * (so the server can check Multer files the same way in Phase 2).
+ */
+const isFileLike = (value) =>
+  value != null && typeof value.type === 'string' && typeof value.size === 'number'
+
+const photoSchema = z
+  .custom(isFileLike, 'Choose an image file')
+  .refine((file) => PHOTO_LIMITS.TYPES.includes(file?.type), 'Use a JPG, PNG or WebP image')
+  .refine(
+    (file) => file?.size <= PHOTO_LIMITS.MAX_BYTES,
+    `Each photo must be ${PHOTO_LIMITS.MAX_BYTES / (1024 * 1024)} MB or smaller`,
+  )
+
+const photosField = z
+  .array(photoSchema, { error: 'Add at least 1 photo' })
+  .min(PHOTO_LIMITS.MIN, `Add at least ${PHOTO_LIMITS.MIN} photo`)
+  .max(PHOTO_LIMITS.MAX, `Add at most ${PHOTO_LIMITS.MAX} photos`)
+
+// ── Login (§13.1) ───────────────────────────────────────────────────────────
+const isLoginIdentifier = (value) =>
+  IDENTIFIER_PATTERN.ROLL_NUMBER.test(value) || IDENTIFIER_PATTERN.STAFF_ID.test(value)
+
+export const loginSchema = z.object({
+  identifier: z
+    .string({ error: 'Enter your roll number or staff ID' })
+    .trim()
+    .refine(isLoginIdentifier, 'Enter a 13-digit roll number or a staff ID such as CRD-001'),
+  password: z.string({ error: 'Enter your password' }).min(1, 'Enter your password'),
+})
+
+// ── Report an issue (§7.1) and edit it while REPORTED (§7.6) ─────────────────
+/** Fields a reporter may change after submitting. */
+const editableFields = {
+  title: text(T.TITLE_MIN, T.TITLE_MAX),
+  description: text(T.DESCRIPTION_MIN, T.DESCRIPTION_MAX),
+  locationDetail: text(0, T.LOCATION_DETAIL_MAX).optional(),
+  urgency: priorityField,
+  photos: photosField,
+}
+
+export const reportIssueSchema = z.object({
+  categoryId: z.enum(
+    CATEGORIES.map((category) => category.id),
+    { error: 'Choose a category' },
+  ),
+  blockId: choice('Choose a block'),
+  floorId: choice('Choose a floor'),
+  roomId: choice('Choose a room or area'),
+  ...editableFields,
+  urgency: priorityField.default(PRIORITY.MEDIUM),
+  consent: z
+    .boolean({ error: 'Please confirm this report is accurate' })
+    .refine((checked) => checked === true, 'Please confirm this report is accurate'),
+})
+
+/** Partial: only the fields sent are checked; others (such as roomId) are dropped. */
+export const editIssueSchema = z.object(editableFields).partial()
+
+// ── Transition inputs, one schema per action (§4.2) ─────────────────────────
+// Keyed by the action that canTransition returns, because one target status
+// can mean different things (ASSIGNED: assign, reassign or reopen).
+const optionalNote = z.string().trim().optional()
+
+const rejectSchema = z
+  .object({
+    rejectReason: z.enum(Object.values(REJECT_REASON), { error: 'Choose a reason' }),
+    note: text(T.REJECT_NOTE_MIN),
+    duplicateOfId: z.string().trim().min(1).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.rejectReason === REJECT_REASON.DUPLICATE && !value.duplicateOfId) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['duplicateOfId'],
+        message: 'Choose the original issue',
+      })
+    }
+  })
+
+export const TRANSITION_SCHEMAS = Object.freeze({
+  [ACTION.VERIFY]: z.object({ priority: priorityField, note: optionalNote }),
+  [ACTION.REJECT]: rejectSchema,
+  [ACTION.WITHDRAW]: z.object({ note: optionalNote }),
+  [ACTION.ASSIGN]: z.object({ assigneeId: choice('Choose a staff member'), note: optionalNote }),
+  [ACTION.REASSIGN]: z.object({
+    assigneeId: choice('Choose a staff member'),
+    note: choice('Add a note explaining the change'),
+  }),
+  [ACTION.START]: z.object({ note: optionalNote }),
+  [ACTION.RESOLVE]: z.object({
+    note: text(T.RESOLUTION_NOTE_MIN),
+    photo: photoSchema.optional(),
+  }),
+  [ACTION.CONFIRM_FIX]: z.object({}),
+  [ACTION.REOPEN]: z.object({
+    note: text(T.REOPEN_REASON_MIN),
+    photo: photoSchema.optional(),
+  }),
+})
+
+// ── Escalation, acknowledgement and comments (§6.3, §12.1) ──────────────────
+export const escalationSchema = z.object({ reason: text(T.ESCALATION_REASON_MIN) })
+
+export const ackSchema = z.object({ note: text(T.ACK_NOTE_MIN) })
+
+export const commentSchema = z.object({ body: text(T.COMMENT_MIN, T.COMMENT_MAX) })
+
+// ── Errors in the API's shape (§12) ─────────────────────────────────────────
+/**
+ * Turn a ZodError into `{ field: message }`, first message per field.
+ * Nested paths use their top field, so a bad second photo shows under "photos".
+ */
+export function toFieldErrors(error) {
+  const fields = {}
+  for (const issue of error?.issues ?? []) {
+    const field = String(issue.path[0] ?? '')
+    if (!(field in fields)) fields[field] = issue.message
+  }
+  return fields
+}
