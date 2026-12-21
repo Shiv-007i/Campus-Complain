@@ -18,7 +18,7 @@ export default function Checkbox({ label, error, ...props }) {
         <span>{label}</span>
       </label>
       {error && (
-        <p id={errorId} className="text-sm font-medium text-danger">
+        <p id={errorId} role="alert" className="text-sm font-medium text-danger">
           {error}
         </p>
       )}

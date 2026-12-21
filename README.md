@@ -1043,9 +1043,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 - [x] P1-08 **Visual direction proposal**: token sheet, type specimen, buttons, form controls, status badges, priority marks, sidebar and one static Issue detail page. → **Stop and wait for the owner's approval.** (eee5c9f)
   - *Done when:* the dev-only `/_design` route (§13) shows the colour tokens with measured contrast ratios (all AA), a type specimen of the §14.3 scale, every Button variant and state (focus, disabled, loading), the form controls, StatusBadge × 8, PriorityMark × 4, DeadlineMeter × 5, the sidebar, top bar and mobile bottom nav; `/_design/issue` shows a static Issue detail page (§13.1) built from demo issue #4 (§8.3), with past events and hollow future steps; screenshots at 390, 768 and 1280 px are in `docs/screenshots/phase-1/`; the item is marked 🔄 and the owner has been asked. It is ticked only after the owner approves and the approval is in `DECISIONS.md`.
   - Components and tokens built here are first drafts in their final folders. P1-09 to P1-11 finish them; do not rebuild them from scratch.
-- [x] P1-09 Design tokens in `theme.css` and fonts (self-hosted).
+- [x] P1-09 Design tokens in `theme.css` and fonts (self-hosted). (a72fcf4)
   - *Done when:* the approved tokens are final in `theme.css`; fonts load from `@fontsource` packages; no hex value appears outside `theme.css`.
-- [ ] P1-10 Base UI components from §14.6 (Button, inputs, FormField, Badge, Card, Table, Tabs, Dialog, Toast, EmptyState, Skeleton, FileDrop).
+- [x] P1-10 Base UI components from §14.6 (Button, inputs, FormField, Badge, Card, Table, Tabs, Dialog, Toast, EmptyState, Skeleton, FileDrop).
   - *Done when:* each component exists, uses only tokens, works with the keyboard, meets §14.8, and is shown on `/_design`.
 - [ ] P1-11 Issue components: StatusBadge, PriorityMark, DeadlineMeter, IssueRow, IssueCard, IssueTimeline, EscalationPanel, LocationPicker, PhotoGallery.
   - *Done when:* each component gets its rules only from `domain/` (deadline state from `sla.js`, eligibility from `escalation.js`); IssueTimeline shows hollow future steps; all are shown on `/_design`.
