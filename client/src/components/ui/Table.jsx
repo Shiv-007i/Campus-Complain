@@ -17,7 +17,7 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-
       role="region"
       aria-label={caption}
       tabIndex={0}
-      className="overflow-x-auto rounded-md border border-rule bg-surface"
+      className="relative overflow-x-auto rounded-md border border-rule bg-surface"
     >
       <table className={clsx('w-full border-collapse', minWidth)}>
         <caption className="sr-only">{caption}</caption>

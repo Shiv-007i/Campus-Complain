@@ -55,7 +55,12 @@ export default function StudentIssueDetailPage() {
   const [now] = useState(() => new Date())
   const [activeDialog, setActiveDialog] = useState(null)
   const [withdrawNote, setWithdrawNote] = useState('')
-  const [editDraft, setEditDraft] = useState({ title: '', description: '', locationDetail: '', urgency: 'MEDIUM' })
+  const [editDraft, setEditDraft] = useState({
+    title: '',
+    description: '',
+    locationDetail: '',
+    urgency: 'MEDIUM',
+  })
   const [dialogError, setDialogError] = useState(null)
 
   if (isLoading) {
@@ -73,12 +78,17 @@ export default function StudentIssueDetailPage() {
   if (isError || !issue) {
     return (
       <div className="flex flex-col gap-4">
-        <Link to={ROUTES.STUDENT_COMPLAINTS} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent">
+        <Link
+          to={ROUTES.STUDENT_COMPLAINTS}
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent"
+        >
           <ArrowLeft aria-hidden="true" className="size-4" />
           My complaints
         </Link>
         <Card title="Could not load complaint">
-          <p className="text-sm text-ink-2">{error?.message ?? 'This complaint could not be found.'}</p>
+          <p className="text-sm text-ink-2">
+            {error?.message ?? 'This complaint could not be found.'}
+          </p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={() => refetch()}>
             Try again
           </Button>
@@ -116,11 +126,7 @@ export default function StudentIssueDetailPage() {
       setActiveDialog(ACTION.WITHDRAW)
       return
     }
-    if (
-      action === ACTION.ESCALATE ||
-      action === ACTION.CONFIRM_FIX ||
-      action === ACTION.REOPEN
-    ) {
+    if (action === ACTION.ESCALATE || action === ACTION.CONFIRM_FIX || action === ACTION.REOPEN) {
       setActiveDialog(action)
     }
   }
@@ -141,7 +147,10 @@ export default function StudentIssueDetailPage() {
     event.preventDefault()
     setDialogError(null)
     try {
-      await transitionMutation.mutateAsync({ to: S.WITHDRAWN, note: withdrawNote.trim() || undefined })
+      await transitionMutation.mutateAsync({
+        to: S.WITHDRAWN,
+        note: withdrawNote.trim() || undefined,
+      })
       setActiveDialog(null)
       showToast('Complaint withdrawn.')
     } catch (err) {
@@ -176,7 +185,10 @@ export default function StudentIssueDetailPage() {
         {issue.duplicateOfCode && (
           <p className="mt-3 text-sm text-ink-2">
             Marked as duplicate of{' '}
-            <Link to={studentComplaintPath(issue.duplicateOfCode)} className="font-mono text-accent underline">
+            <Link
+              to={studentComplaintPath(issue.duplicateOfCode)}
+              className="font-mono text-accent underline"
+            >
               {issue.duplicateOfCode}
             </Link>
             .
@@ -226,13 +238,17 @@ export default function StudentIssueDetailPage() {
               <div>
                 <dt className="text-sm text-ink-2">Reported by</dt>
                 <dd className="text-ink">
-                  {isOwnIssue && issue.reporter ? `${issue.reporter.name} (you)` : 'Reported by a student'}
+                  {isOwnIssue && issue.reporter
+                    ? `${issue.reporter.name} (you)`
+                    : 'Reported by a student'}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-ink-2">Assigned to</dt>
                 <dd className="text-ink">
-                  {issue.assignee ? `${issue.assignee.name} · ${issue.assignee.trade}` : 'Not assigned yet'}
+                  {issue.assignee
+                    ? `${issue.assignee.name} · ${issue.assignee.trade}`
+                    : 'Not assigned yet'}
                 </dd>
               </div>
               <div>
@@ -242,7 +258,9 @@ export default function StudentIssueDetailPage() {
               <div>
                 <dt className="text-sm text-ink-2">Me too</dt>
                 <dd className="text-ink">
-                  {issue.affectedCount} {issue.affectedCount === 1 ? 'student says' : 'students say'} this affects them
+                  {issue.affectedCount === 0
+                    ? 'No one else has said this affects them yet'
+                    : `${issue.affectedCount} ${issue.affectedCount === 1 ? 'student says' : 'students say'} this affects them`}
                 </dd>
               </div>
               <div>
@@ -275,9 +293,17 @@ export default function StudentIssueDetailPage() {
         </div>
       </div>
 
-      <Dialog open={activeDialog === ACTION.EDIT} onClose={() => setActiveDialog(null)} title="Edit complaint">
+      <Dialog
+        open={activeDialog === ACTION.EDIT}
+        onClose={() => setActiveDialog(null)}
+        title="Edit complaint"
+      >
         <form onSubmit={submitEdit} className="flex flex-col gap-4">
-          {dialogError && <p role="alert" className="text-sm font-medium text-danger">{dialogError}</p>}
+          {dialogError && (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {dialogError}
+            </p>
+          )}
           <FormField label="Title">
             {(field) => (
               <Input
@@ -327,12 +353,20 @@ export default function StudentIssueDetailPage() {
         </form>
       </Dialog>
 
-      <Dialog open={activeDialog === ACTION.WITHDRAW} onClose={() => setActiveDialog(null)} title="Withdraw complaint?">
+      <Dialog
+        open={activeDialog === ACTION.WITHDRAW}
+        onClose={() => setActiveDialog(null)}
+        title="Withdraw complaint?"
+      >
         <form onSubmit={submitWithdraw} className="flex flex-col gap-4">
           <p className="text-sm text-ink-2">
             Withdrawing marks this report as closed. You cannot undo this action.
           </p>
-          {dialogError && <p role="alert" className="text-sm font-medium text-danger">{dialogError}</p>}
+          {dialogError && (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {dialogError}
+            </p>
+          )}
           <FormField label="Reason (optional)">
             {(field) => (
               <Textarea

@@ -53,3 +53,7 @@ Decision: **Proposed**, awaiting owner approval with P1-08. `ink-3` → #6B675E 
 ## D-013 · 2026-12-22 · P1-08 visual direction approved
 Context: the owner reviewed `/_design` and `/_design/issue` (commit eee5c9f).
 Decision: the "Campus Gazette" direction is approved, and with it the D-012 token changes (`ink-3` #6B675E, `rule-strong` #8A857B, `@theme static`, motion tokens) and Fraunces as the heading face (settles D-008; Newsreader is not used beyond the specimen). P1-09 to P1-11 finish the drafts. Approved by owner ("Approve design", 2026-12-22).
+
+## D-014 · 2026-12-22 · Senior/implementer workflow through `docs/BRIEF.md`
+Context: the owner wants Gemini (Antigravity) to do most of the coding to save Claude usage, with Claude Code reviewing like a senior developer.
+Decision: Claude Code writes one round of work at a time in `docs/BRIEF.md` (tasks, allowed files, "done when"). The implementing agent does only that round, commits and pushes per §17, sets the brief to READY FOR REVIEW and stops. Claude Code reviews the diff and the pages in a browser, writes `docs/reviews/<date>-*.md`, fixes small things itself without rewriting the implementer's work, and writes the next round. One agent at a time (§18.1); the README and this file still win over the brief. Approved by owner ("you act as a senior developer to Gemini and tell him what he needs to do every iteration. You just watch over it", 2026-12-22).
