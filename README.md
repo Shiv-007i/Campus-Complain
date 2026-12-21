@@ -1032,9 +1032,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* the three pointer files contain exactly the §10.1 text; `DECISIONS.md` uses the §18.6 format and records every decision the owner has approved so far; `HANDOFF.md` follows the §18.3 template.
 - [x] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`). (b096001)
   - *Done when:* one place defines the statuses and the terminal set, roles, priorities, SLA windows, the 24 h verification window, the 72 h confirm/reopen window, the reopen cap (2), the escalation level cap (2) and 24 h cooldown, minimum note and reason lengths, and categories with their coordinator and icon. No other file repeats these strings or numbers.
-- [x] P1-04 Lifecycle rules + tests (`domain/lifecycle.js`, §4.2).
+- [x] P1-04 Lifecycle rules + tests (`domain/lifecycle.js`, §4.2). (43ba001)
   - *Done when:* `canTransition` and `getAvailableActions` follow §4.2 and the §3.1 matrix; tests cover every allowed row, several illegal ones (refused with `INVALID_TRANSITION`), the reopen window and the reopen cap, all with a fixed `now`.
-- [ ] P1-05 SLA and deadline states + tests (`domain/sla.js`, §5).
+- [x] P1-05 SLA and deadline states + tests (`domain/sla.js`, §5).
   - *Done when:* deadlines are computed from `verifiedAt` and the priority; all five states work for both clocks (verification and resolution); tests include exactly 25 % remaining and exactly at the deadline; labels match §5.2 ("Overdue by 2 d 4 h").
 - [ ] P1-06 Escalation eligibility + tests (`domain/escalation.js`, §6).
   - *Done when:* `getEscalationEligibility` returns `{ eligible, reasons[], availableAt }` for every §6.1 condition; tests cover both triggers, the 24 h cooldown, the level-2 cap, a non-reporter viewer, terminal statuses and the correct `availableAt`.
