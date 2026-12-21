@@ -29,6 +29,13 @@ export function errorHandler(err, _req, res, _next) {
     return res.status(413).json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request is too large.'))
   }
 
+  // Any other unreadable request (bad charset, wrong encoding) is the client's fault: 4xx, no log.
+  if (err.status >= 400 && err.status < 500) {
+    return res
+      .status(err.status)
+      .json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request could not be read.'))
+  }
+
   // Unexpected: log it here, but never send internals (stack, SQL) to the client.
   console.error(err)
   return res
