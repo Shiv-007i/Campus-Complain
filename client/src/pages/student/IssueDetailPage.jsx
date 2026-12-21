@@ -10,6 +10,7 @@ import IssueTimeline from '@/components/issue/IssueTimeline.jsx'
 import PhotoGallery from '@/components/issue/PhotoGallery.jsx'
 import PriorityMark from '@/components/issue/PriorityMark.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
+import StudentResolutionDialogs from '@/components/issue/StudentResolutionDialogs.jsx'
 import Timestamp from '@/components/issue/Timestamp.jsx'
 import Button from '@/components/ui/Button.jsx'
 import Card from '@/components/ui/Card.jsx'
@@ -33,6 +34,7 @@ import { useAuth } from '@/hooks/useAuth.js'
 import {
   useAddComment,
   useEditIssue,
+  useEscalateIssue,
   useIssue,
   useToggleMeToo,
   useTransitionIssue,
@@ -46,6 +48,7 @@ export default function StudentIssueDetailPage() {
   const { data: issue, isLoading, isError, error, refetch } = useIssue(code)
   const addCommentMutation = useAddComment(code)
   const editMutation = useEditIssue(code)
+  const escalateMutation = useEscalateIssue(code)
   const transitionMutation = useTransitionIssue(code)
   const meTooMutation = useToggleMeToo()
   const showToast = useToast()
@@ -113,7 +116,13 @@ export default function StudentIssueDetailPage() {
       setActiveDialog(ACTION.WITHDRAW)
       return
     }
-    showToast('This action dialog will be enabled in the next update (P1-21).', { tone: 'info' })
+    if (
+      action === ACTION.ESCALATE ||
+      action === ACTION.CONFIRM_FIX ||
+      action === ACTION.REOPEN
+    ) {
+      setActiveDialog(action)
+    }
   }
 
   const submitEdit = async (event) => {
@@ -344,6 +353,24 @@ export default function StudentIssueDetailPage() {
           </div>
         </form>
       </Dialog>
+      <StudentResolutionDialogs
+        issue={issue}
+        activeDialog={activeDialog}
+        onClose={() => setActiveDialog(null)}
+        pending={escalateMutation.isPending || transitionMutation.isPending}
+        onEscalate={async (reason) => {
+          await escalateMutation.mutateAsync(reason)
+          showToast('Issue escalated.')
+        }}
+        onConfirmFix={async () => {
+          await transitionMutation.mutateAsync({ to: S.CLOSED })
+          showToast('Complaint closed.')
+        }}
+        onReopen={async ({ note, photo }) => {
+          await transitionMutation.mutateAsync({ to: S.ASSIGNED, note, photo })
+          showToast('Complaint reopened and returned to the assignee.')
+        }}
+      />
     </div>
   )
 }
