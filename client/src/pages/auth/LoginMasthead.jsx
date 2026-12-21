@@ -22,16 +22,16 @@ export default function LoginMasthead({ institution }) {
           <span>{institution}</span>
           <span>{dateline}</span>
         </div>
-        <h1 className="mt-8 font-display text-5xl font-semibold text-ink sm:text-[4.5rem] sm:leading-none sm:tracking-[-0.035em]">
+        <h1 className="mt-8 font-display text-5xl font-semibold text-ink sm:text-6xl sm:leading-none sm:tracking-[-0.03em]">
           CampusFix
         </h1>
-        <p className="mt-6 max-w-sm font-display text-2xl leading-snug text-ink sm:text-3xl">
-          Report clearly. Resolve <InkUnderline drawOnMount>quickly.</InkUnderline>
+        <p className="mt-4 max-w-sm font-display text-xl leading-snug text-ink-2 sm:text-2xl">
+          Report clearly. Resolve <InkUnderline active>quickly.</InkUnderline>
         </p>
         <ol className="mt-10 hidden border-t border-rule lg:block">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="flex gap-5 border-b border-rule py-4">
-              <span className="w-11 shrink-0 font-display text-3xl leading-none text-accent tabular-nums">
+              <span className="w-11 shrink-0 font-display text-2xl leading-none text-accent tabular-nums">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span>

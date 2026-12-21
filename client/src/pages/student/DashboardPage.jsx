@@ -51,7 +51,7 @@ function Counts({ counts }) {
         <div key={label} className="px-4 py-4 sm:px-5">
           <dt className="label-caps">{label}</dt>
           <dd
-            className={`mt-2 font-display text-5xl leading-none font-medium tracking-tight ${tone}`}
+            className={`mt-1 font-display text-4xl leading-none font-medium tracking-tight ${tone}`}
           >
             <CountUp value={value} />
           </dd>

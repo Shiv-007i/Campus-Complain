@@ -1,5 +1,4 @@
 import InkUnderline from '@/components/motion/InkUnderline.jsx'
-import RollText from '@/components/motion/RollText.jsx'
 import { clsx } from 'clsx'
 import { Link } from 'react-router'
 
@@ -29,7 +28,7 @@ export default function Sidebar({ items, currentPath, institution }) {
                 aria-current={current ? 'page' : undefined}
                 title={label}
                 className={clsx(
-                  'ink-trigger roll-trigger flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-base lg:justify-start',
+                  'ink-trigger flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-base lg:justify-start',
                   current
                     ? 'border border-rule bg-surface font-medium text-accent'
                     : 'text-ink-2 hover:bg-surface hover:text-ink',
@@ -37,9 +36,7 @@ export default function Sidebar({ items, currentPath, institution }) {
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" />
                 <span className="sr-only lg:not-sr-only">
-                  <InkUnderline active={current}>
-                    <RollText>{label}</RollText>
-                  </InkUnderline>
+                  <InkUnderline active={current}>{label}</InkUnderline>
                 </span>
               </Link>
             </li>
