@@ -6,6 +6,7 @@ import ConnectedAppShell from '@/components/layout/ConnectedAppShell.jsx'
 import { ROLE } from '@/domain/constants.js'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
 import CoordinatorDashboardPage from '@/pages/coordinator/DashboardPage.jsx'
+import IssueQueuePage from '@/pages/coordinator/IssueQueuePage.jsx'
 import StudentDashboardPage from '@/pages/student/DashboardPage.jsx'
 import StudentIssueDetailPage from '@/pages/student/IssueDetailPage.jsx'
 import MyComplaintsPage from '@/pages/student/MyComplaintsPage.jsx'
@@ -61,7 +62,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, Component: CoordinatorDashboardPage },
-      { path: 'issues', element: <ComingSoon title="Issue queue" /> },
+      { path: 'issues', Component: IssueQueuePage },
       { path: 'issues/:code', element: <ComingSoon title="Coordinator issue detail" /> },
     ],
   },
