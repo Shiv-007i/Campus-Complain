@@ -1,27 +1,17 @@
-import { CircleCheck } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import IssueTimeline from '@/components/issue/IssueTimeline.jsx'
 import Button from '@/components/ui/Button.jsx'
 import Dialog from '@/components/ui/Dialog.jsx'
+import { useToast } from '@/components/ui/toastContext.js'
 import { buildDemoIssue } from '@/pages/dev/demoIssue.js'
 import DesignSection from '@/pages/dev/sections/DesignSection.jsx'
-
-const TOAST_MS = 4000
 
 export default function MotionSheet() {
   const [now] = useState(() => new Date())
   const [demo] = useState(() => buildDemoIssue(now))
   const [replay, setReplay] = useState(0)
-  const [toastOpen, setToastOpen] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  const showToast = () => {
-    clearTimeout(timer.current)
-    setToastOpen(true)
-    timer.current = setTimeout(() => setToastOpen(false), TOAST_MS)
-  }
+  const showToast = useToast()
 
   return (
     <DesignSection
@@ -33,7 +23,7 @@ export default function MotionSheet() {
         <Button variant="secondary" onClick={() => setReplay((count) => count + 1)}>
           Replay timeline reveal
         </Button>
-        <Button variant="secondary" onClick={showToast}>
+        <Button variant="secondary" onClick={() => showToast('Comment posted.')}>
           Show a toast
         </Button>
         <Button variant="secondary" onClick={() => setDialogOpen(true)}>
@@ -48,15 +38,6 @@ export default function MotionSheet() {
           status={demo.issue.status}
           now={now}
         />
-      </div>
-
-      <div role="status" className="fixed right-4 bottom-20 z-10 sm:bottom-6">
-        {toastOpen && (
-          <p className="flex animate-enter items-center gap-2 rounded-md border border-rule bg-surface px-4 py-3 text-sm text-ink shadow-popover">
-            <CircleCheck aria-hidden="true" className="size-4 text-status-resolved" />
-            Comment posted.
-          </p>
-        )}
       </div>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Escalate this issue?">

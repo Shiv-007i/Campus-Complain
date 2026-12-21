@@ -2,6 +2,8 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/app/routes.js'
 import ButtonSheet from '@/pages/dev/sections/ButtonSheet.jsx'
+import ContentSheet from '@/pages/dev/sections/ContentSheet.jsx'
+import DataSheet from '@/pages/dev/sections/DataSheet.jsx'
 import FormSheet from '@/pages/dev/sections/FormSheet.jsx'
 import IssueMarkSheet from '@/pages/dev/sections/IssueMarkSheet.jsx'
 import LayoutSheet from '@/pages/dev/sections/LayoutSheet.jsx'
@@ -15,6 +17,8 @@ const SECTIONS = [
   ['type', 'Type'],
   ['buttons', 'Buttons'],
   ['forms', 'Forms'],
+  ['content', 'Content'],
+  ['data', 'Data'],
   ['marks', 'Marks'],
   ['layout', 'Layout'],
   ['motion', 'Motion'],
@@ -62,6 +66,8 @@ export default function DesignPage() {
         <TypeSpecimen />
         <ButtonSheet />
         <FormSheet />
+        <ContentSheet />
+        <DataSheet />
         <IssueMarkSheet />
         <LayoutSheet institution={INSTITUTION} />
         <MotionSheet />

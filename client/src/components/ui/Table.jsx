@@ -1,0 +1,62 @@
+import { clsx } from 'clsx'
+
+const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
+
+/**
+ * A dense, real <table> (README §13.1, §14.8) with hairline rows and small-caps
+ * headers. When it is wider than the screen it scrolls inside its own frame,
+ * which is focusable and labelled so keyboard users can scroll it too (§14.5).
+ *
+ * columns: [{ key, header, align?, className?, render?(row) }]
+ * rows:    plain objects; `rowKey(row)` gives each a stable key.
+ * The first column is the row header (scope="row") for screen readers.
+ */
+export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-w-[40rem]' }) {
+  return (
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="overflow-x-auto rounded-md border border-rule bg-surface"
+    >
+      <table className={clsx('w-full border-collapse', minWidth)}>
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-rule bg-surface-2">
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                scope="col"
+                className={clsx('label-caps px-4 py-2', ALIGN[column.align ?? 'left'])}
+              >
+                {column.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-rule">
+          {rows.map((row) => (
+            <tr key={rowKey(row)} className="hover:bg-paper">
+              {columns.map((column, index) => {
+                const Cell = index === 0 ? 'th' : 'td'
+                return (
+                  <Cell
+                    key={column.key}
+                    scope={index === 0 ? 'row' : undefined}
+                    className={clsx(
+                      'px-4 py-3 align-top text-sm font-normal text-ink',
+                      ALIGN[column.align ?? 'left'],
+                      column.className,
+                    )}
+                  >
+                    {column.render ? column.render(row) : row[column.key]}
+                  </Cell>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
