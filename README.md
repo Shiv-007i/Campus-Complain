@@ -1053,12 +1053,12 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* the same seed always gives the same data; a test proves every §8.2 minimum and the exact seven §8.3 issues; no placeholder text and no repeated descriptions.
 - [x] P1-13 Mock layer: `db.js` with localStorage, axios mock adapter, handlers for the §12 endpoints, latency, auth and permission checks. (8fe902a)
   - *Done when:* every §12.1 endpoint answers with the §12 envelope and real status codes; illegal actions are refused by the mock itself; validation returns 422 with field errors; data survives a reload under `campusfix:mockdb:v1`; "Reset demo data" regenerates it.
-- [x] P1-14 Services (`services/api/*`) and react-query hooks.
+- [x] P1-14 Services (`services/api/*`) and react-query hooks. (cb36c2b)
   - *Done when:* services return plain data and throw `ApiError`; each resource has hooks; no component imports from `mocks/`.
 
 **1b. Student experience**
 
-- [ ] P1-15 Login page, auth flow, role redirect, protected routes, demo accounts helper.
+- [x] P1-15 Login page, auth flow, role redirect, protected routes, demo accounts helper.
   - *Done when:* the page matches §13.1 (one generic error message, identifier format check, show/hide password); each role lands on its own home; wrong roles get `/403`; the demo helper appears only when `VITE_DEMO_MODE=true`.
 - [ ] P1-16 App shell: sidebar, top bar, mobile bottom nav, notifications bell, "Reset demo data".
   - *Done when:* the layout follows the §14.5 breakpoints; the bell shows the unread count; "Reset demo data" appears only in demo mode.

@@ -1,11 +1,14 @@
 import { createBrowserRouter } from 'react-router'
+import RequireRole from '@/app/RequireRole.jsx'
+import RoleRedirect from '@/app/RoleRedirect.jsx'
 import { ROUTES } from '@/app/routes.js'
+import { ROLE } from '@/domain/constants.js'
+import LoginPage from '@/pages/auth/LoginPage.jsx'
+import ComingSoon from '@/pages/system/ComingSoon.jsx'
+import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
+import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
 import RouteLoading from '@/pages/system/RouteLoading.jsx'
-import StartPage from '@/pages/system/StartPage.jsx'
 
-// Dev-only design proposal (README §13, P1-08). In a production build
-// import.meta.env.DEV is false, so these routes and their lazy imports are
-// removed and the pages never ship.
 const devRoutes = import.meta.env.DEV
   ? [
       {
@@ -23,7 +26,26 @@ const devRoutes = import.meta.env.DEV
     ]
   : []
 
-// Data router (README §9.1), created once outside React: React Router's docs say
-// a data router must not be held in React state.
-// P1-15 adds login, role redirect and protected routes.
-export const router = createBrowserRouter([{ path: '/', Component: StartPage }, ...devRoutes])
+export const router = createBrowserRouter([
+  { path: '/', Component: RoleRedirect },
+  { path: ROUTES.LOGIN, Component: LoginPage },
+  { path: ROUTES.FORBIDDEN, Component: ForbiddenPage },
+  {
+    path: ROUTES.STUDENT_HOME,
+    element: (
+      <RequireRole allowedRoles={[ROLE.STUDENT]}>
+        <ComingSoon title="Student dashboard" />
+      </RequireRole>
+    ),
+  },
+  {
+    path: ROUTES.COORDINATOR_HOME,
+    element: (
+      <RequireRole allowedRoles={[ROLE.COORDINATOR, ROLE.ADMIN, ROLE.STAFF]}>
+        <ComingSoon title="Coordinator dashboard" />
+      </RequireRole>
+    ),
+  },
+  ...devRoutes,
+  { path: '*', Component: NotFoundPage },
+])
