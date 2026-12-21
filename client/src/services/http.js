@@ -1,0 +1,92 @@
+import axios from 'axios'
+import { STORAGE_KEY } from '@/domain/constants.js'
+import { createMockAdapter } from '@/mocks/adapter.js'
+import { resetDemoDb } from '@/mocks/db.js'
+
+const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true') === 'true'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api'
+
+/** Normalized API error thrown by every service function (README §11 rule 2). */
+export class ApiError extends Error {
+  constructor({ status = 0, code = 'UNKNOWN_ERROR', message = 'Something went wrong.', fields = null }) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.fields = fields
+  }
+}
+
+export function getToken() {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY.TOKEN) : null
+  } catch {
+    return null
+  }
+}
+
+export function setToken(token) {
+  try {
+    if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY.TOKEN, token)
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+export function clearToken() {
+  try {
+    if (typeof window !== 'undefined') window.localStorage.removeItem(STORAGE_KEY.TOKEN)
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+/** Resets demo database in Phase 1 mock mode so components never import mocks/. */
+export function resetMockDemoData() {
+  if (!USE_MOCK) return
+  resetDemoDb()
+}
+
+export const http = axios.create({
+  baseURL: BASE_URL,
+  adapter: USE_MOCK ? createMockAdapter() : undefined,
+})
+
+http.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) {
+    config.headers = config.headers ?? {}
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error instanceof ApiError) return Promise.reject(error)
+    const status = error?.response?.status ?? 0
+    const payload = error?.response?.data?.error
+    if (payload) {
+      return Promise.reject(
+        new ApiError({
+          status,
+          code: payload.code ?? 'UNKNOWN_ERROR',
+          message: payload.message ?? 'Request failed.',
+          fields: payload.fields ?? null,
+        }),
+      )
+    }
+    return Promise.reject(
+      new ApiError({
+        status,
+        code: 'NETWORK_ERROR',
+        message: 'Could not reach the server. Check your connection and try again.',
+      }),
+    )
+  },
+)
+
+/** Unwraps `{ data, meta }` envelope; returns `data`. */
+export const unwrapData = (response) => response.data.data
+export const unwrapEnvelope = (response) => response.data
