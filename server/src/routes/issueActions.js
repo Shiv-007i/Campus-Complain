@@ -1,0 +1,176 @@
+import { Router } from 'express'
+import {
+  ACTION,
+  ERROR_CODE,
+  EVENT_TYPE as E,
+  NOTIFICATION_TYPE as N,
+  ROLE,
+  isTerminal,
+} from '@/domain/constants.js'
+import { canAcknowledgeEscalation, getEscalationEligibility } from '@/domain/escalation.js'
+import { getAvailableActions } from '@/domain/lifecycle.js'
+import { ackSchema, commentSchema, escalationSchema } from '@/domain/schemas.js'
+import { prisma } from '../db.js'
+import { conflict, forbidden, notFound } from '../http/errors.js'
+import { parseOrThrow } from '../http/validate.js'
+import { categoryCoordinatorId, findIssueOr404, notify, recordEvent } from '../issues/records.js'
+import { ISSUE_INCLUDE, presentIssueDetail, toDomainIssue } from '../issues/view.js'
+
+/** Escalations (§6), comments and "Me too" (§7.5) on one issue. Mounted under /issues. */
+export const issueActionsRouter = Router()
+
+const loadIssue = async (idOrCode) => {
+  const row = await findIssueOr404(prisma, idOrCode, ISSUE_INCLUDE)
+  return { row, issue: toDomainIssue(row) }
+}
+
+const sendDetail = async (res, id, viewer, status = 200) => {
+  const row = await findIssueOr404(prisma, id)
+  res.status(status).json({ data: presentIssueDetail(row, viewer) })
+}
+
+issueActionsRouter.get('/:idOrCode/escalation-eligibility', async (req, res) => {
+  const { issue } = await loadIssue(req.params.idOrCode)
+  // The same function the website uses to show or hide the button (§6.4).
+  res.json({ data: getEscalationEligibility(issue, req.viewer, new Date()) })
+})
+
+issueActionsRouter.post('/:idOrCode/escalations', async (req, res) => {
+  const viewer = req.viewer
+  const now = new Date()
+  const { issue } = await loadIssue(req.params.idOrCode)
+  if (!getEscalationEligibility(issue, viewer, now).eligible) {
+    throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue is not eligible for escalation right now.')
+  }
+  const { reason } = parseOrThrow(escalationSchema, req.body)
+  const level = issue.escalationLevel + 1
+
+  await prisma.$transaction(async (tx) => {
+    // Escalation never changes the status (§6.2). The level guard stops a double submit.
+    const { count } = await tx.issue.updateMany({
+      where: { id: issue.id, escalationLevel: issue.escalationLevel },
+      data: { escalationLevel: level, lastEscalatedAt: now },
+    })
+    if (count === 0) {
+      throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was escalated a moment ago.')
+    }
+    await tx.escalation.create({ data: { issueId: issue.id, level, reason, createdAt: now } })
+    await recordEvent(tx, issue.id, E.ESCALATED, viewer, { note: reason })
+    // Level 1 goes to the category's coordinator, level 2 to the admin (§6.2).
+    const recipient =
+      level === 1
+        ? await categoryCoordinatorId(tx, issue.categoryId)
+        : (await tx.user.findFirst({ where: { role: ROLE.ADMIN }, select: { id: true } }))?.id
+    await notify(
+      tx,
+      recipient,
+      N.ESCALATED,
+      issue.id,
+      `Level-${level} escalation`,
+      `${issue.code} was escalated by the reporter.`,
+    )
+  })
+  await sendDetail(res, issue.id, viewer, 201)
+})
+
+issueActionsRouter.post('/:idOrCode/escalations/:escId/ack', async (req, res) => {
+  const viewer = req.viewer
+  const { issue } = await loadIssue(req.params.idOrCode)
+  const esc = issue.escalations.find((e) => e.id === req.params.escId)
+  if (!esc) throw notFound('Escalation record not found.')
+  if (esc.ackAt) {
+    throw conflict(ERROR_CODE.INVALID_TRANSITION, 'This escalation is already acknowledged.')
+  }
+  if (!canAcknowledgeEscalation({ ...issue, escalations: [esc] }, viewer)) {
+    throw forbidden('You cannot acknowledge this escalation.')
+  }
+  const { note } = parseOrThrow(ackSchema, req.body)
+
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.escalation.updateMany({
+      where: { id: esc.id, ackAt: null },
+      data: { ackById: viewer.id, ackNote: note, ackAt: new Date() },
+    })
+    if (count === 0) {
+      throw conflict(ERROR_CODE.INVALID_TRANSITION, 'This escalation is already acknowledged.')
+    }
+    await tx.issue.update({ where: { id: issue.id }, data: { updatedAt: new Date() } })
+    await recordEvent(tx, issue.id, E.ESCALATION_ACKNOWLEDGED, viewer, { note })
+    await notify(
+      tx,
+      issue.reporterId,
+      N.ESCALATED,
+      issue.id,
+      'Escalation acknowledged',
+      `${viewer.name} acknowledged your escalation on ${issue.code}.`,
+    )
+  })
+  await sendDetail(res, issue.id, viewer)
+})
+
+issueActionsRouter.post('/:idOrCode/comments', async (req, res) => {
+  const viewer = req.viewer
+  const { issue } = await loadIssue(req.params.idOrCode)
+  // Who may comment comes from the §3.1 matrix in the shared rules.
+  if (!getAvailableActions(issue, viewer, new Date()).includes(ACTION.COMMENT)) {
+    throw forbidden('You cannot comment on this issue.')
+  }
+  const { body } = parseOrThrow(commentSchema, req.body)
+
+  const comment = await prisma.$transaction(async (tx) => {
+    const created = await tx.comment.create({
+      data: { issueId: issue.id, authorId: viewer.id, body },
+      include: { author: { select: { id: true, name: true, role: true } } },
+    })
+    await tx.issue.update({ where: { id: issue.id }, data: { updatedAt: created.createdAt } })
+    await recordEvent(tx, issue.id, E.COMMENTED, viewer, { note: body })
+    // The reporter's comment goes to the coordinator; anyone else's goes to the reporter.
+    const target =
+      viewer.id === issue.reporterId
+        ? await categoryCoordinatorId(tx, issue.categoryId)
+        : issue.reporterId
+    await notify(
+      tx,
+      target,
+      N.COMMENT,
+      issue.id,
+      'New comment',
+      `${viewer.name} commented on ${issue.code}.`,
+    )
+    return created
+  })
+  res.status(201).json({
+    data: {
+      id: comment.id,
+      issueId: comment.issueId,
+      author: comment.author,
+      body: comment.body,
+      createdAt: comment.createdAt.toISOString(),
+    },
+  })
+})
+
+/** Toggles "Me too": another student saying the issue affects them too (§7.5). */
+issueActionsRouter.post('/:idOrCode/me-too', async (req, res) => {
+  const viewer = req.viewer
+  const { issue } = await loadIssue(req.params.idOrCode)
+  if (viewer.role !== ROLE.STUDENT || viewer.id === issue.reporterId) {
+    throw forbidden('Only other students can add "Me too".')
+  }
+  if (isTerminal(issue.status)) {
+    throw conflict(ERROR_CODE.INVALID_TRANSITION, 'Closed issues cannot be updated.')
+  }
+  const key = { issueId_userId: { issueId: issue.id, userId: viewer.id } }
+  const existing = await prisma.affectedUser.findUnique({ where: key })
+  if (existing) {
+    await prisma.affectedUser.deleteMany({ where: { issueId: issue.id, userId: viewer.id } })
+  } else {
+    // skipDuplicates: a double click still counts once per student.
+    await prisma.affectedUser.createMany({
+      data: [{ issueId: issue.id, userId: viewer.id }],
+      skipDuplicates: true,
+    })
+  }
+  const affectedCount = await prisma.affectedUser.count({ where: { issueId: issue.id } })
+  res.json({ data: { affectedCount, viewerAffected: !existing } })
+})

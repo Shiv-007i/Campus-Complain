@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { requireAuth } from '../middleware/auth.js'
 import { authRouter } from './auth.js'
+import { issueActionsRouter } from './issueActions.js'
 import { issuesRouter } from './issues.js'
 import { referenceRouter } from './reference.js'
 
@@ -15,4 +16,4 @@ apiRouter.use('/auth', authRouter)
 // Every route below needs a signed-in user (§11 rule 3).
 apiRouter.use(requireAuth)
 apiRouter.use(referenceRouter)
-apiRouter.use('/issues', issuesRouter)
+apiRouter.use('/issues', issuesRouter, issueActionsRouter)
