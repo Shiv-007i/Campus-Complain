@@ -23,6 +23,9 @@ export const ROLE = Object.freeze({
   ADMIN: 'ADMIN',
 })
 
+/** Actor role for changes the system makes itself, such as auto-close (§4.2, §12.2). */
+export const SYSTEM_ROLE = 'SYSTEM'
+
 // ── Issue statuses (§4.1) ───────────────────────────────────────────────────
 export const ISSUE_STATUS = Object.freeze({
   REPORTED: 'REPORTED',
@@ -95,6 +98,26 @@ export const DEADLINE_STATE = Object.freeze({
 export const CONFIRM_WINDOW_MS = 72 * HOUR_MS
 
 export const REOPEN = Object.freeze({ MAX_COUNT: 2 })
+
+// ── Actions an actor can take on an issue (§3.1, §4.2, §13.1) ───────────────
+/** Returned by getAvailableActions(); the Actions panel shows only these. */
+export const ACTION = Object.freeze({
+  VERIFY: 'VERIFY',
+  REJECT: 'REJECT',
+  WITHDRAW: 'WITHDRAW',
+  ASSIGN: 'ASSIGN',
+  REASSIGN: 'REASSIGN',
+  START: 'START',
+  RESOLVE: 'RESOLVE',
+  CONFIRM_FIX: 'CONFIRM_FIX',
+  REOPEN: 'REOPEN',
+  AUTO_CLOSE: 'AUTO_CLOSE',
+  EDIT: 'EDIT',
+  COMMENT: 'COMMENT',
+  ME_TOO: 'ME_TOO',
+  ESCALATE: 'ESCALATE',
+  ACKNOWLEDGE_ESCALATION: 'ACKNOWLEDGE_ESCALATION',
+})
 
 // ── Rejection (§4.2) ────────────────────────────────────────────────────────
 export const REJECT_REASON = Object.freeze({
