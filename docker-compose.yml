@@ -1,0 +1,21 @@
+# Local PostgreSQL for Phase 2 (D-021). Start it with: docker compose up -d
+# The user and password are for this local container only; production uses Neon (Phase 5).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: campusfix-db
+    environment:
+      POSTGRES_USER: campusfix
+      POSTGRES_PASSWORD: campusfix
+      POSTGRES_DB: campusfix
+    ports:
+      - '5434:5432' # 5434 on this PC, so it never clashes with another PostgreSQL
+    volumes:
+      - campusfix-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U campusfix']
+      interval: 2s
+      retries: 15
+
+volumes:
+  campusfix-db:

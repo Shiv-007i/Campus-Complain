@@ -1,0 +1,256 @@
+// CampusFix database (README §20). Enum values match client/src/domain/constants.js,
+// so rows can be handed straight to the shared domain rules (D-022).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  COORDINATOR
+  STAFF
+  ADMIN
+}
+
+enum IssueStatus {
+  REPORTED
+  VERIFIED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+  WITHDRAWN
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RejectReason {
+  DUPLICATE
+  INVALID
+  OUT_OF_SCOPE
+}
+
+enum PhotoKind {
+  REPORT
+  RESOLUTION
+}
+
+enum EventType {
+  CREATED
+  EDITED
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  ASSIGNED
+  ESCALATED
+  ESCALATION_ACKNOWLEDGED
+  COMMENTED
+  REOPENED
+  AUTO_CLOSED
+}
+
+enum NotificationType {
+  STATUS_CHANGED
+  ASSIGNED
+  COMMENT
+  ESCALATED
+  RESOLVED
+  DEADLINE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  role         Role
+  identifier   String   @unique // roll number or staff ID
+  name         String
+  email        String   @unique
+  passwordHash String // bcrypt, never the plain password
+  section      String?
+  hostelRoom   String?
+  trade        String? // staff only
+  // Raised on logout; a JWT carrying an older number is refused (§12 /auth/logout).
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  // Categories a coordinator handles (§3.2) or a staff member works on.
+  categories    Category[]
+  reported      Issue[]        @relation("reporter")
+  assigned      Issue[]        @relation("assignee")
+  events        IssueEvent[]
+  comments      Comment[]
+  acknowledged  Escalation[]
+  affected      AffectedUser[]
+  notifications Notification[]
+}
+
+model Category {
+  id     String  @id // ELEC, PLMB, ...
+  name   String
+  icon   String
+  users  User[]
+  issues Issue[]
+}
+
+model Block {
+  id     String  @id
+  code   String  @unique
+  name   String
+  floors Floor[]
+}
+
+model Floor {
+  id      String @id
+  label   String
+  blockId String
+  block   Block  @relation(fields: [blockId], references: [id])
+  rooms   Room[]
+}
+
+model Room {
+  id      String  @id
+  code    String  @unique
+  name    String
+  floorId String
+  floor   Floor   @relation(fields: [floorId], references: [id])
+  issues  Issue[]
+}
+
+model Issue {
+  id                   String        @id @default(cuid())
+  // Running number behind the human code CF-YYYY-NNNN; the database hands it out,
+  // so two reports sent at the same moment can never get the same code.
+  seq                  Int           @unique @default(autoincrement())
+  code                 String        @unique
+  title                String
+  description          String
+  categoryId           String
+  roomId               String
+  locationDetail       String        @default("")
+  urgency              Priority
+  priority             Priority?
+  status               IssueStatus   @default(REPORTED)
+  reporterId           String
+  assigneeId           String?
+  reportedAt           DateTime      @default(now())
+  verifiedAt           DateTime?
+  assignedAt           DateTime?
+  startedAt            DateTime?
+  resolvedAt           DateTime?
+  closedAt             DateTime?
+  verificationDeadline DateTime
+  resolutionDeadline   DateTime?
+  escalationLevel      Int           @default(0)
+  lastEscalatedAt      DateTime?
+  reopenCount          Int           @default(0)
+  duplicateOfId        String?
+  rejectReason         RejectReason?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  category      Category       @relation(fields: [categoryId], references: [id])
+  room          Room           @relation(fields: [roomId], references: [id])
+  reporter      User           @relation("reporter", fields: [reporterId], references: [id])
+  assignee      User?          @relation("assignee", fields: [assigneeId], references: [id])
+  duplicateOf   Issue?         @relation("duplicates", fields: [duplicateOfId], references: [id])
+  duplicates    Issue[]        @relation("duplicates")
+  photos        IssuePhoto[]
+  events        IssueEvent[]
+  comments      Comment[]
+  escalations   Escalation[]
+  affected      AffectedUser[]
+  notifications Notification[]
+
+  @@index([status, categoryId])
+  @@index([reporterId])
+  @@index([assigneeId])
+  @@index([resolutionDeadline])
+}
+
+model IssuePhoto {
+  id        String    @id @default(cuid())
+  issueId   String
+  url       String
+  kind      PhotoKind
+  createdAt DateTime  @default(now())
+  issue     Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
+}
+
+model IssueEvent {
+  id         String       @id @default(cuid())
+  issueId    String
+  type       EventType
+  fromStatus IssueStatus?
+  toStatus   IssueStatus?
+  actorId    String? // null for SYSTEM events such as auto-close
+  note       String?
+  createdAt  DateTime     @default(now())
+  issue      Issue        @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  actor      User?        @relation(fields: [actorId], references: [id])
+
+  @@index([issueId, createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  issueId   String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([issueId])
+}
+
+model Escalation {
+  id        String    @id @default(cuid())
+  issueId   String
+  level     Int
+  reason    String
+  createdAt DateTime  @default(now())
+  ackById   String?
+  ackNote   String?
+  ackAt     DateTime?
+  issue     Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  ackBy     User?     @relation(fields: [ackById], references: [id])
+
+  @@index([issueId])
+}
+
+// "Me too" (§7.5): one row per student per issue.
+model AffectedUser {
+  issueId   String
+  userId    String
+  createdAt DateTime @default(now())
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@id([issueId, userId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  issueId   String?
+  title     String
+  body      String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id])
+  issue     Issue?           @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
