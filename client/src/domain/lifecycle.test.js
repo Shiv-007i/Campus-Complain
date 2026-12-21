@@ -247,6 +247,36 @@ describe('getAvailableActions (README §3.1, §13.1)', () => {
     expect(getAvailableActions(issue, reporter)).toEqual([ACTION.CONFIRM_FIX, ACTION.COMMENT])
   })
 
+  it('adds Escalate for the reporter once verification is overdue (README §6)', () => {
+    const issue = makeIssue({ reportedAt: hoursAgo(30) })
+    expect(getAvailableActions(issue, reporter)).toEqual([
+      ACTION.WITHDRAW,
+      ACTION.EDIT,
+      ACTION.ESCALATE,
+      ACTION.COMMENT,
+    ])
+  })
+
+  it('does not offer Escalate before the verification window ends', () => {
+    const issue = makeIssue({ reportedAt: hoursAgo(2) })
+    expect(getAvailableActions(issue, reporter)).not.toContain(ACTION.ESCALATE)
+  })
+
+  it('adds Acknowledge for the category coordinator on a pending level-1 escalation', () => {
+    const issue = makeIssue({
+      status: S.ASSIGNED,
+      assigneeId: assignedStaff.id,
+      escalationLevel: 1,
+      escalations: [{ id: 'esc_1', level: 1, createdAt: hoursAgo(1), ackAt: null }],
+    })
+    expect(getAvailableActions(issue, electricalCoordinator)).toEqual([
+      ACTION.REASSIGN,
+      ACTION.START,
+      ACTION.ACKNOWLEDGE_ESCALATION,
+      ACTION.COMMENT,
+    ])
+  })
+
   it('never offers the system-only auto-close', () => {
     const issue = makeIssue({ status: S.RESOLVED, resolvedAt: hoursAgo(80) })
     expect(getAvailableActions(issue, admin)).not.toContain(ACTION.AUTO_CLOSE)

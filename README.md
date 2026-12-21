@@ -1034,9 +1034,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* one place defines the statuses and the terminal set, roles, priorities, SLA windows, the 24 h verification window, the 72 h confirm/reopen window, the reopen cap (2), the escalation level cap (2) and 24 h cooldown, minimum note and reason lengths, and categories with their coordinator and icon. No other file repeats these strings or numbers.
 - [x] P1-04 Lifecycle rules + tests (`domain/lifecycle.js`, §4.2). (43ba001)
   - *Done when:* `canTransition` and `getAvailableActions` follow §4.2 and the §3.1 matrix; tests cover every allowed row, several illegal ones (refused with `INVALID_TRANSITION`), the reopen window and the reopen cap, all with a fixed `now`.
-- [x] P1-05 SLA and deadline states + tests (`domain/sla.js`, §5).
+- [x] P1-05 SLA and deadline states + tests (`domain/sla.js`, §5). (9aa4019)
   - *Done when:* deadlines are computed from `verifiedAt` and the priority; all five states work for both clocks (verification and resolution); tests include exactly 25 % remaining and exactly at the deadline; labels match §5.2 ("Overdue by 2 d 4 h").
-- [ ] P1-06 Escalation eligibility + tests (`domain/escalation.js`, §6).
+- [x] P1-06 Escalation eligibility + tests (`domain/escalation.js`, §6).
   - *Done when:* `getEscalationEligibility` returns `{ eligible, reasons[], availableAt }` for every §6.1 condition; tests cover both triggers, the 24 h cooldown, the level-2 cap, a non-reporter viewer, terminal statuses and the correct `availableAt`.
 - [ ] P1-07 Zod schemas + formatting helpers (`domain/schemas.js`, `domain/format.js`).
   - *Done when:* schemas exist for the §7.1 report form, login identifiers (§13.1) and every transition, escalation, acknowledgement and comment input, with the README's length limits; `format.js` gives IST absolute and relative times (§5.3), issue codes and location labels; both have tests.
