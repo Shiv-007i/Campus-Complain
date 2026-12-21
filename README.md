@@ -1051,9 +1051,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* each component gets its rules only from `domain/` (deadline state from `sla.js`, eligibility from `escalation.js`); IssueTimeline shows hollow future steps; all are shown on `/_design`.
 - [x] P1-12 Seed data generators (§8): locations, categories, 85 students, coordinators, staff, admin, about 60 issues, the curated demo student + a test for the §8.2 minimums. (98b4c4f)
   - *Done when:* the same seed always gives the same data; a test proves every §8.2 minimum and the exact seven §8.3 issues; no placeholder text and no repeated descriptions.
-- [x] P1-13 Mock layer: `db.js` with localStorage, axios mock adapter, handlers for the §12 endpoints, latency, auth and permission checks.
+- [x] P1-13 Mock layer: `db.js` with localStorage, axios mock adapter, handlers for the §12 endpoints, latency, auth and permission checks. (8fe902a)
   - *Done when:* every §12.1 endpoint answers with the §12 envelope and real status codes; illegal actions are refused by the mock itself; validation returns 422 with field errors; data survives a reload under `campusfix:mockdb:v1`; "Reset demo data" regenerates it.
-- [ ] P1-14 Services (`services/api/*`) and react-query hooks.
+- [x] P1-14 Services (`services/api/*`) and react-query hooks.
   - *Done when:* services return plain data and throw `ApiError`; each resource has hooks; no component imports from `mocks/`.
 
 **1b. Student experience**
