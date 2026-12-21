@@ -69,3 +69,7 @@ Decision: Claude Code leads and implements for now. It updates `docs/BRIEF.md` f
 ## D-017 · 2026-12-22 · Motion libraries allowed; motion rules relaxed for the design polish
 Context: before P1-30 the owner asked to turn the UI into a "masterpiece": letter-roll hover text, a line traced around buttons on hover, pen-drawn underlines, and free use of GSAP, Locomotive or similar. Asked about the README limits, the owner answered: "fuck viva just go all in and update the file which says otherwise we are going all in", "Relax everywhere", and "Keep and polish" for the Campus Gazette direction (D-008 stays).
 Decision: GSAP (with @gsap/react) and Lenis (smooth scroll) are allowed. README §9.1 and §14.7 are updated: motion may use any property and longer durations on any page, but `prefers-reduced-motion: reduce` still turns non-essential motion off, and keyboard focus must get the same effect as hover. Approved by owner.
+
+## D-018 · 2026-12-22 · Motion toned down to a minimal level
+Context: owner on the D-017 polish: "its good but it good so much performative … i like the minimilist look but make a bit better".
+Decision: keep the letter roll and line trace on buttons and the pen underline on sidebar links, faster and thinner. Remove Lenis smooth scrolling, the self-drawing page-title underlines and the sidebar letter roll. Reveals are a short 6 px fade; counts are smaller and count up quickly. Approved by owner.

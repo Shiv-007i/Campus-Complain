@@ -23,8 +23,8 @@
 }
 .roll-char > span {
   display: block;
-  transition: transform 460ms var(--ease-out-expo);
-  transition-delay: calc(var(--i) * 16ms);
+  transition: transform 320ms var(--ease-out-expo);
+  transition-delay: calc(var(--i) * 8ms);
 }
 .roll-char > span + span {
   position: absolute;
@@ -41,23 +41,23 @@
 }
 .trace {
   position: absolute;
-  inset: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
   overflow: visible;
   pointer-events: none;
 }
 .trace rect {
   fill: none;
   stroke: var(--trace-color);
-  stroke-width: 1.5;
+  stroke-width: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 300ms var(--ease-ink);
 }
 :is(.trace-trigger:hover, .trace-trigger:focus-visible) .trace rect {
   stroke-dashoffset: 0;
-  transition-duration: 650ms;
+  transition-duration: 420ms;
 }
 .trace-trigger:disabled .trace {
   display: none;
@@ -80,7 +80,7 @@
 .ink-line path {
   fill: none;
   stroke: var(--ink-color, var(--color-accent));
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   /* Gap longer than the line, offset a little past 1: no round cap peeks out. */
   stroke-dasharray: 1 2;

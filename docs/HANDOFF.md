@@ -3,7 +3,7 @@ Updated: 2026-12-22 04:10 IST · Agent: Claude Code
 
 **Claude Code is leading (D-016). `docs/BRIEF.md` is ON HOLD: implementing agents do not start it unless its status says READY FOR IMPLEMENTER. Its round 1 is done by Claude Code (12d1485, bfaea1b).**
 
-Working on: design polish round 1 done (D-017): letter roll, button line trace, pen underlines, GSAP reveals and count-up, Lenis smooth scroll, login front page. Next: more polish if the owner wants, then P1-30.
+Working on: design polish toned down (D-018). Next: P1-30 owner approval.
 Done so far: P1-01 to P1-27 and P1-27b. BRIEF round 1 done: long pages split into page-local parts (`pages/student/{issue,report,dashboard}/`, `pages/coordinator/issue/` with one dialog per action on `ActionForm`), the old `components/issue/CoordinatorActionDialogs.jsx` removed (12d1485). Pages and the mock layer load lazily and vendor code is split into react/data/vendor chunks; largest chunk 316 kB, no size warning (bfaea1b).
 Not done yet: P1-30 owner approval. StudentResolutionDialogs.jsx is 210 lines (split when next touched).
 Uncommitted files: none. `.claude/` and `client/.env` are local only: never commit them.

@@ -8,7 +8,7 @@ function Count({ label, value, alert = false, note }) {
       <dt className="label-caps">{label}</dt>
       <dd
         className={clsx(
-          'mt-2 font-display text-5xl leading-none font-medium tracking-tight',
+          'mt-1 font-display text-4xl leading-none font-medium tracking-tight',
           alert && value > 0 ? 'text-danger' : 'text-ink',
         )}
       >
