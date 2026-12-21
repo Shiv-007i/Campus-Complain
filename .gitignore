@@ -12,6 +12,7 @@ coverage/
 
 # Uploads (Phase 2)
 uploads/
+uploads-test/
 
 # Logs
 *.log

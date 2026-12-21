@@ -1,5 +1,5 @@
 import { EVENT_TYPE as E, NOTIFICATION_TYPE as N, ROLE, SYSTEM_ROLE } from '@/domain/constants.js'
-import { isCategoryCoordinator } from '@/domain/actors.js'
+import { canSeeReporterIdentity, isCategoryCoordinator } from '@/domain/actors.js'
 
 export const publicUser = (user) => {
   if (!user) return null
@@ -21,12 +21,7 @@ export function canViewIssue(issue, viewer) {
   return true
 }
 
-export function canSeeReporterIdentity(issue, viewer) {
-  if (!viewer) return false
-  if (viewer.role === ROLE.ADMIN || viewer.role === ROLE.COORDINATOR) return true
-  if (viewer.role === ROLE.STAFF && viewer.id === issue.assigneeId) return true
-  return viewer.id === issue.reporterId
-}
+export { canSeeReporterIdentity }
 
 export function decorateIssue(db, issue, viewer) {
   const showReporter = canSeeReporterIdentity(issue, viewer)
