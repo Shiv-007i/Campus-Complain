@@ -4,6 +4,7 @@ import {
   formatIssueCode,
   formatLocationLabel,
   formatRelative,
+  formatShortDateTime,
   isIssueCode,
 } from '@/domain/format.js'
 
@@ -15,6 +16,10 @@ const ahead = (ms) => new Date(NOW.getTime() + ms).toISOString()
 describe('formatDateTime (README §5.3)', () => {
   it('shows IST in the "21 Dec 2026, 9:40 pm" format', () => {
     expect(formatDateTime(NOW.toISOString())).toBe('21 Dec 2026, 9:40 pm')
+  })
+
+  it('has a short form without the year for deadlines', () => {
+    expect(formatShortDateTime('2026-12-23T12:30:00.000Z')).toBe('23 Dec, 6:00 pm')
   })
 
   it('crosses midnight in IST, not UTC', () => {

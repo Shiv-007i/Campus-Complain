@@ -7,7 +7,8 @@
 @import 'tailwindcss';
 @import './base.css';
 
-@theme {
+/* `static` emits every token as a CSS variable, so /_design can measure contrast at runtime. */
+@theme static {
   /* Remove Tailwind's default palette so only project tokens can be used. */
   --color-*: initial;
 
@@ -15,9 +16,12 @@
   --color-surface: #ffffff;
   --color-surface-2: #efebe3;
   --color-rule: #dad4c8;
+  /* Form-control borders need 3:1 against their background (WCAG 1.4.11); `rule` is for dividers only. */
+  --color-rule-strong: #8a857b;
   --color-ink: #1c1b19;
   --color-ink-2: #4a4740;
-  --color-ink-3: #7a766d;
+  /* Darkened from §14.2's #7a766d (4.15:1 on paper) to pass AA on every background (P1-08). */
+  --color-ink-3: #6b675e;
   --color-accent: #1e4d3b;
   --color-accent-ink: #ffffff;
   --color-danger: #b3261e;
@@ -47,4 +51,31 @@
   /* Borders over shadows: one soft shadow for popovers and dialogs only (§14.4). */
   --shadow-*: initial;
   --shadow-popover: 0 8px 24px rgb(28 27 25 / 0.12);
+
+  /* Motion: 120–200 ms, ease-out, opacity and transform only (§14.7). */
+  --animate-reveal: reveal 180ms ease-out both;
+  --animate-enter: enter 160ms ease-out both;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Dialogs and toasts fade and scale up from 98 % (§14.7). */
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
