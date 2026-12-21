@@ -34,7 +34,7 @@
 
 ## Round 1 · 2026-12-22 · Split long files and lazy-load pages
 
-**Status: READY FOR IMPLEMENTER**
+**Status: ON HOLD** (D-016: Claude Code is doing this round itself. Do not start it.)
 
 Why: README §15 caps components at ~200 lines so the owner can explain them in the viva,
 and the build warns that the single JS file is 750 kB.

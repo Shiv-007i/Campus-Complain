@@ -12,6 +12,8 @@ export const ROUTES = Object.freeze({
   STUDENT_NOTIFICATIONS: '/student/notifications',
   COORDINATOR_HOME: '/coordinator',
   COORDINATOR_ISSUES: '/coordinator/issues',
+  STAFF_HOME: '/staff',
+  ADMIN_HOME: '/admin',
   DESIGN: '/_design',
   DESIGN_ISSUE: '/_design/issue',
 })
@@ -22,9 +24,10 @@ export const studentComplaintPath = (code) => `${ROUTES.STUDENT_COMPLAINTS}/${co
 /** Coordinator issue detail, by human code (§13). */
 export const coordinatorIssuePath = (code) => `${ROUTES.COORDINATOR_ISSUES}/${code}`
 
-/** Default home route per role (§3, §13). Staff/Admin views arrive in Phase 4. */
+/** Default home route per role (§3, §13). Staff and admin get their own placeholder home (D-015). */
 export function homePathForRole(role) {
   if (role === ROLE.STUDENT) return ROUTES.STUDENT_HOME
-  if (role === ROLE.COORDINATOR) return ROUTES.COORDINATOR_HOME
+  if (role === ROLE.STAFF) return ROUTES.STAFF_HOME
+  if (role === ROLE.ADMIN) return ROUTES.ADMIN_HOME
   return ROUTES.COORDINATOR_HOME
 }
