@@ -1105,9 +1105,9 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P2-01 Express app setup: structure, helmet, CORS, rate limiting, error handler. (2f12a0d)
 - [x] P2-02 Prisma schema (§20), first migration, seed script that reuses the Phase 1 generators. (2fa7a5f)
 - [x] P2-03 Auth: login, me, logout, bcrypt, JWT in an httpOnly cookie. (e66d737)
-- [x] P2-04 Categories and locations endpoints.
-- [ ] 🔄 P2-05 Issues: list, detail, create with Multer photo upload, edit.
-- [ ] P2-06 Transitions endpoint using the shared lifecycle rules.
+- [x] P2-04 Categories and locations endpoints. (e43e6a7)
+- [x] P2-05 Issues: list, detail, create with Multer photo upload, edit.
+- [ ] 🔄 P2-06 Transitions endpoint using the shared lifecycle rules.
 - [ ] P2-07 Escalations, comments, "Me too".
 - [ ] P2-08 Notifications and dashboards.
 - [ ] P2-09 API tests with Vitest + Supertest.

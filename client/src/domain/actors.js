@@ -29,3 +29,14 @@ export const isCategoryManager = (issue, actor) =>
 /** Staff, or a coordinator acting for staff in the demo (§3.1, §22 q4). */
 export const isWorker = (issue, actor) =>
   isAssignee(issue, actor) || isCategoryManager(issue, actor)
+
+/**
+ * Privacy rule (§3.1): students never see another student's name or roll number.
+ * Coordinators, admins, the assignee and the reporter themself may.
+ */
+export function canSeeReporterIdentity(issue, viewer) {
+  if (!viewer) return false
+  if (viewer.role === ROLE.ADMIN || viewer.role === ROLE.COORDINATOR) return true
+  if (isAssignee(issue, viewer)) return true
+  return viewer.id === issue.reporterId
+}

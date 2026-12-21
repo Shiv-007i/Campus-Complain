@@ -3,6 +3,7 @@ import cors from 'cors'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
+import path from 'node:path'
 import { config } from './config.js'
 import { ApiError, SERVER_ERROR_CODE } from './http/errors.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
@@ -42,6 +43,14 @@ export function createApp() {
     }),
   )
 
+  // Uploaded photos (D-021). The website runs on another origin, so allow it to show them.
+  app.use(
+    '/uploads',
+    express.static(path.resolve(config.uploadDir), {
+      fallthrough: false,
+      setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
+    }),
+  )
   app.use('/api', apiRouter)
   app.use(notFoundHandler)
   app.use(errorHandler)
