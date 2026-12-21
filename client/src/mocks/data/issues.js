@@ -42,7 +42,14 @@ const actorSummary = (user) => ({
   role: user.role,
 })
 
-function addEvent(events, issueId, type, actor, createdAt, { fromStatus = null, toStatus = null, note = null } = {}) {
+function addEvent(
+  events,
+  issueId,
+  type,
+  actor,
+  createdAt,
+  { fromStatus = null, toStatus = null, note = null } = {},
+) {
   events.push({
     id: `ev_${events.length + 1}`,
     issueId,
@@ -55,7 +62,16 @@ function addEvent(events, issueId, type, actor, createdAt, { fromStatus = null, 
   })
 }
 
-function addNotification(notifications, userId, type, issueId, title, body, createdAt, read = false) {
+function addNotification(
+  notifications,
+  userId,
+  type,
+  issueId,
+  title,
+  body,
+  createdAt,
+  read = false,
+) {
   notifications.push({
     id: `ntf_${notifications.length + 1}`,
     userId,
@@ -100,7 +116,15 @@ function buildIssueRecord({
   const verificationDeadline = getVerificationDeadline(reportedAt).toISOString()
   const resolutionDeadline =
     verifiedAt && priority ? getResolutionDeadline(verifiedAt, priority).toISOString() : null
-  const timestamps = [reportedAt, verifiedAt, assignedAt, startedAt, resolvedAt, closedAt, lastEscalatedAt].filter(Boolean)
+  const timestamps = [
+    reportedAt,
+    verifiedAt,
+    assignedAt,
+    startedAt,
+    resolvedAt,
+    closedAt,
+    lastEscalatedAt,
+  ].filter(Boolean)
   const updatedAt = timestamps.sort().at(-1) ?? new Date(now).toISOString()
   const id = `iss_${String(seq).padStart(4, '0')}`
   const photos = [{ id: `ph_${seq}_1`, url: `demo:${categoryId}`, kind: 'REPORT' }]
@@ -202,7 +226,9 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     assignedAt: ago(14 * HOUR_MS),
   })
   issues.push(dupTarget)
-  addEvent(events, dupTarget.id, E.CREATED, otherStudents[0], dupTarget.reportedAt, { toStatus: S.REPORTED })
+  addEvent(events, dupTarget.id, E.CREATED, otherStudents[0], dupTarget.reportedAt, {
+    toStatus: S.REPORTED,
+  })
   addEvent(events, dupTarget.id, E.STATUS_CHANGED, userById.get('crd_001'), dupTarget.verifiedAt, {
     fromStatus: S.REPORTED,
     toStatus: S.VERIFIED,
@@ -225,7 +251,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     roomId: 'rm_h1_214',
     locationDetail: 'Study desk near the balcony door',
     title: 'Desk drawer wheel broken inside room H1-214',
-    description: 'The bottom drawer of the hostel study table dropped off its metal slider track and will not slide back in smoothly.',
+    description:
+      'The bottom drawer of the hostel study table dropped off its metal slider track and will not slide back in smoothly.',
     urgency: P.LOW,
     status: S.REPORTED,
     reporterId: aarav.id,
@@ -244,7 +271,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     roomId: 'rm_h1_2_wr',
     locationDetail: 'Far corner sink',
     title: 'No cold water from right sink in H1-2-WR',
-    description: 'Only rusty lukewarm drops come from the right washbasin tap on the second floor since yesterday morning.',
+    description:
+      'Only rusty lukewarm drops come from the right washbasin tap on the second floor since yesterday morning.',
     urgency: P.MEDIUM,
     status: S.REPORTED,
     reporterId: aarav.id,
@@ -273,7 +301,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     roomId: 'rm_b_g_sem',
     locationDetail: 'Main ceiling mount',
     title: 'HDMI input keeps dropping out in Seminar Hall',
-    description: 'During presentations the projector blanks out every few minutes and searches for input signal even with a fresh cable.',
+    description:
+      'During presentations the projector blanks out every few minutes and searches for input signal even with a fresh cable.',
     urgency: P.HIGH,
     priority: P.HIGH,
     status: S.ASSIGNED,
@@ -370,7 +399,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     roomId: 'rm_c_204',
     locationDetail: 'Row 2 seat 6',
     title: 'Data Science Lab LAN port not detecting cable',
-    description: 'The wall Ethernet socket behind workstation DS-06 shows no link light even after trying two different patch cables.',
+    description:
+      'The wall Ethernet socket behind workstation DS-06 shows no link light even after trying two different patch cables.',
     urgency: P.MEDIUM,
     priority: P.MEDIUM,
     status: S.RESOLVED,
@@ -426,7 +456,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     roomId: 'rm_h1_g_mess',
     locationDetail: 'Near water jug rack',
     title: 'Sticky floor spill beside mess tray return',
-    description: 'Curry spilled near the tray collection rack during dinner and was still slick the next morning.',
+    description:
+      'Curry spilled near the tray collection rack during dinner and was still slick the next morning.',
     urgency: P.MEDIUM,
     priority: P.LOW,
     status: S.CLOSED,
@@ -502,7 +533,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     roomId: 'rm_a_101',
     locationDetail: 'Front bench area',
     title: 'Whiteboard tube lights blinking in A-101 lecture room',
-    description: 'Both front fluorescent lights near the podium keep flickering on and off through the entire morning session.',
+    description:
+      'Both front fluorescent lights near the podium keep flickering on and off through the entire morning session.',
     urgency: P.MEDIUM,
     status: S.REJECTED,
     reporterId: aarav.id,
@@ -525,23 +557,65 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
   // Plan statuses so every §8.2 minimum is comfortably exceeded.
   const statusPlan = [
     // 5 more REPORTED (4 verification-overdue, 1 fresh)
-    S.REPORTED, S.REPORTED, S.REPORTED, S.REPORTED, S.REPORTED,
+    S.REPORTED,
+    S.REPORTED,
+    S.REPORTED,
+    S.REPORTED,
+    S.REPORTED,
     // 6 VERIFIED (some overdue, some due soon)
-    S.VERIFIED, S.VERIFIED, S.VERIFIED, S.VERIFIED, S.VERIFIED, S.VERIFIED,
+    S.VERIFIED,
+    S.VERIFIED,
+    S.VERIFIED,
+    S.VERIFIED,
+    S.VERIFIED,
+    S.VERIFIED,
     // 10 ASSIGNED
-    S.ASSIGNED, S.ASSIGNED, S.ASSIGNED, S.ASSIGNED, S.ASSIGNED,
-    S.ASSIGNED, S.ASSIGNED, S.ASSIGNED, S.ASSIGNED, S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
+    S.ASSIGNED,
     // 10 IN_PROGRESS
-    S.IN_PROGRESS, S.IN_PROGRESS, S.IN_PROGRESS, S.IN_PROGRESS, S.IN_PROGRESS,
-    S.IN_PROGRESS, S.IN_PROGRESS, S.IN_PROGRESS, S.IN_PROGRESS, S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
+    S.IN_PROGRESS,
     // 6 RESOLVED (waiting confirmation)
-    S.RESOLVED, S.RESOLVED, S.RESOLVED, S.RESOLVED, S.RESOLVED, S.RESOLVED,
+    S.RESOLVED,
+    S.RESOLVED,
+    S.RESOLVED,
+    S.RESOLVED,
+    S.RESOLVED,
+    S.RESOLVED,
     // 8 CLOSED
-    S.CLOSED, S.CLOSED, S.CLOSED, S.CLOSED, S.CLOSED, S.CLOSED, S.CLOSED, S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
+    S.CLOSED,
     // 4 REJECTED (at least 2 duplicates total)
-    S.REJECTED, S.REJECTED, S.REJECTED, S.REJECTED,
+    S.REJECTED,
+    S.REJECTED,
+    S.REJECTED,
+    S.REJECTED,
     // 3 WITHDRAWN
-    S.WITHDRAWN, S.WITHDRAWN, S.WITHDRAWN,
+    S.WITHDRAWN,
+    S.WITHDRAWN,
+    S.WITHDRAWN,
   ]
 
   // Skip template 0 because dupTarget already used it.
@@ -560,9 +634,10 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
     const staffPool = STAFF_BY_CATEGORY[tpl.categoryId]
     const staff = userById.get(staffPool[idx % staffPool.length])
     const urgency = [P.LOW, P.MEDIUM, P.HIGH, P.CRITICAL][idx % 4]
-    const priority = status === S.REPORTED || status === S.WITHDRAWN || status === S.REJECTED
-      ? null
-      : [P.LOW, P.MEDIUM, P.HIGH, P.CRITICAL][(idx + 1) % 4]
+    const priority =
+      status === S.REPORTED || status === S.WITHDRAWN || status === S.REJECTED
+        ? null
+        : [P.LOW, P.MEDIUM, P.HIGH, P.CRITICAL][(idx + 1) % 4]
 
     let reportedAt
     let verifiedAt = null
@@ -628,9 +703,12 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
         const missed = idx % 3 === 0
         verifiedAt = ago((12 + (idx % 5)) * DAY_MS)
         resolvedAt = new Date(
-          new Date(verifiedAt).getTime() + (missed ? windowMs + 14 * HOUR_MS : Math.round(windowMs * 0.6)),
+          new Date(verifiedAt).getTime() +
+            (missed ? windowMs + 14 * HOUR_MS : Math.round(windowMs * 0.6)),
         ).toISOString()
-        closedAt = new Date(new Date(resolvedAt).getTime() + (missed ? CONFIRM_WINDOW_MS : 12 * HOUR_MS)).toISOString()
+        closedAt = new Date(
+          new Date(resolvedAt).getTime() + (missed ? CONFIRM_WINDOW_MS : 12 * HOUR_MS),
+        ).toISOString()
       } else {
         // ON_TRACK
         verifiedAt = ago(Math.round(windowMs * 0.25))
@@ -752,7 +830,10 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
         createdAt: esc1Time,
         ackById: escalationLevel === 2 ? coord.id : null,
         ackNote: escalationLevel === 2 ? 'Acknowledged; following up with assigned staff.' : null,
-        ackAt: escalationLevel === 2 ? new Date(new Date(esc1Time).getTime() + 2 * HOUR_MS).toISOString() : null,
+        ackAt:
+          escalationLevel === 2
+            ? new Date(new Date(esc1Time).getTime() + 2 * HOUR_MS).toISOString()
+            : null,
       })
       addEvent(events, issue.id, E.ESCALATED, reporter, esc1Time, { note: reason1 })
       if (escalationLevel === 2) {

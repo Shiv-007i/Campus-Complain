@@ -63,7 +63,10 @@ describe('P1-27 full student ↔ coordinator walkthrough', () => {
     fd.append('floorId', 'fl_c_2')
     fd.append('roomId', 'rm_c_204')
     fd.append('title', 'Socket panel loose near row 4 in C-204')
-    fd.append('description', 'The wall outlet casing pulls away whenever a laptop charger is unplugged.')
+    fd.append(
+      'description',
+      'The wall outlet casing pulls away whenever a laptop charger is unplugged.',
+    )
     fd.append('urgency', P.HIGH)
     fd.append('consent', 'true')
     fd.append('photos[]', new File(['img'], 'socket.png', { type: 'image/png' }))
@@ -100,9 +103,8 @@ describe('P1-27 full student ↔ coordinator walkthrough', () => {
     expect(assigned.assignee.name).toBe('Ravi Kumar')
 
     // 5. Re-read as Aarav and see the full updated timeline.
-    const detail = (
-      await client.get(`/issues/${created.code}`, { headers: bearer(stuAuth.token) })
-    ).data.data
+    const detail = (await client.get(`/issues/${created.code}`, { headers: bearer(stuAuth.token) }))
+      .data.data
     expect(detail.status).toBe(S.ASSIGNED)
     expect(detail.events.map((e) => e.type)).toEqual([E.CREATED, E.STATUS_CHANGED, E.ASSIGNED])
   })

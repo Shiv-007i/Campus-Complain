@@ -163,7 +163,9 @@ export default function IssueComponentsSheet() {
                     issue={eligibleIssue}
                     viewer={viewer}
                     now={now}
-                    onEscalate={() => showToast('Escalation dialog opens in P1-21.', { tone: 'info' })}
+                    onEscalate={() =>
+                      showToast('Escalation dialog opens in P1-21.', { tone: 'info' })
+                    }
                   />
                 </div>
                 <div className="border-t border-rule pt-4">

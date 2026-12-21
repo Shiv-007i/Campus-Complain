@@ -8,7 +8,12 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api
 
 /** Normalized API error thrown by every service function (README §11 rule 2). */
 export class ApiError extends Error {
-  constructor({ status = 0, code = 'UNKNOWN_ERROR', message = 'Something went wrong.', fields = null }) {
+  constructor({
+    status = 0,
+    code = 'UNKNOWN_ERROR',
+    message = 'Something went wrong.',
+    fields = null,
+  }) {
     super(message)
     this.name = 'ApiError'
     this.status = status

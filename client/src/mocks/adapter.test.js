@@ -42,7 +42,10 @@ describe('mock API adapter (§11, §12)', () => {
     await expect(
       client.post('/auth/login', { identifier: '2599900000001', password: 'WrongPassword' }),
     ).rejects.toMatchObject({
-      response: { status: 401, data: { error: { message: 'Roll number or password is incorrect.' } } },
+      response: {
+        status: 401,
+        data: { error: { message: 'Roll number or password is incorrect.' } },
+      },
     })
   })
 
@@ -113,7 +116,9 @@ describe('mock API adapter (§11, §12)', () => {
     const client = makeClient()
     const { token: stuToken } = await loginAs(client, '2599900000001', 'Student@123')
     const { token: crdToken } = await loginAs(client, 'CRD-003', 'Coord@123')
-    const mine = (await client.get('/issues', { params: { scope: 'mine' }, headers: authHeader(stuToken) })).data.data
+    const mine = (
+      await client.get('/issues', { params: { scope: 'mine' }, headers: authHeader(stuToken) })
+    ).data.data
     const freshReported = mine.find((i) => i.status === S.REPORTED && i.categoryId === 'FURN')
 
     // Student cannot verify their own issue.
@@ -158,14 +163,19 @@ describe('mock API adapter (§11, §12)', () => {
     const { token: stuToken } = await loginAs(client, '2599900000001', 'Student@123')
     const { token: crdPlmbToken } = await loginAs(client, 'CRD-002', 'Coord@123')
 
-    const dash = (await client.get('/dashboard/student', { headers: authHeader(stuToken) })).data.data
+    const dash = (await client.get('/dashboard/student', { headers: authHeader(stuToken) })).data
+      .data
     expect(dash.counts.open).toBe(5)
     expect(dash.counts.needsAction).toBe(1)
 
-    const crdDash = (await client.get('/dashboard/coordinator', { headers: authHeader(crdPlmbToken) })).data.data
+    const crdDash = (
+      await client.get('/dashboard/coordinator', { headers: authHeader(crdPlmbToken) })
+    ).data.data
     expect(crdDash.categoryWorkload.length).toBeGreaterThan(0)
 
-    const mine = (await client.get('/issues', { params: { scope: 'mine' }, headers: authHeader(stuToken) })).data.data
+    const mine = (
+      await client.get('/issues', { params: { scope: 'mine' }, headers: authHeader(stuToken) })
+    ).data.data
     const overdueReported = mine.find((i) => i.status === S.REPORTED && i.categoryId === 'PLMB')
 
     const elig = (
@@ -207,7 +217,9 @@ describe('mock API adapter (§11, §12)', () => {
   it('lazily auto-closes RESOLVED issues older than 72 h (§4.3)', async () => {
     const client = makeClient()
     const { token: stuToken } = await loginAs(client, '2599900000001', 'Student@123')
-    const mine = (await client.get('/issues', { params: { scope: 'mine' }, headers: authHeader(stuToken) })).data.data
+    const mine = (
+      await client.get('/issues', { params: { scope: 'mine' }, headers: authHeader(stuToken) })
+    ).data.data
     const resolved = mine.find((i) => i.status === S.RESOLVED)
     expect(resolved).toBeTruthy()
 

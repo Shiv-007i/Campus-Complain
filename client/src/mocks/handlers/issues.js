@@ -609,7 +609,9 @@ export function handleAddComment(db, viewer, idOrCode, body, now = new Date()) {
   issue.updatedAt = nowIso
 
   const notifyTarget =
-    viewer.id === issue.reporterId ? categoryCoordinatorUser(db, issue.categoryId)?.id : issue.reporterId
+    viewer.id === issue.reporterId
+      ? categoryCoordinatorUser(db, issue.categoryId)?.id
+      : issue.reporterId
   pushNotification(
     db,
     notifyTarget,
@@ -633,9 +635,7 @@ export function handleToggleMeToo(db, viewer, idOrCode, now = new Date()) {
     return fail(409, ERROR_CODE.INVALID_TRANSITION, 'Closed issues cannot be updated.')
   }
 
-  const existingIdx = db.affected.findIndex(
-    (a) => a.issueId === issue.id && a.userId === viewer.id,
-  )
+  const existingIdx = db.affected.findIndex((a) => a.issueId === issue.id && a.userId === viewer.id)
   if (existingIdx >= 0) {
     db.affected.splice(existingIdx, 1)
   } else {

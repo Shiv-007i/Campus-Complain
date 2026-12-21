@@ -6,7 +6,8 @@ import { Link } from 'react-router'
  * Each item is at least 44 px tall.
  */
 export default function MobileNav({ items, currentPath, className }) {
-  const gridCols = items.length === 2 ? 'grid-cols-2' : items.length === 3 ? 'grid-cols-3' : 'grid-cols-4'
+  const gridCols =
+    items.length === 2 ? 'grid-cols-2' : items.length === 3 ? 'grid-cols-3' : 'grid-cols-4'
   return (
     <nav
       aria-label="Mobile"

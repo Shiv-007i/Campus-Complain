@@ -84,9 +84,7 @@ export default function TopBar({
             >
               <div className="border-b border-rule px-4 py-2.5">
                 <p className="truncate text-sm font-medium text-ink">{userName}</p>
-                {userIdentifier && (
-                  <p className="font-mono text-xs text-ink-2">{userIdentifier}</p>
-                )}
+                {userIdentifier && <p className="font-mono text-xs text-ink-2">{userIdentifier}</p>}
               </div>
               {DEMO_MODE && onResetDemo && (
                 <button

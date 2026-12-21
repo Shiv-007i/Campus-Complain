@@ -169,7 +169,10 @@ export default function ReportIssuePage() {
       <div className="mx-auto flex max-w-xl flex-col gap-6 py-6">
         <Card>
           <div className="flex items-start gap-3">
-            <CheckCircle2 aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-status-resolved" />
+            <CheckCircle2
+              aria-hidden="true"
+              className="mt-0.5 size-6 shrink-0 text-status-resolved"
+            />
             <div>
               <p className="label-caps">Complaint submitted</p>
               <h1 className="mt-1 font-display text-2xl font-semibold text-ink">

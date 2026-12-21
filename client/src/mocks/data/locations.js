@@ -52,10 +52,7 @@ export const LOCATIONS = [
       {
         id: 'fl_a_4',
         label: '4',
-        rooms: [
-          room('rm_a_401', 'A-401', 'Classroom'),
-          room('rm_a_410', 'A-410', 'Classroom'),
-        ],
+        rooms: [room('rm_a_401', 'A-401', 'Classroom'), room('rm_a_410', 'A-410', 'Classroom')],
       },
     ],
   },
@@ -83,18 +80,12 @@ export const LOCATIONS = [
       {
         id: 'fl_b_2',
         label: '2',
-        rooms: [
-          room('rm_b_201', 'B-201', 'Classroom'),
-          room('rm_b_204', 'B-204', 'Classroom'),
-        ],
+        rooms: [room('rm_b_201', 'B-201', 'Classroom'), room('rm_b_204', 'B-204', 'Classroom')],
       },
       {
         id: 'fl_b_3',
         label: '3',
-        rooms: [
-          room('rm_b_304', 'B-304', 'Classroom'),
-          room('rm_b_310', 'B-310', 'Project Room'),
-        ],
+        rooms: [room('rm_b_304', 'B-304', 'Classroom'), room('rm_b_310', 'B-310', 'Project Room')],
       },
     ],
   },

@@ -73,9 +73,7 @@ export default function LoginPage() {
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
             CampusFix
           </h1>
-          <p className="mt-4 max-w-sm text-lg text-ink-2">
-            Report clearly. Resolve quickly.
-          </p>
+          <p className="mt-4 max-w-sm text-lg text-ink-2">Report clearly. Resolve quickly.</p>
         </div>
         <p className="mt-10 hidden border-t border-rule pt-4 text-sm text-ink-2 lg:block">
           Every report has a status timeline, a named coordinator and a clear deadline.
@@ -85,9 +83,7 @@ export default function LoginPage() {
       <main className="flex flex-col justify-center px-6 py-12 sm:px-10 lg:col-span-7 lg:px-16">
         <div className="mx-auto w-full max-w-md">
           <h2 className="font-display text-2xl font-semibold text-ink">Sign in</h2>
-          <p className="mt-1 text-sm text-ink-2">
-            Use your 13-digit roll number or staff ID.
-          </p>
+          <p className="mt-1 text-sm text-ink-2">Use your 13-digit roll number or staff ID.</p>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 flex flex-col gap-5">
             {formError && (

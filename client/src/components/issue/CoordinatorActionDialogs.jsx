@@ -62,7 +62,10 @@ export default function CoordinatorActionDialogs({
 
   const submitVerify = async (event) => {
     event.preventDefault()
-    const parsed = TRANSITION_SCHEMAS[ACTION.VERIFY].safeParse({ priority, note: note.trim() || undefined })
+    const parsed = TRANSITION_SCHEMAS[ACTION.VERIFY].safeParse({
+      priority,
+      note: note.trim() || undefined,
+    })
     if (!parsed.success) {
       setError(Object.values(toFieldErrors(parsed.error))[0])
       return
@@ -80,7 +83,8 @@ export default function CoordinatorActionDialogs({
     const parsed = TRANSITION_SCHEMAS[ACTION.REJECT].safeParse({
       rejectReason,
       note,
-      duplicateOfId: rejectReason === REJECT_REASON.DUPLICATE ? duplicateOfId || undefined : undefined,
+      duplicateOfId:
+        rejectReason === REJECT_REASON.DUPLICATE ? duplicateOfId || undefined : undefined,
     })
     if (!parsed.success) {
       setError(Object.values(toFieldErrors(parsed.error))[0])
@@ -198,7 +202,11 @@ export default function CoordinatorActionDialogs({
 
   return (
     <>
-      <Dialog open={activeDialog === ACTION.VERIFY} onClose={resetAndClose} title="Verify issue & set priority">
+      <Dialog
+        open={activeDialog === ACTION.VERIFY}
+        onClose={resetAndClose}
+        title="Verify issue & set priority"
+      >
         <form onSubmit={submitVerify} className="flex flex-col gap-4" noValidate>
           <SegmentedControl
             legend="Final priority"
@@ -209,11 +217,22 @@ export default function CoordinatorActionDialogs({
             hint={`Computed deadline: ${formatDateTime(computedDeadline.toISOString())} (IST)`}
           />
           <FormField label="Verification note (optional)" error={error}>
-            {(field) => <Textarea {...field} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
           </FormField>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="secondary" onClick={resetAndClose}>Cancel</Button>
-            <Button type="submit" loading={pending}>Verify issue</Button>
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={pending}>
+              Verify issue
+            </Button>
           </div>
         </form>
       </Dialog>
@@ -243,12 +262,27 @@ export default function CoordinatorActionDialogs({
               )}
             </FormField>
           )}
-          <FormField label="Explanation note" hint={`At least ${TEXT_LIMITS.REJECT_NOTE_MIN} characters.`} error={error}>
-            {(field) => <Textarea {...field} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+          <FormField
+            label="Explanation note"
+            hint={`At least ${TEXT_LIMITS.REJECT_NOTE_MIN} characters.`}
+            error={error}
+          >
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
           </FormField>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="secondary" onClick={resetAndClose}>Cancel</Button>
-            <Button type="submit" variant="danger" loading={pending}>Reject issue</Button>
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" loading={pending}>
+              Reject issue
+            </Button>
           </div>
         </form>
       </Dialog>
@@ -256,7 +290,11 @@ export default function CoordinatorActionDialogs({
       <Dialog
         open={activeDialog === ACTION.ASSIGN || activeDialog === ACTION.REASSIGN}
         onClose={resetAndClose}
-        title={activeDialog === ACTION.REASSIGN ? 'Reassign maintenance staff' : 'Assign maintenance staff'}
+        title={
+          activeDialog === ACTION.REASSIGN
+            ? 'Reassign maintenance staff'
+            : 'Assign maintenance staff'
+        }
       >
         <form onSubmit={submitAssign} className="flex flex-col gap-4" noValidate>
           <FormField label="Staff member">
@@ -271,13 +309,26 @@ export default function CoordinatorActionDialogs({
             )}
           </FormField>
           <FormField
-            label={activeDialog === ACTION.REASSIGN ? 'Reason for reassigning' : 'Assignment note (optional)'}
+            label={
+              activeDialog === ACTION.REASSIGN
+                ? 'Reason for reassigning'
+                : 'Assignment note (optional)'
+            }
             error={error}
           >
-            {(field) => <Textarea {...field} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
           </FormField>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="secondary" onClick={resetAndClose}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
+              Cancel
+            </Button>
             <Button type="submit" loading={pending}>
               {activeDialog === ACTION.REASSIGN ? 'Reassign' : 'Assign'}
             </Button>
@@ -288,19 +339,45 @@ export default function CoordinatorActionDialogs({
       <Dialog open={activeDialog === ACTION.START} onClose={resetAndClose} title="Start work">
         <form onSubmit={submitStart} className="flex flex-col gap-4" noValidate>
           <FormField label="Progress note (optional)" error={error}>
-            {(field) => <Textarea {...field} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
           </FormField>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="secondary" onClick={resetAndClose}>Cancel</Button>
-            <Button type="submit" loading={pending}>Mark in progress</Button>
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={pending}>
+              Mark in progress
+            </Button>
           </div>
         </form>
       </Dialog>
 
-      <Dialog open={activeDialog === ACTION.RESOLVE} onClose={resetAndClose} title="Mark issue resolved">
+      <Dialog
+        open={activeDialog === ACTION.RESOLVE}
+        onClose={resetAndClose}
+        title="Mark issue resolved"
+      >
         <form onSubmit={submitResolve} className="flex flex-col gap-4" noValidate>
-          <FormField label="Resolution note" hint={`At least ${TEXT_LIMITS.RESOLUTION_NOTE_MIN} characters.`} error={error}>
-            {(field) => <Textarea {...field} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+          <FormField
+            label="Resolution note"
+            hint={`At least ${TEXT_LIMITS.RESOLUTION_NOTE_MIN} characters.`}
+            error={error}
+          >
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
           </FormField>
           <FileDrop
             label="Optional resolution photo"
@@ -312,20 +389,43 @@ export default function CoordinatorActionDialogs({
             onRemove={() => setPhotos([])}
           />
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="secondary" onClick={resetAndClose}>Cancel</Button>
-            <Button type="submit" loading={pending}>Mark resolved</Button>
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={pending}>
+              Mark resolved
+            </Button>
           </div>
         </form>
       </Dialog>
 
-      <Dialog open={activeDialog === ACTION.ACKNOWLEDGE_ESCALATION} onClose={resetAndClose} title="Acknowledge escalation">
+      <Dialog
+        open={activeDialog === ACTION.ACKNOWLEDGE_ESCALATION}
+        onClose={resetAndClose}
+        title="Acknowledge escalation"
+      >
         <form onSubmit={submitAck} className="flex flex-col gap-4" noValidate>
-          <FormField label="Response note" hint={`At least ${TEXT_LIMITS.ACK_NOTE_MIN} characters.`} error={error}>
-            {(field) => <Textarea {...field} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+          <FormField
+            label="Response note"
+            hint={`At least ${TEXT_LIMITS.ACK_NOTE_MIN} characters.`}
+            error={error}
+          >
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
           </FormField>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="secondary" onClick={resetAndClose}>Cancel</Button>
-            <Button type="submit" loading={pending}>Acknowledge</Button>
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={pending}>
+              Acknowledge
+            </Button>
           </div>
         </form>
       </Dialog>
