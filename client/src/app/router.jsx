@@ -2,8 +2,10 @@ import { createBrowserRouter } from 'react-router'
 import RequireRole from '@/app/RequireRole.jsx'
 import RoleRedirect from '@/app/RoleRedirect.jsx'
 import { ROUTES } from '@/app/routes.js'
+import ConnectedAppShell from '@/components/layout/ConnectedAppShell.jsx'
 import { ROLE } from '@/domain/constants.js'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
+import StudentDashboardPage from '@/pages/student/DashboardPage.jsx'
 import ComingSoon from '@/pages/system/ComingSoon.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
 import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
@@ -34,17 +36,29 @@ export const router = createBrowserRouter([
     path: ROUTES.STUDENT_HOME,
     element: (
       <RequireRole allowedRoles={[ROLE.STUDENT]}>
-        <ComingSoon title="Student dashboard" />
+        <ConnectedAppShell />
       </RequireRole>
     ),
+    children: [
+      { index: true, Component: StudentDashboardPage },
+      { path: 'report', element: <ComingSoon title="Report an issue" /> },
+      { path: 'complaints', element: <ComingSoon title="My complaints" /> },
+      { path: 'complaints/:code', element: <ComingSoon title="Issue detail" /> },
+      { path: 'notifications', element: <ComingSoon title="Notifications" /> },
+    ],
   },
   {
     path: ROUTES.COORDINATOR_HOME,
     element: (
       <RequireRole allowedRoles={[ROLE.COORDINATOR, ROLE.ADMIN, ROLE.STAFF]}>
-        <ComingSoon title="Coordinator dashboard" />
+        <ConnectedAppShell />
       </RequireRole>
     ),
+    children: [
+      { index: true, element: <ComingSoon title="Coordinator dashboard" /> },
+      { path: 'issues', element: <ComingSoon title="Issue queue" /> },
+      { path: 'issues/:code', element: <ComingSoon title="Coordinator issue detail" /> },
+    ],
   },
   ...devRoutes,
   { path: '*', Component: NotFoundPage },
