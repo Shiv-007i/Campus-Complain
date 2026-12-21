@@ -1,0 +1,173 @@
+import {
+  EVENT_TYPE as E,
+  ERROR_CODE,
+  ISSUE_STATUS as S,
+  NOTIFICATION_TYPE as N,
+  REJECT_REASON,
+  ROLE,
+  isTerminal,
+} from '@/domain/constants.js'
+import { getResolutionDeadline } from '@/domain/sla.js'
+import { conflict, validationError } from '../http/errors.js'
+import { categoryCoordinatorId, notify, recordEvent } from './records.js'
+
+/*
+ * What each legal transition (§4.2) changes. canTransition() in the shared
+ * domain module has already said yes and named the action; this file only
+ * writes the result. Each plan returns the issue fields to set, the timeline
+ * event and who to notify.
+ */
+
+async function verify({ issue, input, now }) {
+  return {
+    data: {
+      priority: input.priority,
+      verifiedAt: now,
+      resolutionDeadline: getResolutionDeadline(now.toISOString(), input.priority),
+    },
+    note: input.note || `Verified. Final priority set to ${input.priority}.`,
+    tell: [
+      issue.reporterId,
+      N.STATUS_CHANGED,
+      'Complaint verified',
+      `${issue.code} was verified with priority ${input.priority}.`,
+    ],
+  }
+}
+
+async function reject({ tx, issue, input }) {
+  let duplicateOfId = null
+  if (input.rejectReason === REJECT_REASON.DUPLICATE) {
+    const target = await tx.issue.findFirst({
+      where: { OR: [{ id: input.duplicateOfId }, { code: input.duplicateOfId }] },
+    })
+    // The original must be another issue that is still open (§4.2).
+    if (!target || target.id === issue.id || isTerminal(target.status)) {
+      throw validationError(
+        { duplicateOfId: 'Choose another open issue' },
+        'Choose another open issue as the original.',
+      )
+    }
+    duplicateOfId = target.id
+  }
+  return {
+    data: { rejectReason: input.rejectReason, duplicateOfId },
+    note: input.note,
+    tell: [
+      issue.reporterId,
+      N.STATUS_CHANGED,
+      'Complaint rejected',
+      `${issue.code} was rejected (${input.rejectReason}).`,
+    ],
+  }
+}
+
+async function withdraw({ input }) {
+  return { data: {}, note: input.note || 'Withdrawn by the reporter.' }
+}
+
+async function assign({ tx, issue, input, now }) {
+  const staff = await tx.user.findFirst({ where: { id: input.assigneeId, role: ROLE.STAFF } })
+  if (!staff) {
+    throw validationError({ assigneeId: 'Choose a valid staff member' }, 'Staff member not found.')
+  }
+  if (issue.status === S.ASSIGNED && issue.assigneeId === staff.id) {
+    throw validationError(
+      { assigneeId: 'Already assigned to this staff member' },
+      'Choose a different staff member.',
+    )
+  }
+  return {
+    data: { assigneeId: staff.id, assignedAt: now },
+    eventType: E.ASSIGNED,
+    note: input.note || `Assigned to ${staff.name} (${staff.trade}).`,
+    tell: [
+      issue.reporterId,
+      N.ASSIGNED,
+      'Staff assigned',
+      `${issue.code} was assigned to ${staff.name} (${staff.trade}).`,
+    ],
+  }
+}
+
+async function start({ issue, input, now }) {
+  return {
+    data: { startedAt: now },
+    note: input.note || 'Work started.',
+    tell: [issue.reporterId, N.STATUS_CHANGED, 'Work started', `${issue.code} is now in progress.`],
+  }
+}
+
+async function resolve({ issue, input, now, photoUrl }) {
+  return {
+    data: { resolvedAt: now },
+    photo: photoUrl && { url: photoUrl, kind: 'RESOLUTION' }, // the "after" photo (§4.2)
+    note: input.note,
+    tell: [
+      issue.reporterId,
+      N.RESOLVED,
+      'Please confirm the fix',
+      `${issue.code} was marked resolved. Confirm it is fixed or reopen within 72 h.`,
+    ],
+  }
+}
+
+async function confirmFix({ now }) {
+  return { data: { closedAt: now }, note: 'Confirmed fixed by the reporter.' }
+}
+
+async function reopen({ tx, issue, input, photoUrl }) {
+  // The same assignee keeps it (§4.2).
+  return {
+    data: { reopenCount: { increment: 1 }, resolvedAt: null },
+    photo: photoUrl && { url: photoUrl, kind: 'REPORT' },
+    eventType: E.REOPENED,
+    note: input.note,
+    tell: [
+      await categoryCoordinatorId(tx, issue.categoryId),
+      N.STATUS_CHANGED,
+      'Complaint reopened',
+      `${issue.code} was reopened by the reporter.`,
+    ],
+  }
+}
+
+const PLANS = {
+  VERIFY: verify,
+  REJECT: reject,
+  WITHDRAW: withdraw,
+  ASSIGN: assign,
+  REASSIGN: assign,
+  START: start,
+  RESOLVE: resolve,
+  CONFIRM_FIX: confirmFix,
+  REOPEN: reopen,
+}
+
+/**
+ * Applies one transition inside a transaction. `issue` is the domain-shaped
+ * issue, `action` comes from canTransition, `input` is already validated.
+ */
+export async function applyTransition(tx, { issue, to, action, input, viewer, now, photoUrl }) {
+  const plan = await PLANS[action]({ tx, issue, input, now, photoUrl })
+
+  // Only move it if it is still in the status we checked; a second click or a
+  // colleague acting at the same moment gets a clear refusal instead of a double change.
+  const { count } = await tx.issue.updateMany({
+    where: { id: issue.id, status: issue.status },
+    data: { ...plan.data, status: to },
+  })
+  if (count === 0) {
+    throw conflict(
+      ERROR_CODE.INVALID_TRANSITION,
+      'This issue was changed by someone else. Reload it and try again.',
+    )
+  }
+  if (plan.photo) await tx.issuePhoto.create({ data: { issueId: issue.id, ...plan.photo } })
+  await recordEvent(tx, issue.id, plan.eventType ?? E.STATUS_CHANGED, viewer, {
+    fromStatus: issue.status,
+    toStatus: to,
+    note: plan.note,
+  })
+  if (plan.tell) await notify(tx, plan.tell[0], plan.tell[1], issue.id, plan.tell[2], plan.tell[3])
+}

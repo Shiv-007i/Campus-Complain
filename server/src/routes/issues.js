@@ -13,17 +13,18 @@ import {
   TIMEZONE,
 } from '@/domain/constants.js'
 import { formatIssueCode } from '@/domain/format.js'
-import { getAvailableActions } from '@/domain/lifecycle.js'
-import { editIssueSchema, reportIssueSchema } from '@/domain/schemas.js'
+import { canTransition, getAvailableActions } from '@/domain/lifecycle.js'
+import { TRANSITION_SCHEMAS, editIssueSchema, reportIssueSchema } from '@/domain/schemas.js'
 import { getVerificationDeadline } from '@/domain/sla.js'
 import { prisma } from '../db.js'
-import { conflict, forbidden, validationError } from '../http/errors.js'
+import { ApiError, conflict, forbidden, validationError } from '../http/errors.js'
 import { parseOrThrow } from '../http/validate.js'
 import { requireRole } from '../middleware/auth.js'
 import { autoCloseFirst } from '../issues/autoClose.js'
 import { listIssues } from '../issues/listIssues.js'
 import { acceptPhotos, deletePhotoFiles, readBody, savePhotos } from '../issues/photos.js'
 import { categoryCoordinatorId, findIssueOr404, notify, recordEvent } from '../issues/records.js'
+import { applyTransition } from '../issues/transitions.js'
 import { ISSUE_INCLUDE, presentIssue, presentIssueDetail, toDomainIssue } from '../issues/view.js'
 
 export const issuesRouter = Router()
@@ -90,6 +91,17 @@ issuesRouter.post('/', requireRole(ROLE.STUDENT), acceptPhotos, async (req, res)
   const created = await prisma
     .$transaction(async (tx) => {
       // The database hands out the next number, so codes never clash (§7.7).
+      // One report at a time per student, so two quick submits cannot pass the limit together.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${viewer.id}))`
+      const stillWaiting = await tx.issue.count({
+        where: { reporterId: viewer.id, status: S.REPORTED },
+      })
+      if (stillWaiting >= MAX_OPEN_REPORTS) {
+        throw conflict(
+          ERROR_CODE.LIMIT_REACHED,
+          `You already have ${MAX_OPEN_REPORTS} reports awaiting verification.`,
+        )
+      }
       const [{ seq }] =
         await tx.$queryRaw`SELECT nextval(pg_get_serial_sequence('"Issue"', 'seq'))::int AS seq`
       const code = formatIssueCode(formatInTimeZone(now, TIMEZONE, 'yyyy'), seq)
@@ -143,24 +155,66 @@ issuesRouter.patch('/:idOrCode', acceptPhotos, async (req, res) => {
 
   const newUrls = patch.photos ? await savePhotos(patch.photos) : null
   const oldReportPhotos = row.photos.filter((p) => p.kind === 'REPORT')
-  await prisma.$transaction(async (tx) => {
-    await tx.issue.update({
-      where: { id: row.id },
-      data: {
-        title: patch.title,
-        description: patch.description,
-        locationDetail: patch.locationDetail,
-        urgency: patch.urgency,
-      },
-    })
-    if (newUrls) {
-      await tx.issuePhoto.deleteMany({ where: { id: { in: oldReportPhotos.map((p) => p.id) } } })
-      await tx.issuePhoto.createMany({
-        data: newUrls.map((url) => ({ issueId: row.id, url, kind: 'REPORT' })),
+  await prisma
+    .$transaction(async (tx) => {
+      await tx.issue.update({
+        where: { id: row.id },
+        data: {
+          title: patch.title,
+          description: patch.description,
+          locationDetail: patch.locationDetail,
+          urgency: patch.urgency,
+        },
       })
-    }
-    await recordEvent(tx, row.id, E.EDITED, viewer, { note: 'Updated complaint details.' })
-  })
+      if (newUrls) {
+        await tx.issuePhoto.deleteMany({ where: { id: { in: oldReportPhotos.map((p) => p.id) } } })
+        await tx.issuePhoto.createMany({
+          data: newUrls.map((url) => ({ issueId: row.id, url, kind: 'REPORT' })),
+        })
+      }
+      await recordEvent(tx, row.id, E.EDITED, viewer, { note: 'Updated complaint details.' })
+    })
+    .catch(async (err) => {
+      if (newUrls) await deletePhotoFiles(newUrls) // nothing was saved, so drop the new files
+      throw err
+    })
   if (newUrls) await deletePhotoFiles(oldReportPhotos.map((p) => p.url))
+  await sendDetail(res, row.id, viewer)
+})
+
+/**
+ * Every status change goes through here (§4.2, §12). The shared lifecycle
+ * rules decide; anything not in the transition table is refused, even if the
+ * website is bypassed.
+ */
+issuesRouter.post('/:idOrCode/transitions', acceptPhotos, async (req, res) => {
+  const viewer = req.viewer
+  const now = new Date()
+  const row = await findIssueOr404(prisma, req.params.idOrCode, ISSUE_INCLUDE)
+  const issue = toDomainIssue(row)
+  const body = readBody(req)
+  const check = canTransition(issue, body.to, viewer, now)
+  if (!check.allowed) {
+    throw new ApiError(check.code === ERROR_CODE.FORBIDDEN ? 403 : 409, check.code, check.message)
+  }
+  const input = parseOrThrow(TRANSITION_SCHEMAS[check.action], body)
+
+  const [photoUrl] = input.photo ? await savePhotos([input.photo]) : []
+  await prisma
+    .$transaction((tx) =>
+      applyTransition(tx, {
+        issue,
+        to: body.to,
+        action: check.action,
+        input,
+        viewer,
+        now,
+        photoUrl,
+      }),
+    )
+    .catch(async (err) => {
+      if (photoUrl) await deletePhotoFiles([photoUrl])
+      throw err
+    })
   await sendDetail(res, row.id, viewer)
 })

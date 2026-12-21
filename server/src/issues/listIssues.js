@@ -27,11 +27,14 @@ function buildWhere(viewer, query) {
   if (scope === 'queue' && viewer.role === ROLE.STAFF) and.push({ assigneeId: viewer.id })
   if (scope === 'public') and.push({ status: { notIn: [S.WITHDRAWN, S.REJECTED] } })
 
-  const statuses = String(query.status ?? '')
+  const asked = String(query.status ?? '')
     .split(',')
     .map((s) => s.trim())
-    .filter((s) => Object.values(S).includes(s))
-  if (statuses.length > 0) and.push({ status: { in: statuses } })
+    .filter(Boolean)
+  // Unknown statuses match nothing, as in the mock (they are never silently ignored).
+  if (asked.length > 0) {
+    and.push({ status: { in: asked.filter((s) => Object.values(S).includes(s)) } })
+  }
   if (query.categoryId) and.push({ categoryId: String(query.categoryId) })
   if (query.blockId) and.push({ room: { floor: { blockId: String(query.blockId) } } })
   if (PRIORITIES.includes(query.priority)) and.push({ priority: query.priority })
