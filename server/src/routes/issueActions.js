@@ -78,11 +78,12 @@ issueActionsRouter.post('/:idOrCode/escalations/:escId/ack', async (req, res) =>
   const { issue } = await loadIssue(req.params.idOrCode)
   const esc = issue.escalations.find((e) => e.id === req.params.escId)
   if (!esc) throw notFound('Escalation record not found.')
+  // Permission first (as in the mock), judged as if still pending; then "already done".
+  if (!canAcknowledgeEscalation({ ...issue, escalations: [{ ...esc, ackAt: null }] }, viewer)) {
+    throw forbidden('You cannot acknowledge this escalation.')
+  }
   if (esc.ackAt) {
     throw conflict(ERROR_CODE.INVALID_TRANSITION, 'This escalation is already acknowledged.')
-  }
-  if (!canAcknowledgeEscalation({ ...issue, escalations: [esc] }, viewer)) {
-    throw forbidden('You cannot acknowledge this escalation.')
   }
   const { note } = parseOrThrow(ackSchema, req.body)
 

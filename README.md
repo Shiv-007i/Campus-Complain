@@ -1109,9 +1109,9 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P2-05 Issues: list, detail, create with Multer photo upload, edit. (2fe6c44)
 - [x] P2-06 Transitions endpoint using the shared lifecycle rules. (ea35244)
 - [x] P2-07 Escalations, comments, "Me too". (377f9f6)
-- [x] P2-08 Notifications and dashboards.
-- [ ] 🔄 P2-09 API tests with Vitest + Supertest.
-- [ ] P2-10 Owner approves Phase 2.
+- [x] P2-08 Notifications and dashboards. (3f050f4)
+- [x] P2-09 API tests with Vitest + Supertest.
+- [ ] 🔄 P2-10 Owner approves Phase 2.
 
 ### Phase 3: Integration
 
