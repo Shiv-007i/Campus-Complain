@@ -6,6 +6,7 @@
  */
 @import 'tailwindcss';
 @import './base.css';
+@import './motion.css';
 
 /* `static` emits every token as a CSS variable, so /_design can measure contrast at runtime. */
 @theme static {
@@ -65,7 +66,11 @@
   --text-3xl--letter-spacing: -0.01em;
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.15;
-  --text-4xl--letter-spacing: -0.01em;
+  --text-4xl--letter-spacing: -0.025em;
+  /* Display figures for the dashboard counts (D-017). */
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1;
+  --text-5xl--letter-spacing: -0.03em;
 
   /* Content column is at most 1200 px wide (§14.4); spacing uses Tailwind's 4 px base. */
   --container-content: 1200px;

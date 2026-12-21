@@ -8,6 +8,7 @@ import Button from '@/components/ui/Button.jsx'
 import FormField from '@/components/ui/FormField.jsx'
 import Input from '@/components/ui/Input.jsx'
 import { loginSchema } from '@/domain/schemas.js'
+import LoginMasthead from '@/pages/auth/LoginMasthead.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
 
 const INSTITUTION = import.meta.env.VITE_INSTITUTION_NAME ?? 'Demo Institute of Technology'
@@ -67,18 +68,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-dvh bg-paper lg:grid-cols-12">
-      <section className="flex flex-col justify-between border-b border-rule bg-surface-2 px-6 py-10 sm:px-10 lg:col-span-5 lg:border-r lg:border-b-0 lg:px-12 lg:py-16">
-        <div>
-          <p className="label-caps">{INSTITUTION}</p>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            CampusFix
-          </h1>
-          <p className="mt-4 max-w-sm text-lg text-ink-2">Report clearly. Resolve quickly.</p>
-        </div>
-        <p className="mt-10 hidden border-t border-rule pt-4 text-sm text-ink-2 lg:block">
-          Every report has a status timeline, a named coordinator and a clear deadline.
-        </p>
-      </section>
+      <LoginMasthead institution={INSTITUTION} />
 
       <main className="flex flex-col justify-center px-6 py-12 sm:px-10 lg:col-span-7 lg:px-16">
         <div className="mx-auto w-full max-w-md">

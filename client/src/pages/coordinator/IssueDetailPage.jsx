@@ -1,3 +1,4 @@
+import Reveal from '@/components/motion/Reveal.jsx'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -100,7 +101,7 @@ export default function CoordinatorIssueDetailPage() {
       <BackLink />
       <IssueHeader issue={issue} now={now} />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+      <Reveal className="mt-8 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]" stagger={0.1}>
         <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
           <ActionsPanel issue={issue} viewer={user} now={now} onAction={setActiveDialog} />
         </div>
@@ -127,7 +128,7 @@ export default function CoordinatorIssueDetailPage() {
             onSubmitComment={(body) => commentMutation.mutateAsync(body)}
           />
         </div>
-      </div>
+      </Reveal>
 
       <VerifyDialog open={activeDialog === ACTION.VERIFY} {...dialogProps} />
       <RejectDialog

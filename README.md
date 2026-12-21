@@ -485,7 +485,7 @@ A listed tool's own official setup packages come with it and need no decision: `
 
 > Note: newer Vite templates (`create-vite` 9+) ship **Oxlint** instead of ESLint. This project uses ESLint as listed above, so remove `oxlint`, `.oxlintrc.json` and the template's `@types/*` packages after scaffolding.
 
-Phase 4 adds **Recharts** for analytics. Nothing else may be added without a `docs/DECISIONS.md` entry. Specifically **not allowed**: component kits (MUI, Chakra, shadcn/ui, Ant), CSS-in-JS, Redux, animation libraries (Framer Motion or similar), moment.js.
+**GSAP** (+ `@gsap/react`) and **Lenis** are allowed for motion (D-017). Phase 4 adds **Recharts** for analytics. Nothing else may be added without a `docs/DECISIONS.md` entry. Specifically **not allowed**: component kits (MUI, Chakra, shadcn/ui, Ant), CSS-in-JS, Redux, animation libraries other than GSAP and Lenis (D-017), moment.js.
 
 > Why no component kit: the visual identity must be our own, and the owner must understand every component for the viva.
 
@@ -828,8 +828,8 @@ Each component has a single responsibility, receives its data through props, and
 
 ### 14.7 Motion
 
-- Durations of 120–200 ms with `ease-out`. Only `opacity` and `transform`.
-- Meaningful only: a toast enters, a dialog fades and scales from 98 %, a timeline step reveals after a transition, a button gets a pressed state.
+- Relaxed by D-017: GSAP and Lenis may drive richer motion on any page (letter-roll hover text, lines traced around buttons, pen-drawn underlines, staggered reveals, page transitions). Prefer `transform` and `opacity` for performance.
+- Keyboard focus gets the same effect as hover. Motion never hides content or delays an action.
 - Respect `prefers-reduced-motion: reduce` by disabling non-essential motion.
 
 ### 14.8 Accessibility

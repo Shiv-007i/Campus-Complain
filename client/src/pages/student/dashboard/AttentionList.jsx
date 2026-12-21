@@ -1,3 +1,4 @@
+import InkUnderline from '@/components/motion/InkUnderline.jsx'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROUTES, studentComplaintPath } from '@/app/routes.js'
@@ -15,8 +16,8 @@ export default function AttentionList({ items }) {
         <h2 id="attention-heading" className="font-display text-xl font-semibold text-ink">
           Needs your attention
         </h2>
-        <Link to={ROUTES.STUDENT_COMPLAINTS} className="text-sm text-accent hover:underline">
-          View all
+        <Link to={ROUTES.STUDENT_COMPLAINTS} className="ink-trigger text-sm text-accent">
+          <InkUnderline>View all</InkUnderline>
         </Link>
       </div>
 

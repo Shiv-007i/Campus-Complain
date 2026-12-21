@@ -1,3 +1,4 @@
+import Reveal from '@/components/motion/Reveal.jsx'
 import { ListFilter } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -65,7 +66,7 @@ export default function CoordinatorDashboardPage() {
       )}
 
       {data && (
-        <>
+        <Reveal className="flex flex-col gap-8">
           <CoordinatorCounts counts={data.counts} />
           <EscalatedList issues={data.escalated} now={now} />
 
@@ -98,7 +99,7 @@ export default function CoordinatorDashboardPage() {
               />
             </section>
           </div>
-        </>
+        </Reveal>
       )}
     </div>
   )

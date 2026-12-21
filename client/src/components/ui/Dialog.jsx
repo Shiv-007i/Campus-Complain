@@ -18,6 +18,7 @@ export default function Dialog({ open, onClose, title, children }) {
 
   return (
     <dialog
+      data-lenis-prevent
       ref={ref}
       onClose={onClose}
       aria-labelledby={titleId}
