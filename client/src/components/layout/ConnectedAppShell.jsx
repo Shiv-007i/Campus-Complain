@@ -1,0 +1,63 @@
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import { ROUTES } from '@/app/routes.js'
+import AppShell from '@/components/layout/AppShell.jsx'
+import { COORDINATOR_NAV } from '@/components/layout/coordinatorNav.js'
+import { STUDENT_NAV } from '@/components/layout/studentNav.js'
+import { useToast } from '@/components/ui/toastContext.js'
+import { ROLE } from '@/domain/constants.js'
+import { useAuth } from '@/hooks/useAuth.js'
+import { useNotifications } from '@/hooks/useNotifications.js'
+
+const INSTITUTION = import.meta.env.VITE_INSTITUTION_NAME ?? 'Demo Institute of Technology'
+
+function activeNavMatch(navItems, pathname) {
+  const exact = navItems.find((item) => item.to === pathname)
+  if (exact) return exact.to
+  const prefix = navItems
+    .filter((item) => item.to !== ROUTES.STUDENT_HOME && item.to !== ROUTES.COORDINATOR_HOME)
+    .find((item) => pathname.startsWith(`${item.to}/`))
+  return prefix?.to ?? pathname
+}
+
+/**
+ * Connected AppShell layout route wired to auth, notifications bell and demo reset (§14.5, §16).
+ */
+export default function ConnectedAppShell() {
+  const { user, logout, resetDemoData } = useAuth()
+  const { data: notifResponse } = useNotifications(Boolean(user))
+  const location = useLocation()
+  const navigate = useNavigate()
+  const showToast = useToast()
+
+  const isStudent = user?.role === ROLE.STUDENT
+  const navItems = isStudent ? STUDENT_NAV : COORDINATOR_NAV
+  const currentPath = activeNavMatch(navItems, location.pathname)
+  const unreadCount = notifResponse?.meta?.unreadCount ?? 0
+
+  const handleLogout = async () => {
+    await logout()
+    navigate(ROUTES.LOGIN, { replace: true })
+  }
+
+  const handleResetDemo = () => {
+    resetDemoData()
+    showToast('Demo data was reset. Sign in to explore the fresh dataset.', { tone: 'info' })
+    navigate(ROUTES.LOGIN, { replace: true })
+  }
+
+  return (
+    <AppShell
+      navItems={navItems}
+      currentPath={currentPath}
+      institution={INSTITUTION}
+      userName={user?.name ?? 'User'}
+      userIdentifier={user?.identifier}
+      unreadCount={unreadCount}
+      notificationsPath={isStudent ? ROUTES.STUDENT_NOTIFICATIONS : undefined}
+      onLogout={handleLogout}
+      onResetDemo={handleResetDemo}
+    >
+      <Outlet />
+    </AppShell>
+  )
+}

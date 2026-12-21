@@ -2,16 +2,17 @@ import { clsx } from 'clsx'
 import { Link } from 'react-router'
 
 /**
- * Bottom navigation for phones under 640 px (README §14.5): Home, Report,
- * Complaints, Alerts. Each item is at least 44 px tall.
+ * Bottom navigation for phones under 640 px (README §14.5).
+ * Each item is at least 44 px tall.
  */
 export default function MobileNav({ items, currentPath, className }) {
+  const gridCols = items.length === 2 ? 'grid-cols-2' : items.length === 3 ? 'grid-cols-3' : 'grid-cols-4'
   return (
     <nav
-      aria-label="Main"
-      className={clsx('border-t border-rule bg-surface-2 sm:hidden', className)}
+      aria-label="Mobile"
+      className={clsx('z-20 border-t border-rule bg-surface-2 sm:hidden', className)}
     >
-      <ul className="grid grid-cols-4">
+      <ul className={clsx('grid', gridCols)}>
         {items.map(({ to, short, Icon }) => {
           const current = currentPath === to
           return (
