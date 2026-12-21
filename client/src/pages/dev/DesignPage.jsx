@@ -5,6 +5,7 @@ import ButtonSheet from '@/pages/dev/sections/ButtonSheet.jsx'
 import ContentSheet from '@/pages/dev/sections/ContentSheet.jsx'
 import DataSheet from '@/pages/dev/sections/DataSheet.jsx'
 import FormSheet from '@/pages/dev/sections/FormSheet.jsx'
+import IssueComponentsSheet from '@/pages/dev/sections/IssueComponentsSheet.jsx'
 import IssueMarkSheet from '@/pages/dev/sections/IssueMarkSheet.jsx'
 import LayoutSheet from '@/pages/dev/sections/LayoutSheet.jsx'
 import MotionSheet from '@/pages/dev/sections/MotionSheet.jsx'
@@ -20,6 +21,7 @@ const SECTIONS = [
   ['content', 'Content'],
   ['data', 'Data'],
   ['marks', 'Marks'],
+  ['issue-components', 'Issues'],
   ['layout', 'Layout'],
   ['motion', 'Motion'],
 ]
@@ -69,6 +71,7 @@ export default function DesignPage() {
         <ContentSheet />
         <DataSheet />
         <IssueMarkSheet />
+        <IssueComponentsSheet />
         <LayoutSheet institution={INSTITUTION} />
         <MotionSheet />
       </main>
