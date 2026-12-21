@@ -21,6 +21,20 @@ export const DATE_FORMAT = Object.freeze({
   SHORT: 'd MMM, h:mm aaa',
 })
 
+// ── Identifiers (§3, §7.7, §13.1) ───────────────────────────────────────────
+/** Login identifiers: a 13-digit roll number, or a staff ID such as CRD-001. */
+export const IDENTIFIER_PATTERN = Object.freeze({
+  ROLL_NUMBER: /^\d{13}$/,
+  STAFF_ID: /^(CRD|STF|ADM)-\d{3}$/,
+})
+
+/** Human issue code CF-YYYY-NNNN, e.g. CF-2026-0142 (§7.7). */
+export const ISSUE_CODE = Object.freeze({
+  PREFIX: 'CF',
+  SEQUENCE_DIGITS: 4,
+  PATTERN: /^CF-\d{4}-\d{4,}$/,
+})
+
 // ── Roles (§3) ──────────────────────────────────────────────────────────────
 export const ROLE = Object.freeze({
   STUDENT: 'STUDENT',
