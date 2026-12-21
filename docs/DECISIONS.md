@@ -1,0 +1,43 @@
+# Decisions
+
+Append-only record of decisions the owner approved (README §18.6). Earlier decisions here overrule the README's defaults. Agents may add entries marked **Proposed**, but only the owner approves them.
+
+## D-001 · 2026-12-21 · Work on the current branch `master`
+Context: README §17 said `main`, but the repository's only branch is `master`.
+Decision: work on the current branch (`master`); do not create, rename or switch branches unless the owner sets them up. README §17 rule 6 updated. Approved by owner (answered "Go" to the Phase 1a plan).
+
+## D-002 · 2026-12-21 · Checklist hash goes in the next commit
+Context: §18.4 asked for the commit hash on the ticked line in the same commit, which is impossible (a commit cannot contain its own hash).
+Decision: tick `[x]` in the commit that finishes the item; add that commit's short hash to the line in the next commit. README §17 rule 8 added. Approved by owner (answered "Go").
+
+## D-003 · 2026-12-21 · `manual n/a` for items without UI
+Context: §16 checks 4–7 (dev server, widths, states, keyboard) cannot apply to logic-only or docs-only items such as P1-02 to P1-07.
+Decision: those checks are skipped for such items, and the commit's Checks line says `manual n/a`. README §16 and §17 updated. Approved by owner (answered "Go").
+
+## D-004 · 2026-12-21 · `now` parameter on lifecycle functions
+Context: the 72 h reopen window and escalation eligibility depend on time, and tests must use a fixed time, but §4.2 named `canTransition(issue, to, actor)` and `getAvailableActions(issue, actor)` without one.
+Decision: both take an optional last argument `now = new Date()`; `getAvailableActions` includes Escalate by calling `getEscalationEligibility`. README §4.2 updated. Approved by owner (answered "Go").
+
+## D-005 · 2026-12-21 · Variable font packages allowed
+Context: §9.1 said "@fontsource packages", but Fraunces' optical-size axis (`opsz`, §14.3) is only in `@fontsource-variable/fraunces`.
+Decision: `@fontsource-variable/*` packages are allowed where a variable axis is needed. README §9.1 updated. Approved by owner (answered "Go").
+
+## D-006 · 2026-12-21 · P1-08 builds first drafts in final folders
+Context: the P1-08 proposal needs tokens, fonts and components to render, which overlaps P1-09 to P1-11.
+Decision: P1-08 builds first-draft tokens and components in their final folders, shown on a dev-only `/_design` route; P1-09 to P1-11 finish and harden them rather than rebuilding. README §10, §13 and §19 updated. Approved by owner (answered "Go").
+
+## D-007 · 2026-12-21 · Muted status labels use `ink-2`
+Context: `ink-3` (`#7A766D`) on `paper` measures about 4.2:1, below the 4.5:1 AA minimum for body text, and it was the label colour for Closed, Rejected and Withdrawn.
+Decision: keep `#7A766D` for the grey markers; the label text uses `ink-2`. P1-08 measures every text and background pair and fixes any that fail. README §14.2 updated. Approved by owner (answered "Go").
+
+## D-008 · 2026-12-21 · Heading font chosen at P1-08
+Context: §14.3 allows Fraunces or Newsreader.
+Decision: the P1-08 type specimen shows both side by side and recommends Fraunces; the owner picks at the P1-08 approval. Approved by owner (answered "Go").
+
+## D-009 · 2026-12-21 · README merged with the Review-1 deck and made agent-neutral
+Context: the owner asked to update the README from the Review-1 slide deck and make it usable by any agent (Claude Code now, Gemini CLI later).
+Decision: added owner and course details, §2.4 goals and outcomes, more §21 differences, an agent quick start, §18.8 (switching agents), §18.9 (tool features) and *Done when* criteria for Phase 1 items. Approved by owner ("update the readme as you see fit using this ppt", 2026-12-21).
+
+## D-010 · 2026-12-21 · Proposed: `@testing-library/dom` as a required peer
+Context: `@testing-library/react` 16 (listed in §9.1) no longer bundles `@testing-library/dom`; it must be installed alongside it or tests cannot run.
+Decision: **Proposed**, awaiting owner approval. Installed in P1-01 and listed in the §9.1 note on setup packages. If the owner declines, remove it and drop `@testing-library/react`, since it cannot work without it.

@@ -1023,9 +1023,9 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 **1a. Foundation**
 
-- [x] P1-01 Scaffold `client/`: Vite, React, Tailwind v4, React Router, react-query, ESLint, Prettier, Vitest, `@/` alias, `.env.example`, `.gitignore`.
+- [x] P1-01 Scaffold `client/`: Vite, React, Tailwind v4, React Router, react-query, ESLint, Prettier, Vitest, `@/` alias, `.env.example`, `.gitignore`. (b2c58a0)
   - *Done when:* `npm run dev`, `build`, `preview`, `lint`, `test` and `format` all work inside `client/`; `package.json` holds only §9.1 packages; Tailwind reads its tokens from `src/styles/theme.css`; the `@/` alias works in the app and in tests; `.env.example` has every §9.3 variable; `.gitignore` covers `node_modules/`, `dist/`, `.env` and `*.local`.
-- [ ] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`.
+- [x] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`.
   - *Done when:* the three pointer files contain exactly the §10.1 text; `DECISIONS.md` uses the §18.6 format and records every decision the owner has approved so far; `HANDOFF.md` follows the §18.3 template.
 - [ ] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`).
   - *Done when:* one place defines the statuses and the terminal set, roles, priorities, SLA windows, the 24 h verification window, the 72 h confirm/reopen window, the reopen cap (2), the escalation level cap (2) and 24 h cooldown, minimum note and reason lengths, and categories with their coordinator and icon. No other file repeats these strings or numbers.
