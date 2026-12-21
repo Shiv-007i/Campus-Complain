@@ -1,0 +1,49 @@
+import cookieParser from 'cookie-parser'
+import cors from 'cors'
+import express from 'express'
+import { rateLimit } from 'express-rate-limit'
+import helmet from 'helmet'
+import { config } from './config.js'
+import { ApiError, SERVER_ERROR_CODE } from './http/errors.js'
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
+import { apiRouter } from './routes/index.js'
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000
+
+/** Builds the Express app. Kept apart from listen() so tests can call it with Supertest. */
+export function createApp() {
+  const app = express()
+
+  // Behind a hosting proxy (Render/Railway) the real client IP is in X-Forwarded-For.
+  if (config.isProduction) app.set('trust proxy', 1)
+
+  app.use(helmet())
+  // Only our website may call the API, and it may send the login cookie.
+  app.use(cors({ origin: config.clientOrigin, credentials: true }))
+  app.use(express.json({ limit: '100kb' }))
+  app.use(cookieParser())
+
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: FIFTEEN_MINUTES,
+      limit: 600,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      skip: () => config.isTest,
+      handler: (_req, _res, next) =>
+        next(
+          new ApiError(
+            429,
+            SERVER_ERROR_CODE.RATE_LIMITED,
+            'Too many requests. Wait a few minutes and try again.',
+          ),
+        ),
+    }),
+  )
+
+  app.use('/api', apiRouter)
+  app.use(notFoundHandler)
+  app.use(errorHandler)
+  return app
+}
