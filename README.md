@@ -1030,7 +1030,7 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
   - *Done when:* `npm run dev`, `build`, `preview`, `lint`, `test` and `format` all work inside `client/`; `package.json` holds only §9.1 packages; Tailwind reads its tokens from `src/styles/theme.css`; the `@/` alias works in the app and in tests; `.env.example` has every §9.3 variable; `.gitignore` covers `node_modules/`, `dist/`, `.env` and `*.local`.
 - [x] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`. (1b6b8c1)
   - *Done when:* the three pointer files contain exactly the §10.1 text; `DECISIONS.md` uses the §18.6 format and records every decision the owner has approved so far; `HANDOFF.md` follows the §18.3 template.
-- [ ] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`).
+- [x] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`).
   - *Done when:* one place defines the statuses and the terminal set, roles, priorities, SLA windows, the 24 h verification window, the 72 h confirm/reopen window, the reopen cap (2), the escalation level cap (2) and 24 h cooldown, minimum note and reason lengths, and categories with their coordinator and icon. No other file repeats these strings or numbers.
 - [ ] P1-04 Lifecycle rules + tests (`domain/lifecycle.js`, §4.2).
   - *Done when:* `canTransition` and `getAvailableActions` follow §4.2 and the §3.1 matrix; tests cover every allowed row, several illegal ones (refused with `INVALID_TRANSITION`), the reopen window and the reopen cap, all with a fixed `now`.
