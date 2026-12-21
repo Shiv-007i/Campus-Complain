@@ -1,0 +1,28 @@
+# Dependencies and build output (README §17: never commit these)
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Environment files: commit only .env.example (README §9.3)
+.env
+.env.*
+!.env.example
+*.local
+
+# Uploads (Phase 2)
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Browser-tool output
+.playwright-cli/

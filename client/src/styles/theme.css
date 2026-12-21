@@ -1,0 +1,50 @@
+/*
+ * CampusFix design tokens (README §14).
+ * Starting values from §14.2. They are proposed in P1-08 and finalised in P1-09
+ * after the owner approves them. This is the only file allowed to contain hex
+ * colour values (§14.6); components use these tokens through Tailwind classes.
+ */
+@import 'tailwindcss';
+@import './base.css';
+
+@theme {
+  /* Remove Tailwind's default palette so only project tokens can be used. */
+  --color-*: initial;
+
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-2: #efebe3;
+  --color-rule: #dad4c8;
+  --color-ink: #1c1b19;
+  --color-ink-2: #4a4740;
+  --color-ink-3: #7a766d;
+  --color-accent: #1e4d3b;
+  --color-accent-ink: #ffffff;
+  --color-danger: #b3261e;
+  --color-warning: #9a5b00;
+
+  /* Status markers: small square plus text, never a filled block (§14.2). */
+  --color-status-reported: #5b6472;
+  --color-status-verified: #3f4e8c;
+  --color-status-assigned: #2f6f73;
+  --color-status-in-progress: #9a5b00;
+  --color-status-resolved: #4f7a28;
+  --color-status-closed: #7a766d;
+  --color-status-rejected: #7a766d;
+  --color-status-withdrawn: #7a766d;
+
+  /* Font files are self-hosted from @fontsource packages (P1-08 / P1-09). */
+  --font-display: 'Fraunces Variable', 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* 2 px for inputs, buttons and badges; 4 px maximum for panels; circles only for avatars (§14.4). */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-full: 9999px;
+
+  /* Borders over shadows: one soft shadow for popovers and dialogs only (§14.4). */
+  --shadow-*: initial;
+  --shadow-popover: 0 8px 24px rgb(28 27 25 / 0.12);
+}
