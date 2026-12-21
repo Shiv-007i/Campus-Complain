@@ -8,6 +8,7 @@ import LoginPage from '@/pages/auth/LoginPage.jsx'
 import StudentDashboardPage from '@/pages/student/DashboardPage.jsx'
 import StudentIssueDetailPage from '@/pages/student/IssueDetailPage.jsx'
 import MyComplaintsPage from '@/pages/student/MyComplaintsPage.jsx'
+import NotificationsPage from '@/pages/student/NotificationsPage.jsx'
 import ReportIssuePage from '@/pages/student/ReportIssuePage.jsx'
 import ComingSoon from '@/pages/system/ComingSoon.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
@@ -47,7 +48,7 @@ export const router = createBrowserRouter([
       { path: 'report', Component: ReportIssuePage },
       { path: 'complaints', Component: MyComplaintsPage },
       { path: 'complaints/:code', Component: StudentIssueDetailPage },
-      { path: 'notifications', element: <ComingSoon title="Notifications" /> },
+      { path: 'notifications', Component: NotificationsPage },
     ],
   },
   {
