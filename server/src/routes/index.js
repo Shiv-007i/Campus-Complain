@@ -3,6 +3,8 @@ import { requireAuth } from '../middleware/auth.js'
 import { authRouter } from './auth.js'
 import { issueActionsRouter } from './issueActions.js'
 import { issuesRouter } from './issues.js'
+import { notificationsRouter } from './notifications.js'
+import { dashboardRouter } from './dashboard.js'
 import { referenceRouter } from './reference.js'
 
 /** Everything under /api. Each resource adds its own router here. */
@@ -17,3 +19,5 @@ apiRouter.use('/auth', authRouter)
 apiRouter.use(requireAuth)
 apiRouter.use(referenceRouter)
 apiRouter.use('/issues', issuesRouter, issueActionsRouter)
+apiRouter.use('/notifications', notificationsRouter)
+apiRouter.use('/dashboard', dashboardRouter)
