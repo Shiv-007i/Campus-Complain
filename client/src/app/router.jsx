@@ -5,33 +5,27 @@ import { ROUTES } from '@/app/routes.js'
 import ConnectedAppShell from '@/components/layout/ConnectedAppShell.jsx'
 import { ROLE } from '@/domain/constants.js'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
-import CoordinatorDashboardPage from '@/pages/coordinator/DashboardPage.jsx'
-import CoordinatorIssueDetailPage from '@/pages/coordinator/IssueDetailPage.jsx'
-import IssueQueuePage from '@/pages/coordinator/IssueQueuePage.jsx'
-import StudentDashboardPage from '@/pages/student/DashboardPage.jsx'
-import StudentIssueDetailPage from '@/pages/student/IssueDetailPage.jsx'
-import MyComplaintsPage from '@/pages/student/MyComplaintsPage.jsx'
-import NotificationsPage from '@/pages/student/NotificationsPage.jsx'
-import ReportIssuePage from '@/pages/student/ReportIssuePage.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
 import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
 import ComingSoon from '@/pages/system/ComingSoon.jsx'
 import RouteLoading from '@/pages/system/RouteLoading.jsx'
 
+/**
+ * A route whose page loads on first visit, so each role downloads only its own
+ * pages. Login and the system pages stay in the main bundle so they never wait.
+ */
+function lazyPage(path, load) {
+  return {
+    path,
+    HydrateFallback: RouteLoading,
+    lazy: async () => ({ Component: (await load()).default }),
+  }
+}
+
 const devRoutes = import.meta.env.DEV
   ? [
-      {
-        path: ROUTES.DESIGN,
-        HydrateFallback: RouteLoading,
-        lazy: async () => ({ Component: (await import('@/pages/dev/DesignPage.jsx')).default }),
-      },
-      {
-        path: ROUTES.DESIGN_ISSUE,
-        HydrateFallback: RouteLoading,
-        lazy: async () => ({
-          Component: (await import('@/pages/dev/IssueDetailMockup.jsx')).default,
-        }),
-      },
+      lazyPage(ROUTES.DESIGN, () => import('@/pages/dev/DesignPage.jsx')),
+      lazyPage(ROUTES.DESIGN_ISSUE, () => import('@/pages/dev/IssueDetailMockup.jsx')),
     ]
   : []
 
@@ -47,11 +41,11 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, Component: StudentDashboardPage },
-      { path: 'report', Component: ReportIssuePage },
-      { path: 'complaints', Component: MyComplaintsPage },
-      { path: 'complaints/:code', Component: StudentIssueDetailPage },
-      { path: 'notifications', Component: NotificationsPage },
+      { ...lazyPage(undefined, () => import('@/pages/student/DashboardPage.jsx')), index: true },
+      lazyPage('report', () => import('@/pages/student/ReportIssuePage.jsx')),
+      lazyPage('complaints', () => import('@/pages/student/MyComplaintsPage.jsx')),
+      lazyPage('complaints/:code', () => import('@/pages/student/IssueDetailPage.jsx')),
+      lazyPage('notifications', () => import('@/pages/student/NotificationsPage.jsx')),
     ],
   },
   {
@@ -62,9 +56,12 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, Component: CoordinatorDashboardPage },
-      { path: 'issues', Component: IssueQueuePage },
-      { path: 'issues/:code', Component: CoordinatorIssueDetailPage },
+      {
+        ...lazyPage(undefined, () => import('@/pages/coordinator/DashboardPage.jsx')),
+        index: true,
+      },
+      lazyPage('issues', () => import('@/pages/coordinator/IssueQueuePage.jsx')),
+      lazyPage('issues/:code', () => import('@/pages/coordinator/IssueDetailPage.jsx')),
     ],
   },
   // Staff and admin stay out of /coordinator (D-015); their screens come in Phase 4.

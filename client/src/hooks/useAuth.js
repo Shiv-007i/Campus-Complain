@@ -37,8 +37,8 @@ export function useAuth() {
     },
   })
 
-  const resetDemoData = () => {
-    resetMockDemoData()
+  const resetDemoData = async () => {
+    await resetMockDemoData()
     clearToken()
     queryClient.clear()
   }
