@@ -5,6 +5,7 @@ import multer from 'multer'
 import { PHOTO_LIMITS } from '@/domain/constants.js'
 import { config } from '../config.js'
 import { validationError } from '../http/errors.js'
+import { deleteFromCloudinary, publicIdFromUrl, uploadToCloudinary } from './cloudinary.js'
 
 /*
  * Photo uploads (§7.2, D-021). Multer keeps files in memory; nothing is written
@@ -80,8 +81,19 @@ export function readBody(req) {
   return body
 }
 
-/** Writes validated photos to disk and returns the URLs to store (served at /uploads). */
+/** Stores validated photos, on Cloudinary when it is set up and on disk otherwise; returns their URLs. */
 export async function savePhotos(fileLikes) {
+  if (config.cloudinaryUrl) {
+    const stored = []
+    try {
+      for (const file of fileLikes)
+        stored.push(await uploadToCloudinary(config.cloudinaryUrl, file))
+    } catch (err) {
+      await deletePhotoFiles(stored) // all photos or none
+      throw err
+    }
+    return stored
+  }
   const dir = path.resolve(config.uploadDir, 'issues')
   await mkdir(dir, { recursive: true })
   const urls = []
@@ -96,6 +108,8 @@ export async function savePhotos(fileLikes) {
 /** Best-effort removal of files we stored (seed photos such as "demo:ELEC" are skipped). */
 export async function deletePhotoFiles(urls) {
   for (const url of urls) {
+    const publicId = config.cloudinaryUrl && publicIdFromUrl(url)
+    if (publicId) await deleteFromCloudinary(config.cloudinaryUrl, publicId).catch(() => {})
     if (!url.startsWith('/uploads/issues/')) continue
     await unlink(path.resolve(config.uploadDir, 'issues', path.basename(url))).catch(() => {})
   }

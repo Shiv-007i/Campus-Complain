@@ -1,9 +1,10 @@
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import path from 'node:path'
+import { SESSION_COOKIE, readSession } from './auth/session.js'
 import { config } from './config.js'
 import { ApiError, SERVER_ERROR_CODE } from './http/errors.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
@@ -29,6 +30,9 @@ export function createApp() {
     rateLimit({
       windowMs: FIFTEEN_MINUTES,
       limit: 600,
+      // Per signed-in person: a whole campus can share one IP address.
+      keyGenerator: (req) =>
+        readSession(req.cookies[SESSION_COOKIE])?.sub ?? ipKeyGenerator(req.ip),
       standardHeaders: 'draft-8',
       legacyHeaders: false,
       skip: () => config.isTest,

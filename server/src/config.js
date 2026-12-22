@@ -7,6 +7,8 @@ export const config = {
   clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
   jwtSecret: process.env.JWT_SECRET ?? '',
   uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
+  // Set on the hosted site only: cloudinary://<key>:<secret>@<cloud name>.
+  cloudinaryUrl: process.env.CLOUDINARY_URL ?? '',
   isProduction: process.env.NODE_ENV === 'production',
   isTest: process.env.NODE_ENV === 'test',
 }
