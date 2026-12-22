@@ -7,6 +7,7 @@ import { ADMIN_NAV, STAFF_NAV } from '@/components/layout/staffAdminNav.js'
 import { STUDENT_NAV } from '@/components/layout/studentNav.js'
 import { useToast } from '@/components/ui/toastContext.js'
 import { ROLE } from '@/domain/constants.js'
+import PageFade from '@/components/motion/PageFade.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
 import { useLiveAlerts, useNotifications } from '@/hooks/useNotifications.js'
 import { useRoleTheme } from '@/hooks/useRoleTheme.js'
@@ -53,7 +54,7 @@ export default function ConnectedAppShell() {
   const unreadCount = notifResponse?.meta?.unreadCount ?? 0
 
   // The login page ends the session, so a form with unsaved text can ask first.
-  const handleLogout = () => navigate(LOGIN_PATH[user.role], { state: { signOut: true } })
+  const handleLogout = () => navigate(LOGIN_PATH[user.role])
 
   const handleResetDemo = () => {
     resetDemoData()
@@ -76,9 +77,9 @@ export default function ConnectedAppShell() {
       onResetDemo={USE_MOCK ? handleResetDemo : undefined}
     >
       {/* A new key per address replays the short fade (D-026). */}
-      <div key={location.pathname} className="animate-page">
+      <PageFade key={location.pathname}>
         <Outlet />
-      </div>
+      </PageFade>
       {passwordOpen && (
         <Suspense>
           <PasswordDialog onClose={() => setPasswordOpen(false)} />

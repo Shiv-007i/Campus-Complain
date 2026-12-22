@@ -143,3 +143,13 @@ Requested by the owner.
 Context: the owner sent a video: opening the site went straight to the admin home, so it was the first page in that tab and Back left CampusFix for the browser's "New tab".
 Decision: `/` and `/login` always show the start page. Someone still signed in sees their name and a Continue button, so Back from the home page returns there. Choosing another role there signs out first. This replaces the redirect by role on `/`.
 Requested by the owner (Back must not leave the site).
+
+## D-030 · 2026-12-22 · No entrance animation after Back or Forward
+Context: the owner's second video: on every swipe back or forward the page went blank and faded in again, and the numbers counted from 0.
+Decision: page fade, reveals and counting numbers play only when a page is opened by a click or a new visit. After Back or Forward the page is there at once.
+Requested by the owner.
+
+## D-031 · 2026-12-22 · Going back to the login means signing in again
+Context: owner: "I went back to the home page, and if I try to come forward again, then I'm able to go in the administrator page again without logging in … the login step has been completely bypassed."
+Decision: the start page and the login pages end the session of whoever arrives there, by Back, by a link or by typing the address. Forward then leads to the login page. This replaces the Continue button of D-029; `/` still opens the start page. One browser holds one login, so opening the start page in a new tab signs out the other tabs too.
+Requested by the owner.

@@ -111,24 +111,25 @@ describe('login pages (§13.1)', () => {
     expect(input.type).toBe('password')
   })
 
-  it.each(ROLES)('%s: own login page, back to the page asked for, then sign out', async (role) => {
-    const asked = `${homePathForRole(role)}/notifications?page=2`
-    const { unmount } = renderAt(asked)
-    expect(await heading(LOGIN_ROLES[role].heading)).toBeTruthy()
-    signInWithDemoAccount()
-    expect(await screen.findByText(`Inside ${asked}`, {}, { timeout: 3000 })).toBeTruthy()
-    unmount()
+  it.each(ROLES)(
+    '%s: own login page, back to the page asked for, signed out on return',
+    async (role) => {
+      const asked = `${homePathForRole(role)}/notifications?page=2`
+      const { unmount } = renderAt(asked)
+      expect(await heading(LOGIN_ROLES[role].heading)).toBeTruthy()
+      signInWithDemoAccount()
+      expect(await screen.findByText(`Inside ${asked}`, {}, { timeout: 3000 })).toBeTruthy()
+      unmount()
 
-    // Any login page sends a signed-in person home.
-    const other = renderAt(ROUTES.LOGIN_ADMIN)
-    expect(
-      await screen.findByText(`Inside ${homePathForRole(role)}`, {}, { timeout: 3000 }),
-    ).toBeTruthy()
-    other.unmount()
+      // The start page and every login page end the session (D-031) ...
+      const arrivals = [ROUTES.LOGIN, LOGIN_PATH[role]]
+      const arrival = renderAt(arrivals[ROLES.indexOf(role) % 2])
+      await expect.poll(getToken, { timeout: 3000 }).toBeFalsy()
+      arrival.unmount()
 
-    renderAt({ pathname: LOGIN_PATH[role], state: { signOut: true } })
-    // The session is checked first, so wait for it to end, not only for the heading.
-    await expect.poll(getToken, { timeout: 3000 }).toBeFalsy()
-    expect(await heading(LOGIN_ROLES[role].heading)).toBeTruthy()
-  })
+      // ... so the way back in asks for the password again.
+      renderAt(homePathForRole(role))
+      expect(await heading(LOGIN_ROLES[role].heading)).toBeTruthy()
+    },
+  )
 })

@@ -1,6 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
+import { useIsReturning } from '@/hooks/useIsReturning.js'
 
 gsap.registerPlugin(useGSAP)
 
@@ -11,9 +12,11 @@ gsap.registerPlugin(useGSAP)
  */
 export default function CountUp({ value, className }) {
   const ref = useRef(null)
+  const returning = useIsReturning()
 
   useGSAP(
     () => {
+      if (returning) return
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const counter = { n: 0 }
