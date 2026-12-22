@@ -11,7 +11,7 @@ import {
 import { ERROR_CODE, ROLE, TERMINAL_STATUSES } from '@/domain/constants.js'
 import { prisma } from '../db.js'
 import { conflict, notFound, validationError } from '../http/errors.js'
-import { parseOrThrow } from '../http/validate.js'
+import { parseOrThrow, readPage } from '../http/validate.js'
 import { requireRole } from '../middleware/auth.js'
 
 /** Accounts, categories and locations (§3.1). Admin only. */
@@ -23,6 +23,7 @@ const open = { status: { notIn: [...TERMINAL_STATUSES] } }
 
 /** Turns the database's "already used" error into a message on the right field. */
 const uniqueOr422 = (field, message) => (err) => {
+  if (err.code === 'P2025') throw validationError({ categoryIds: 'This category no longer exists' })
   if (err.code !== 'P2002') throw err
   const target = [err.meta?.target ?? field].flat()
   throw validationError({ [target[0]]: message })
@@ -58,11 +59,11 @@ const findUser = async (id) => {
 const linkCategories = (ids) => ids?.map((id) => ({ id }))
 
 adminRouter.get('/users', async (req, res) => {
-  const page = Math.max(1, Number(req.query.page) || 1)
+  const page = readPage(req.query.page)
   const q = String(req.query.q ?? '').trim()
   const contains = { contains: q, mode: 'insensitive' }
   const where = {
-    ...(ROLE[req.query.role] && { role: req.query.role }),
+    ...(Object.values(ROLE).includes(req.query.role) && { role: req.query.role }),
     ...(q && {
       OR: [
         { name: contains },

@@ -36,6 +36,13 @@ export function errorHandler(err, _req, res, _next) {
       .json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request could not be read.'))
   }
 
+  // PostgreSQL text cannot hold a NUL character; only a hand-made request contains one.
+  if (err.message?.includes('invalid byte sequence for encoding')) {
+    return res
+      .status(400)
+      .json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request contains an invalid character.'))
+  }
+
   // Unexpected: log it here, but never send internals (stack, SQL) to the client.
   console.error(err)
   return res

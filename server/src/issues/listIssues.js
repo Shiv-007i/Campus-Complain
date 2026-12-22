@@ -8,6 +8,7 @@ import {
 } from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from '../db.js'
+import { readPage } from '../http/validate.js'
 import { ISSUE_INCLUDE, presentIssue, toDomainIssue } from './view.js'
 
 const PRIORITY_RANK = Object.fromEntries(PRIORITIES.map((p, i) => [p, i + 1]))
@@ -87,11 +88,13 @@ export async function listIssues(viewer, query, now = new Date()) {
   const sort =
     query.sort === 'deadline'
       ? (a, b) => deadlineTime(a, now) - deadlineTime(b, now)
-      : (SORTS[query.sort] ?? SORTS.newest)
+      : Object.hasOwn(SORTS, query.sort)
+        ? SORTS[query.sort]
+        : SORTS.newest
   items.sort(sort)
 
-  const page = Math.max(1, Number(query.page) || 1)
-  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(query.pageSize) || 20))
+  const page = readPage(query.page)
+  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(Number(query.pageSize)) || 20))
   const pageIds = items.slice((page - 1) * pageSize, page * pageSize).map((i) => i.id)
 
   const full = await prisma.issue.findMany({

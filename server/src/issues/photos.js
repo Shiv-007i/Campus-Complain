@@ -4,7 +4,7 @@ import path from 'node:path'
 import multer from 'multer'
 import { PHOTO_LIMITS } from '@/domain/constants.js'
 import { config } from '../config.js'
-import { validationError } from '../http/errors.js'
+import { badRequest, validationError } from '../http/errors.js'
 import { deleteFromCloudinary, publicIdFromUrl, uploadToCloudinary } from './cloudinary.js'
 
 /*
@@ -30,7 +30,7 @@ export function acceptPhotos(req, res, next) {
       const message = MULTER_MESSAGES[err.code] ?? 'The photo upload could not be read.'
       return next(validationError({ photos: message }, message))
     }
-    return next(err)
+    return next(badRequest('The upload could not be read.'))
   })
 }
 
@@ -66,11 +66,14 @@ function toFileLike(file) {
 /**
  * The request body with multipart quirks removed: "photos[]" becomes photos
  * (an array of file-likes), "photo" a single one, and "true"/"false" booleans.
+ * Photos come only from uploaded files: photos described in the body would skip
+ * the image check above and could write any file to the disk.
  */
 export function readBody(req) {
   const body = {}
   for (const [key, value] of Object.entries(req.body ?? {})) {
     const name = key.endsWith('[]') ? key.slice(0, -2) : key
+    if (name === 'photos' || name === 'photo') continue
     body[name] = value === 'true' ? true : value === 'false' ? false : value
   }
   const files = req.files ?? []

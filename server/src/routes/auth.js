@@ -30,7 +30,10 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   keyGenerator: (req) =>
-    `${ipKeyGenerator(req.ip)} ${String(req.body?.identifier).trim().toUpperCase().slice(0, 40)}`,
+    `${ipKeyGenerator(req.ip)} ${String(req.viewer?.identifier ?? req.body?.identifier)
+      .trim()
+      .toUpperCase()
+      .slice(0, 40)}`,
   skipSuccessfulRequests: true,
   skip: () => config.isTest,
   standardHeaders: 'draft-8',
@@ -63,7 +66,7 @@ authRouter.get('/me', requireAuth, (req, res) => {
 })
 
 /** Anyone may change their own password; every other device is signed out. */
-authRouter.post('/password', loginLimiter, requireAuth, async (req, res) => {
+authRouter.post('/password', requireAuth, loginLimiter, async (req, res) => {
   const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, req.body)
   const user = await prisma.user.findUnique({ where: { id: req.viewer.id } })
   if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {

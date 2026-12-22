@@ -179,3 +179,21 @@ describe('analytics and CSV (P4-03, P4-04)', () => {
     expect(csvCell(null)).toBe('')
   })
 })
+
+describe('admin: hostile input', () => {
+  it('answers with 4xx or an empty page, never a server error', async () => {
+    expect((await admin.get('/api/admin/users?role=constructor')).status).toBe(200)
+    expect((await admin.get('/api/admin/users?page=1e30')).status).toBe(200)
+    const res = await admin.post('/api/admin/users').send({
+      role: 'STAFF',
+      identifier: 'STF-777',
+      name: 'Test Person',
+      email: 'test.person@demo.edu',
+      trade: 'Electrician',
+      password: 'Tester@12345',
+      categoryIds: ['NOPE'],
+    })
+    expect(res.status).toBe(422)
+    expect(res.body.error.fields.categoryIds).toBeTruthy()
+  })
+})

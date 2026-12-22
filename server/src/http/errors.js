@@ -21,6 +21,7 @@ export class ApiError extends Error {
   }
 }
 
+export const badRequest = (message) => new ApiError(400, ERROR_CODE.VALIDATION_ERROR, message)
 export const unauthenticated = (message = 'Please sign in to continue.') =>
   new ApiError(401, ERROR_CODE.UNAUTHENTICATED, message)
 
