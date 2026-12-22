@@ -1,8 +1,9 @@
 import axios from 'axios'
 import { STORAGE_KEY } from '@/domain/constants.js'
 
-const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true') === 'true'
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api'
+/** True when requests go to the in-browser mock API instead of the server (README §11). */
+export const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true') === 'true'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api'
 
 /** Normalized API error thrown by every service function (README §11 rule 2). */
 export class ApiError extends Error {
@@ -44,7 +45,7 @@ export function clearToken() {
   }
 }
 
-/** Resets demo database in Phase 1 mock mode so components never import mocks/. */
+/** Resets the demo database in mock mode so components never import mocks/. */
 export async function resetMockDemoData() {
   if (!USE_MOCK) return
   const { resetDemoDb } = await import('@/mocks/db.js')
@@ -69,7 +70,7 @@ export const http = axios.create({
 
 http.interceptors.request.use((config) => {
   const token = getToken()
-  if (token) {
+  if (USE_MOCK && token) {
     config.headers = config.headers ?? {}
     config.headers.Authorization = `Bearer ${token}`
   }

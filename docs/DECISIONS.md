@@ -89,3 +89,11 @@ Decision: PostgreSQL runs in Docker on the owner's PC (docker compose in the rep
 ## D-022 · 2026-12-22 · The server imports the client's domain rules
 Context: owner: "do what you feel right i got no idea" (asked whether to share rules via React or a shared folder).
 Decision: the website stays React; the server is Express (§9.2). `server/` imports `client/src/domain/*.js` directly (pure JS, no React), so every business rule exists in one place. A small Node resolve hook maps the `@/` alias to `client/src`. Approved by owner.
+
+## D-023 · 2026-12-22 · Phases 3, 4 and 5 run in one pass; the owner checks at the end
+Context: owner: "you can one shot the phase 3, phase 4, phase 5, everything else … no need to take my permission … create subagents and test the website and make sure it looks good … after when you are done, I will just check it", and "we are not going to use Gemini".
+Decision: work goes on past P2-10 without waiting for each phase's approval. Items keep their README order and each part gets its own commit. The "Owner approves" items stay unticked until the owner has looked. No more agent hand-offs, so `docs/HANDOFF.md` is updated at the end of the run instead of after every step. Approved by owner.
+
+## D-024 · 2026-12-22 · The website reaches the API through its own address
+Context: P3-01.
+Decision: Vite forwards `/api` and `/uploads` to the Express server, so the login cookie and photo links work without CORS; hosting does the same with a rewrite. Coordinators get `/coordinator/notifications`, because the server already sends them notifications and they had no page to read them. Covered by D-023.

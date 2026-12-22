@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { ROUTES } from '@/app/routes.js'
+import { NOTIFICATIONS_PATH, ROUTES } from '@/app/routes.js'
 import AppShell from '@/components/layout/AppShell.jsx'
 import { COORDINATOR_NAV } from '@/components/layout/coordinatorNav.js'
 import { ADMIN_NAV, STAFF_NAV } from '@/components/layout/phaseFourNav.js'
@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/toastContext.js'
 import { ROLE } from '@/domain/constants.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import { useNotifications } from '@/hooks/useNotifications.js'
+import { USE_MOCK } from '@/services/http.js'
 
 const NAV_BY_ROLE = {
   [ROLE.STUDENT]: STUDENT_NAV,
@@ -37,7 +38,6 @@ export default function ConnectedAppShell() {
   const navigate = useNavigate()
   const showToast = useToast()
 
-  const isStudent = user?.role === ROLE.STUDENT
   const navItems = NAV_BY_ROLE[user?.role] ?? []
   const currentPath = activeNavMatch(navItems, location.pathname)
   const unreadCount = notifResponse?.meta?.unreadCount ?? 0
@@ -61,9 +61,10 @@ export default function ConnectedAppShell() {
       userName={user?.name ?? 'User'}
       userIdentifier={user?.identifier}
       unreadCount={unreadCount}
-      notificationsPath={isStudent ? ROUTES.STUDENT_NOTIFICATIONS : undefined}
+      notificationsPath={NOTIFICATIONS_PATH[user?.role]}
       onLogout={handleLogout}
-      onResetDemo={handleResetDemo}
+      // The server's demo data is reset with `npm run db:reset`, never from a browser.
+      onResetDemo={USE_MOCK ? handleResetDemo : undefined}
     >
       <Outlet />
     </AppShell>

@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+const API_SERVER = 'http://localhost:4000'
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -12,6 +14,11 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+  },
+  server: {
+    // The API and its photos share the website's address, so the login cookie and
+    // /uploads links work without CORS. Hosting does the same with rewrites (Phase 5).
+    proxy: { '/api': API_SERVER, '/uploads': API_SERVER },
   },
   build: {
     rolldownOptions: {
@@ -38,6 +45,8 @@ export default defineConfig({
     environment: 'jsdom',
     // Testing Library's automatic cleanup relies on test globals.
     globals: true,
+    // Tests always use the mock API, whatever the developer's own .env says.
+    env: { VITE_USE_MOCK: 'true', VITE_DEMO_MODE: 'true' },
     setupFiles: './src/test/setup.js',
     include: ['src/**/*.test.{js,jsx}'],
   },

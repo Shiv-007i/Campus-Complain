@@ -45,7 +45,7 @@ export const router = createBrowserRouter([
       lazyPage('report', () => import('@/pages/student/ReportIssuePage.jsx')),
       lazyPage('complaints', () => import('@/pages/student/MyComplaintsPage.jsx')),
       lazyPage('complaints/:code', () => import('@/pages/student/IssueDetailPage.jsx')),
-      lazyPage('notifications', () => import('@/pages/student/NotificationsPage.jsx')),
+      lazyPage('notifications', () => import('@/pages/shared/NotificationsPage.jsx')),
     ],
   },
   {
@@ -62,6 +62,7 @@ export const router = createBrowserRouter([
       },
       lazyPage('issues', () => import('@/pages/coordinator/IssueQueuePage.jsx')),
       lazyPage('issues/:code', () => import('@/pages/coordinator/IssueDetailPage.jsx')),
+      lazyPage('notifications', () => import('@/pages/shared/NotificationsPage.jsx')),
     ],
   },
   // Staff and admin stay out of /coordinator (D-015); their screens come in Phase 4.
