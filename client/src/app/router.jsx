@@ -1,9 +1,10 @@
 import { createBrowserRouter } from 'react-router'
 import RequireRole from '@/app/RequireRole.jsx'
 import RoleRedirect from '@/app/RoleRedirect.jsx'
-import { ROUTES } from '@/app/routes.js'
+import { LOGIN_PATH, ROUTES } from '@/app/routes.js'
 import ConnectedAppShell from '@/components/layout/ConnectedAppShell.jsx'
 import { ROLE } from '@/domain/constants.js'
+import ChooseLoginPage from '@/pages/auth/ChooseLoginPage.jsx'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
 import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
@@ -24,6 +25,12 @@ function lazyPage(path, load) {
 const staffIssuePage = () => import('@/pages/shared/StaffIssuePage.jsx')
 const analyticsPage = () => import('@/pages/shared/AnalyticsPage.jsx')
 
+// `key` gives each role a fresh form, so nothing typed on one page shows on another.
+const loginRoutes = Object.entries(LOGIN_PATH).map(([role, path]) => ({
+  path,
+  element: <LoginPage key={role} role={role} />,
+}))
+
 const devRoutes = import.meta.env.DEV
   ? [
       lazyPage(ROUTES.DESIGN, () => import('@/pages/dev/DesignPage.jsx')),
@@ -33,7 +40,8 @@ const devRoutes = import.meta.env.DEV
 
 export const router = createBrowserRouter([
   { path: '/', Component: RoleRedirect },
-  { path: ROUTES.LOGIN, Component: LoginPage },
+  { path: ROUTES.LOGIN, Component: ChooseLoginPage },
+  ...loginRoutes,
   { path: ROUTES.FORBIDDEN, Component: ForbiddenPage },
   {
     path: ROUTES.STUDENT_HOME,
@@ -91,7 +99,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       {
-        ...lazyPage(undefined, () => import('@/pages/coordinator/DashboardPage.jsx')),
+        ...lazyPage(undefined, () => import('@/pages/admin/OverviewPage.jsx')),
         index: true,
       },
       lazyPage('issues', () => import('@/pages/coordinator/IssueQueuePage.jsx')),

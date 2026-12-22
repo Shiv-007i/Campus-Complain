@@ -19,8 +19,8 @@ export default function CountUp({ value, className }) {
         const counter = { n: 0 }
         gsap.to(counter, {
           n: value,
-          duration: 0.6,
-          ease: 'power2.out',
+          duration: 0.7,
+          ease: 'power3.out',
           onUpdate: () => {
             if (ref.current) ref.current.textContent = String(Math.round(counter.n))
           },

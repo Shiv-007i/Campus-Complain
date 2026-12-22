@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import ButtonLink from '@/components/ui/ButtonLink.jsx'
 
 export default function NotFoundPage() {
   return (
@@ -13,12 +13,7 @@ export default function NotFoundPage() {
         your dashboard.
       </p>
       <div className="mt-6">
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink hover:bg-accent/90"
-        >
-          Return home
-        </Link>
+        <ButtonLink to="/">Return home</ButtonLink>
       </div>
     </main>
   )

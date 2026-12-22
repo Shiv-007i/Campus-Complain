@@ -12,7 +12,7 @@ import SectionHead from '@/components/ui/SectionHead.jsx'
  */
 export default function AroundCampus({ issues, now, onMeToo, pending }) {
   return (
-    <section aria-labelledby="campus-heading">
+    <section aria-labelledby="campus-heading" className="panel p-5 sm:p-6">
       <SectionHead id="campus-heading" title="Around campus">
         <span className="text-sm text-ink-2">Reporters stay anonymous</span>
       </SectionHead>
@@ -20,7 +20,7 @@ export default function AroundCampus({ issues, now, onMeToo, pending }) {
       {issues.length === 0 ? (
         <p className="text-ink-2">No open public issues in your usual blocks.</p>
       ) : (
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-rule border-t border-rule">
           {issues.map((issue) => (
             <li
               key={issue.id}

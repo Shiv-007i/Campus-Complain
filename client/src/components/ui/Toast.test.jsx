@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useToast } from '@/components/ui/toastContext.js'
 import ToastProvider from '@/components/ui/ToastProvider.jsx'
 
@@ -21,13 +21,13 @@ const renderWith = (props) =>
 describe('Toast (README §14.6, §14.8)', () => {
   afterEach(() => vi.useRealTimers())
 
-  it('announces the message in a status region and can be dismissed', () => {
+  it('announces the message in a status region and can be dismissed', async () => {
     renderWith({ message: 'Comment posted.' })
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
     expect(screen.getByRole('status').textContent).toContain('Comment posted.')
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }))
-    expect(screen.queryByText('Comment posted.')).toBeNull()
+    await waitFor(() => expect(screen.queryByText('Comment posted.')).toBeNull())
   })
 
   it('closes itself after 5 seconds', () => {
@@ -37,6 +37,7 @@ describe('Toast (README §14.6, §14.8)', () => {
     act(() => vi.advanceTimersByTime(4999))
     expect(screen.queryByText('Saved.')).not.toBeNull()
     act(() => vi.advanceTimersByTime(1))
+    act(() => vi.advanceTimersByTime(200)) // it slides out first
     expect(screen.queryByText('Saved.')).toBeNull()
   })
 

@@ -1,7 +1,6 @@
 import { clsx } from 'clsx'
 import { Link } from 'react-router'
 import RollText from '@/components/motion/RollText.jsx'
-import TraceOutline from '@/components/motion/TraceOutline.jsx'
 
 const VARIANTS = {
   primary: 'border-accent bg-accent text-accent-ink hover:bg-accent/90',
@@ -15,15 +14,13 @@ export default function ButtonLink({ to, href, variant = 'primary', Icon, classN
     <Tag
       {...(href ? { href } : { to })}
       className={clsx(
-        'trace-trigger roll-trigger inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 font-medium',
-        'transition-[transform,background-color] duration-150 ease-out active:scale-[0.97]',
+        'pop roll-trigger inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 font-medium',
         VARIANTS[variant],
         className,
       )}
     >
       {Icon && <Icon aria-hidden="true" className="size-4" />}
-      <RollText>{children}</RollText>
-      <TraceOutline />
+      {variant === 'primary' ? <RollText>{children}</RollText> : children}
     </Tag>
   )
 }

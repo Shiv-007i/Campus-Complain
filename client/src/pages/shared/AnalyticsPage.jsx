@@ -16,6 +16,7 @@ import { useUrlFilters } from '@/hooks/useUrlFilters.js'
 import PlacesChart from '@/pages/shared/analytics/PlacesChart.jsx'
 import TrendChart from '@/pages/shared/analytics/TrendChart.jsx'
 import { issuesCsvUrl } from '@/services/api/analytics.js'
+import { formatHours } from '@/utils/formatHours.js'
 
 const PERIODS = [
   { value: '30', label: '30 days' },
@@ -23,10 +24,6 @@ const PERIODS = [
   { value: '180', label: '180 days' },
 ]
 const NONE = '—'
-const duration = (hours) => {
-  if (hours === null) return NONE
-  return hours < 48 ? `${Math.round(hours)} h` : `${(hours / 24).toFixed(1)} d`
-}
 const percent = (rate) => (rate === null ? NONE : `${Math.round(rate * 100)}%`)
 
 const number = 'font-mono tabular-nums'
@@ -40,7 +37,7 @@ const CATEGORY_COLUMNS = [
     secondary: true,
     align: 'right',
     className: number,
-    render: (row) => duration(row.averageHours),
+    render: (row) => formatHours(row.averageHours),
   },
   {
     key: 'onTimeRate',
@@ -62,8 +59,8 @@ function Headlines({ current, previous }) {
         { label: 'Resolved', value: current.resolved, note: before(previous.resolved) },
         {
           label: 'Average time to fix',
-          text: duration(current.averageHours),
-          note: before(duration(previous.averageHours)),
+          text: formatHours(current.averageHours),
+          note: before(formatHours(previous.averageHours)),
         },
         {
           label: 'Fixed on time',
@@ -113,9 +110,9 @@ export default function AnalyticsPage() {
       {isError && <LoadError title="Could not load analytics" error={error} onRetry={refetch} />}
 
       {data && (
-        <Reveal className="flex flex-col gap-12">
+        <Reveal className="flex flex-col gap-6">
           <Headlines current={data.current} previous={data.previous} />
-          <section aria-labelledby="trend-heading">
+          <section aria-labelledby="trend-heading" className="panel p-5 sm:p-6">
             <SectionHead id="trend-heading" title="Reported and resolved">
               <span className="text-sm text-ink-2">
                 {data.openNow} open now, {data.overdueNow} overdue
@@ -123,21 +120,22 @@ export default function AnalyticsPage() {
             </SectionHead>
             <TrendChart points={data.trend} />
           </section>
-          <section aria-labelledby="category-heading">
+          <section aria-labelledby="category-heading" className="panel p-5 sm:p-6">
             <SectionHead id="category-heading" title="By category" />
             <Table
               caption="Figures by category"
+              framed={false}
               columns={CATEGORY_COLUMNS}
               rows={data.categories}
               rowKey={(row) => row.id}
             />
           </section>
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
-            <section aria-labelledby="blocks-heading" className="min-w-0">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section aria-labelledby="blocks-heading" className="panel min-w-0 p-5 sm:p-6">
               <SectionHead id="blocks-heading" title="By block" />
               <PlacesChart rows={data.blocks} label="Reports by block" />
             </section>
-            <section aria-labelledby="rooms-heading" className="min-w-0">
+            <section aria-labelledby="rooms-heading" className="panel min-w-0 p-5 sm:p-6">
               <SectionHead id="rooms-heading" title="Rooms with the most reports" />
               <PlacesChart rows={data.rooms} label="Reports by room" />
             </section>

@@ -44,7 +44,7 @@ describe('mock API adapter (§11, §12)', () => {
     ).rejects.toMatchObject({
       response: {
         status: 401,
-        data: { error: { message: 'Roll number or password is incorrect.' } },
+        data: { error: { message: 'ID or password is incorrect.' } },
       },
     })
   })

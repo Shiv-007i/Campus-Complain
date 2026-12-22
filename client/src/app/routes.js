@@ -5,6 +5,10 @@ import { ROLE } from '@/domain/constants.js'
  */
 export const ROUTES = Object.freeze({
   LOGIN: '/login',
+  LOGIN_STUDENT: '/login/student',
+  LOGIN_COORDINATOR: '/login/coordinator',
+  LOGIN_STAFF: '/login/staff',
+  LOGIN_ADMIN: '/login/admin',
   FORBIDDEN: '/403',
   STUDENT_HOME: '/student',
   STUDENT_REPORT: '/student/report',
@@ -43,6 +47,14 @@ export const NOTIFICATIONS_PATH = Object.freeze({
   [ROLE.COORDINATOR]: ROUTES.COORDINATOR_NOTIFICATIONS,
   [ROLE.STAFF]: ROUTES.STAFF_NOTIFICATIONS,
   [ROLE.ADMIN]: ROUTES.ADMIN_NOTIFICATIONS,
+})
+
+/** Each role signs in on its own page; ROUTES.LOGIN is where people choose one. */
+export const LOGIN_PATH = Object.freeze({
+  [ROLE.STUDENT]: ROUTES.LOGIN_STUDENT,
+  [ROLE.COORDINATOR]: ROUTES.LOGIN_COORDINATOR,
+  [ROLE.STAFF]: ROUTES.LOGIN_STAFF,
+  [ROLE.ADMIN]: ROUTES.LOGIN_ADMIN,
 })
 
 /** Default home route per role (§3, §13). */

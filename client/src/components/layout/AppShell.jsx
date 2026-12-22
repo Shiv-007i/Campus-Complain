@@ -16,6 +16,7 @@ export default function AppShell({
   notificationsPath,
   onLogout,
   onResetDemo,
+  onChangePassword,
   children,
 }) {
   return (
@@ -29,6 +30,7 @@ export default function AppShell({
           notificationsPath={notificationsPath}
           onLogout={onLogout}
           onResetDemo={onResetDemo}
+          onChangePassword={onChangePassword}
         />
         <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 pb-24 sm:px-6 sm:pb-8 lg:py-8">
           {children}

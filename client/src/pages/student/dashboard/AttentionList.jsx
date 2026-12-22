@@ -11,7 +11,7 @@ import SectionHead from '@/components/ui/SectionHead.jsx'
  */
 export default function AttentionList({ items }) {
   return (
-    <section aria-labelledby="attention-heading" className="min-w-0 lg:col-span-7">
+    <section aria-labelledby="attention-heading" className="panel min-w-0 p-5 sm:p-6 lg:col-span-7">
       <SectionHead id="attention-heading" title="Needs your attention">
         <Link to={ROUTES.STUDENT_COMPLAINTS} className="ink-trigger text-sm text-accent">
           <InkUnderline>View all</InkUnderline>
@@ -21,7 +21,7 @@ export default function AttentionList({ items }) {
       {items.length === 0 ? (
         <p className="text-ink-2">Nothing urgent. All of your active complaints are on track.</p>
       ) : (
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-rule border-t border-rule">
           {items.map(({ issue, reason }) => (
             <li key={issue.id} className="py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -44,7 +44,7 @@ export default function AttentionList({ items }) {
                   className="inline-flex min-h-11 items-center gap-1 text-sm text-accent hover:underline"
                 >
                   Open
-                  <ArrowRight aria-hidden="true" className="size-4" />
+                  <ArrowRight aria-hidden="true" className="nudge size-4" />
                 </Link>
               </div>
             </li>

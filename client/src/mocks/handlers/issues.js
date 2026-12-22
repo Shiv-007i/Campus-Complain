@@ -80,6 +80,13 @@ export function handleListIssues(db, viewer, params = {}, now = new Date()) {
     } else if (viewer.role === ROLE.STAFF) {
       items = items.filter((i) => i.assigneeId === viewer.id)
     }
+  } else if (scope === 'trade') {
+    items = items.filter(
+      (i) =>
+        viewer.categoryIds?.includes(i.categoryId) &&
+        !i.assigneeId &&
+        [S.REPORTED, S.VERIFIED].includes(i.status),
+    )
   } else if (scope === 'public') {
     // Public campus feed shows all non-withdrawn/non-rejected issues.
     items = items.filter((i) => i.status !== S.WITHDRAWN && i.status !== S.REJECTED)

@@ -57,6 +57,7 @@ export const loginSchema = z.object({
   identifier: z
     .string({ error: 'Enter your roll number or staff ID' })
     .trim()
+    .toUpperCase()
     .refine(isLoginIdentifier, 'Enter a 13-digit roll number or a staff ID such as CRD-001'),
   // bcrypt reads only the first 72 bytes, so a cap keeps huge inputs from costing CPU.
   password: z

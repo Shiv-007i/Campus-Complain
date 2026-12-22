@@ -9,7 +9,7 @@ export default function StartDialog({ open, onClose, onTransition, pending }) {
       {open && (
         <ActionForm
           noteLabel="Progress note (optional)"
-          submitLabel="Mark in progress"
+          submitLabel="Start work"
           pending={pending}
           onCancel={onClose}
           onSubmit={async (note) => {
