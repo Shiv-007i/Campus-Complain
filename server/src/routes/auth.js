@@ -20,7 +20,7 @@ import { requireAuth } from '../middleware/auth.js'
 export const authRouter = Router()
 
 // One generic message, never a hint about which part was wrong (§13.1).
-const WRONG_LOGIN = 'Roll number or password is incorrect.'
+const WRONG_LOGIN = 'ID or password is incorrect.'
 // Compared against when the identifier is unknown, so both cases take the same time.
 const DUMMY_HASH = bcrypt.hashSync('campusfix-no-such-user', 10)
 

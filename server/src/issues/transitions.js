@@ -10,7 +10,7 @@ import {
 } from '@/domain/constants.js'
 import { getResolutionDeadline } from '@/domain/sla.js'
 import { conflict, validationError } from '../http/errors.js'
-import { categoryCoordinatorId, notify, recordEvent } from './records.js'
+import { categoryCoordinatorId, clearStaffAlerts, notify, recordEvent } from './records.js'
 
 /*
  * What each legal transition (§4.2) changes. canTransition() in the shared
@@ -177,8 +177,9 @@ export async function applyTransition(tx, { issue, to, action, input, viewer, no
 
   // Only move it if it is still in the status we checked; a second click or a
   // colleague acting at the same moment gets a clear refusal instead of a double change.
+  // The assignee is checked too, because a reassignment keeps the status.
   const { count } = await tx.issue.updateMany({
-    where: { id: issue.id, status: issue.status },
+    where: { id: issue.id, status: issue.status, assigneeId: issue.assigneeId },
     data: { ...plan.data, status: to },
   })
   if (count === 0) {
@@ -193,6 +194,9 @@ export async function applyTransition(tx, { issue, to, action, input, viewer, no
     toStatus: to,
     note: plan.note,
   })
+  if (to === S.REJECTED || to === S.WITHDRAWN || plan.eventType === E.ASSIGNED) {
+    await clearStaffAlerts(tx, issue.id)
+  }
   for (const [userId, type, title, body] of plan.tell ?? []) {
     await notify(tx, userId, type, issue.id, title, body)
   }
