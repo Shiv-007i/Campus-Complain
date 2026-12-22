@@ -38,7 +38,7 @@ export default function IssuePanelRow({ issue, action, now }) {
           {issue.escalationLevel > 0 && (
             <span className="inline-flex items-center gap-1 text-sm font-semibold text-danger">
               <Flag aria-hidden="true" className="size-4" />
-              Level {issue.escalationLevel}
+              Severity {issue.escalationLevel}
             </span>
           )}
           {issue.priority ? (

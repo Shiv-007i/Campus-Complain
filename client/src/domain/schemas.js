@@ -6,10 +6,14 @@
 import { z } from 'zod'
 import {
   ACTION,
+  ADMIN_DECISION_LABEL,
+  ADMIN_NEED_LABEL,
+  ESCALATION_KIND,
   IDENTIFIER_PATTERN,
   PHOTO_LIMITS,
   PRIORITIES,
   PRIORITY,
+  RATING_MAX,
   REJECT_REASON,
   TEXT_LIMITS as T,
 } from '@/domain/constants.js'
@@ -127,7 +131,11 @@ export const TRANSITION_SCHEMAS = Object.freeze({
     note: text(T.RESOLUTION_NOTE_MIN),
     photo: photoSchema.optional(),
   }),
-  [ACTION.CONFIRM_FIX]: z.object({}),
+  // The student's review of the fix; they may close without one.
+  [ACTION.CONFIRM_FIX]: z.object({
+    rating: z.number().int().min(1).max(RATING_MAX).optional(),
+    feedback: text(0, T.FEEDBACK_MAX).optional(),
+  }),
   [ACTION.REOPEN]: z.object({
     note: text(T.REOPEN_REASON_MIN),
     photo: photoSchema.optional(),
@@ -135,9 +143,29 @@ export const TRANSITION_SCHEMAS = Object.freeze({
 })
 
 // ── Escalation, acknowledgement and comments (§6.3, §12.1) ──────────────────
-export const escalationSchema = z.object({ reason: text(T.ESCALATION_REASON_MIN) })
+const longText = text(T.ESCALATION_REASON_MIN, T.APPLICATION_MAX)
 
-export const ackSchema = z.object({ note: text(T.ACK_NOTE_MIN) })
+/** What each kind of escalation must contain (D-028). */
+export const ESCALATION_SCHEMAS = Object.freeze({
+  [ESCALATION_KIND.REMINDER]: z.object({ reason: longText }),
+  [ESCALATION_KIND.STUDENT_APPLICATION]: z.object({
+    reason: longText, // what happened
+    tried: longText,
+    wanted: longText,
+    photo: photoSchema.optional(),
+  }),
+  [ESCALATION_KIND.COORDINATOR_REQUEST]: z.object({
+    need: z.enum(Object.keys(ADMIN_NEED_LABEL), { error: 'Choose what you need' }),
+    reason: longText,
+  }),
+})
+
+export const ackSchema = z.object({ note: text(T.ACK_NOTE_MIN, T.APPLICATION_MAX) })
+
+/** The admin's answer to a coordinator also needs a decision. */
+export const adminDecisionSchema = ackSchema.extend({
+  decision: z.enum(Object.keys(ADMIN_DECISION_LABEL), { error: 'Approve or decline' }),
+})
 
 /** Changing the final priority after verification (§5.1). */
 export const changePrioritySchema = z.object({

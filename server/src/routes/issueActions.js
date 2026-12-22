@@ -1,26 +1,33 @@
 import { Router } from 'express'
 import {
   ACTION,
+  ADMIN_DECISION_LABEL,
+  ADMIN_NEED_LABEL,
   ERROR_CODE,
+  ESCALATION_KIND as K,
   EVENT_TYPE as E,
+  ISSUE_STATUS as S,
   NOTIFICATION_TYPE as N,
   PRIORITY_LABEL,
   ROLE,
   isTerminal,
 } from '@/domain/constants.js'
-import { canAcknowledgeEscalation, getEscalationEligibility } from '@/domain/escalation.js'
+import { canAnswerEscalation, canAskAdmin, getEscalationEligibility } from '@/domain/escalation.js'
 import { getAvailableActions } from '@/domain/lifecycle.js'
 import {
+  ESCALATION_SCHEMAS,
   ackSchema,
+  adminDecisionSchema,
   changePrioritySchema,
   commentSchema,
-  escalationSchema,
 } from '@/domain/schemas.js'
 import { getResolutionDeadline } from '@/domain/sla.js'
 import { prisma } from '../db.js'
 import { conflict, forbidden, notFound, validationError } from '../http/errors.js'
 import { parseOrThrow } from '../http/validate.js'
 import { categoryCoordinatorId, findIssueOr404, notify, recordEvent } from '../issues/records.js'
+import { acceptPhotos, deletePhotoFiles, readBody, savePhotos } from '../issues/photos.js'
+import { applyTransition } from '../issues/transitions.js'
 import { ISSUE_INCLUDE, presentIssueDetail, toDomainIssue } from '../issues/view.js'
 
 /** Escalations (§6), comments and "Me too" (§7.5) on one issue. Mounted under /issues. */
@@ -42,50 +49,133 @@ issueActionsRouter.get('/:idOrCode/escalation-eligibility', async (req, res) => 
   res.json({ data: getEscalationEligibility(issue, req.viewer, new Date()) })
 })
 
-issueActionsRouter.post('/:idOrCode/escalations', async (req, res) => {
+/** Who hears about a new escalation: the coordinator for reminders, the admins for the rest. */
+async function recipientsOf(tx, issue, kind) {
+  if (kind === K.REMINDER) return [await categoryCoordinatorId(tx, issue.categoryId)]
+  const admins = await tx.user.findMany({
+    where: { role: ROLE.ADMIN, active: true },
+    select: { id: true },
+  })
+  return admins.map((admin) => admin.id)
+}
+
+/** The alert each kind sends, and the timeline entry everyone may read (never the private words). */
+const describeEscalation = (issue, level, input) => ({
+  [K.REMINDER]: {
+    title: `Reminder ${level} from the student`,
+    body: `${issue.code} is still not solved. You have 48 h before the student may go further.`,
+    event: E.ESCALATED,
+    note: input.reason,
+  },
+  [K.STUDENT_APPLICATION]: {
+    title: 'A student wrote to you',
+    body: `${issue.code}: the coordinator's chances are used up. Read the application.`,
+    event: E.ADMIN_ASKED,
+    note: 'The student wrote an application.',
+  },
+  [K.COORDINATOR_REQUEST]: {
+    title: 'A coordinator needs your help',
+    body: `${issue.code}: ${ADMIN_NEED_LABEL[input.need]}.`,
+    event: E.ADMIN_ASKED,
+    note: `The coordinator asked for help: ${ADMIN_NEED_LABEL[input.need]?.toLowerCase()}.`,
+  },
+})
+
+/** Whether `viewer` may send this kind now; the shared rules decide. */
+function maySend(kind, issue, viewer, now) {
+  if (kind === K.COORDINATOR_REQUEST) return canAskAdmin(issue, viewer)
+  const { eligible, canApply } = getEscalationEligibility(issue, viewer, now)
+  return kind === K.STUDENT_APPLICATION ? canApply : eligible
+}
+
+/** A reminder, a written application or a coordinator's request, by `kind` (§6, D-028). */
+issueActionsRouter.post('/:idOrCode/escalations', acceptPhotos, async (req, res) => {
   const viewer = req.viewer
   const now = new Date()
   const { issue } = await loadIssue(req.params.idOrCode)
-  if (!getEscalationEligibility(issue, viewer, now).eligible) {
-    throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue is not eligible for escalation right now.')
+  const { kind = K.REMINDER, ...body } = readBody(req)
+  if (!Object.hasOwn(ESCALATION_SCHEMAS, kind)) {
+    throw validationError({ kind: 'Choose a reminder, an application or a request' })
   }
-  const { reason } = parseOrThrow(escalationSchema, req.body)
-  const level = issue.escalationLevel + 1
+  if (!maySend(kind, issue, viewer, now)) {
+    throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This is not possible for this issue right now.')
+  }
+  const { photo, ...input } = parseOrThrow(ESCALATION_SCHEMAS[kind], body)
+  const level = issue.escalationLevel + (kind === K.REMINDER ? 1 : 0)
+  const { title, body: alert, event, note } = describeEscalation(issue, level, input)[kind]
+  const [photoUrl = null] = photo ? await savePhotos([photo]) : []
 
-  await prisma.$transaction(async (tx) => {
-    // Escalation never changes the status (§6.2). The guard stops a double submit,
-    // and an escalation of an issue that was resolved or verified a moment ago.
-    const { count } = await tx.issue.updateMany({
-      where: { id: issue.id, status: issue.status, escalationLevel: issue.escalationLevel },
-      data: { escalationLevel: level, lastEscalatedAt: now },
+  await prisma
+    .$transaction(async (tx) => {
+      if (kind === K.STUDENT_APPLICATION && issue.status === S.RESOLVED) {
+        // The fix was bad again: the job goes back to the staff while the admin reads.
+        await applyTransition(tx, {
+          issue,
+          to: S.ASSIGNED,
+          action: ACTION.REOPEN,
+          input: { note: 'Not fixed. The student has written to the admin.' },
+          viewer,
+          now,
+        })
+      } else {
+        // The status never changes (§6.2). Comparing updatedAt stops a double submit and
+        // an escalation of an issue that someone changed a moment ago.
+        const { count } = await tx.issue.updateMany({
+          where: { id: issue.id, status: issue.status, updatedAt: new Date(issue.updatedAt) },
+          data:
+            kind === K.COORDINATOR_REQUEST
+              ? { updatedAt: now }
+              : { escalationLevel: level, lastEscalatedAt: now },
+        })
+        if (count === 0) {
+          throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was changed a moment ago. Reload it.')
+        }
+      }
+      await tx.escalation.create({
+        data: { issueId: issue.id, kind, level, ...input, photoUrl, createdAt: now },
+      })
+      await recordEvent(tx, issue.id, event, viewer, { note })
+      for (const recipient of await recipientsOf(tx, issue, kind)) {
+        await notify(tx, recipient, N.ESCALATED, issue.id, title, alert)
+      }
+      if (kind === K.STUDENT_APPLICATION) {
+        await notify(
+          tx,
+          await categoryCoordinatorId(tx, issue.categoryId),
+          N.ESCALATED,
+          issue.id,
+          'The student went to the admin',
+          `${issue.code} was not solved after ${level} chances. Please keep working on it.`,
+        )
+      }
     })
-    if (count === 0) {
-      throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was changed a moment ago. Reload it.')
-    }
-    await tx.escalation.create({ data: { issueId: issue.id, level, reason, createdAt: now } })
-    await recordEvent(tx, issue.id, E.ESCALATED, viewer, { note: reason })
-    // Level 1 goes to the category's coordinator, level 2 to the admin (§6.2).
-    const recipients =
-      level === 1
-        ? [await categoryCoordinatorId(tx, issue.categoryId)]
-        : (
-            await tx.user.findMany({
-              where: { role: ROLE.ADMIN, active: true },
-              select: { id: true },
-            })
-          ).map((admin) => admin.id)
-    for (const recipient of recipients) {
-      await notify(
-        tx,
-        recipient,
-        N.ESCALATED,
-        issue.id,
-        `Level-${level} escalation`,
-        `${issue.code} was escalated by the reporter.`,
-      )
-    }
-  })
+    .catch(async (err) => {
+      if (photoUrl) await deletePhotoFiles([photoUrl])
+      throw err
+    })
   await sendDetail(res, issue.id, viewer, 201)
+})
+
+/** What the sender is told, and what the timeline shows, when a message is answered. */
+const describeAnswer = (issue, viewer, kind, { note, decision }) => ({
+  [K.REMINDER]: {
+    title: 'The coordinator answered',
+    body: `${viewer.name} answered your reminder on ${issue.code}: ${note}`,
+    event: E.ESCALATION_ACKNOWLEDGED,
+    eventNote: note,
+  },
+  [K.STUDENT_APPLICATION]: {
+    title: 'The admin answered you',
+    body: `${issue.code}: ${note}`,
+    event: E.ADMIN_ANSWERED,
+    eventNote: 'The admin answered the student.',
+  },
+  [K.COORDINATOR_REQUEST]: {
+    title: `The admin answered: ${ADMIN_DECISION_LABEL[decision]?.toLowerCase()}`,
+    body: `${issue.code}: ${note}`,
+    event: E.ADMIN_ANSWERED,
+    eventNote: `Request to the admin: ${ADMIN_DECISION_LABEL[decision]?.toLowerCase()}.`,
+  },
 })
 
 issueActionsRouter.post('/:idOrCode/escalations/:escId/ack', async (req, res) => {
@@ -93,33 +183,36 @@ issueActionsRouter.post('/:idOrCode/escalations/:escId/ack', async (req, res) =>
   const { issue } = await loadIssue(req.params.idOrCode)
   const esc = issue.escalations.find((e) => e.id === req.params.escId)
   if (!esc) throw notFound('Escalation record not found.')
-  // Permission first (as in the mock), judged as if still pending; then "already done".
-  if (!canAcknowledgeEscalation({ ...issue, escalations: [{ ...esc, ackAt: null }] }, viewer)) {
-    throw forbidden('You cannot acknowledge this escalation.')
+  if (!canAnswerEscalation(esc, issue, viewer)) {
+    throw forbidden('You cannot answer this escalation.')
   }
-  if (esc.ackAt) {
-    throw conflict(ERROR_CODE.INVALID_TRANSITION, 'This escalation is already acknowledged.')
-  }
-  const { note } = parseOrThrow(ackSchema, req.body)
+  const alreadyDone = () => conflict(ERROR_CODE.INVALID_TRANSITION, 'This was already answered.')
+  if (esc.ackAt) throw alreadyDone()
+  const isRequest = esc.kind === K.COORDINATOR_REQUEST
+  const answer = parseOrThrow(isRequest ? adminDecisionSchema : ackSchema, req.body)
+  const { title, body, event, eventNote } = describeAnswer(issue, viewer, esc.kind, answer)[
+    esc.kind
+  ]
 
   await prisma.$transaction(async (tx) => {
     const { count } = await tx.escalation.updateMany({
-      where: { id: esc.id, ackAt: null },
-      data: { ackById: viewer.id, ackNote: note, ackAt: new Date() },
+      // One answer covers every reminder still waiting.
+      where:
+        esc.kind === K.REMINDER
+          ? { issueId: issue.id, kind: K.REMINDER, ackAt: null }
+          : { id: esc.id, ackAt: null },
+      data: {
+        ackById: viewer.id,
+        ackNote: answer.note,
+        ackAt: new Date(),
+        decision: answer.decision ?? null,
+      },
     })
-    if (count === 0) {
-      throw conflict(ERROR_CODE.INVALID_TRANSITION, 'This escalation is already acknowledged.')
-    }
+    if (count === 0) throw alreadyDone()
     await tx.issue.update({ where: { id: issue.id }, data: { updatedAt: new Date() } })
-    await recordEvent(tx, issue.id, E.ESCALATION_ACKNOWLEDGED, viewer, { note })
-    await notify(
-      tx,
-      issue.reporterId,
-      N.ESCALATED,
-      issue.id,
-      'Escalation acknowledged',
-      `${viewer.name} acknowledged your escalation on ${issue.code}.`,
-    )
+    await recordEvent(tx, issue.id, event, viewer, { note: eventNote })
+    const sender = isRequest ? await categoryCoordinatorId(tx, issue.categoryId) : issue.reporterId
+    await notify(tx, sender, N.ESCALATED, issue.id, title, body)
   })
   await sendDetail(res, issue.id, viewer)
 })

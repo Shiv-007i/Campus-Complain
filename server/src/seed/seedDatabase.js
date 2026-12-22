@@ -112,6 +112,8 @@ export async function seedDatabase(prisma, now = new Date()) {
           lastEscalatedAt: i.lastEscalatedAt,
           reopenCount: i.reopenCount,
           rejectReason: i.rejectReason,
+          rating: i.rating ?? null,
+          feedback: i.feedback ?? null,
           createdAt: i.createdAt,
           updatedAt: i.updatedAt,
         })),

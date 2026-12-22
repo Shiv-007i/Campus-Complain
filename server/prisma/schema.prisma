@@ -54,9 +54,29 @@ enum EventType {
   ASSIGNED
   ESCALATED
   ESCALATION_ACKNOWLEDGED
+  ADMIN_ASKED
+  ADMIN_ANSWERED
   COMMENTED
   REOPENED
   AUTO_CLOSED
+}
+
+enum EscalationKind {
+  REMINDER // student to coordinator
+  STUDENT_APPLICATION // student to admin, private
+  COORDINATOR_REQUEST // coordinator to admin
+}
+
+enum AdminNeed {
+  MONEY
+  PERMISSION
+  OTHER_DEPARTMENT
+  OTHER
+}
+
+enum AdminDecision {
+  APPROVED
+  DECLINED
 }
 
 enum NotificationType {
@@ -159,6 +179,8 @@ model Issue {
   reopenCount          Int           @default(0)
   duplicateOfId        String?
   rejectReason         RejectReason?
+  rating               Int? // the student's review of the fix, 1 to 5
+  feedback             String?
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
@@ -223,16 +245,23 @@ model Comment {
 }
 
 model Escalation {
-  id        String    @id @default(cuid())
+  id        String         @id @default(cuid())
   issueId   String
+  kind      EscalationKind @default(REMINDER)
   level     Int
   reason    String
-  createdAt DateTime  @default(now())
+  // Only in a written application: what was tried, what the student wants, a photo.
+  tried     String?
+  wanted    String?
+  photoUrl  String?
+  need      AdminNeed? // only in a coordinator's request
+  createdAt DateTime       @default(now())
   ackById   String?
   ackNote   String?
   ackAt     DateTime?
-  issue     Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
-  ackBy     User?     @relation(fields: [ackById], references: [id])
+  decision  AdminDecision? // the admin's answer to a coordinator
+  issue     Issue          @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  ackBy     User?          @relation(fields: [ackById], references: [id])
 
   @@index([issueId])
 }

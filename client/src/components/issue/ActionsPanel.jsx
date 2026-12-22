@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Check } from 'lucide-react'
 import EscalationPanel from '@/components/issue/EscalationPanel.jsx'
 import Button from '@/components/ui/Button.jsx'
@@ -7,6 +8,7 @@ import { getAvailableActions } from '@/domain/lifecycle.js'
 // Button text and style for each action (README §13.1). Comment and Escalate
 // have their own places (comments thread, EscalationPanel), so they are not here.
 const ACTION_BUTTON = {
+  [ACTION.ACKNOWLEDGE_ESCALATION]: { label: 'Answer', variant: 'primary' },
   [ACTION.CONFIRM_FIX]: { label: "Yes, it's fixed", variant: 'primary' },
   [ACTION.REOPEN]: { label: 'Not fixed', variant: 'secondary' },
   [ACTION.EDIT]: { label: 'Edit report', variant: 'secondary' },
@@ -18,7 +20,7 @@ const ACTION_BUTTON = {
   [ACTION.REASSIGN]: { label: 'Reassign', variant: 'secondary' },
   [ACTION.RESOLVE]: { label: 'Mark resolved', variant: 'primary' },
   [ACTION.CHANGE_PRIORITY]: { label: 'Change priority', variant: 'secondary' },
-  [ACTION.ACKNOWLEDGE_ESCALATION]: { label: 'Acknowledge escalation', variant: 'secondary' },
+  [ACTION.ASK_ADMIN]: { label: 'Ask admin for help', variant: 'secondary' },
   [ACTION.ME_TOO]: { label: 'Me too', variant: 'secondary' },
 }
 
@@ -28,6 +30,8 @@ const ACTION_BUTTON = {
  */
 export default function ActionsPanel({ issue, viewer, now = new Date(), onAction }) {
   const available = getAvailableActions(issue, viewer, now)
+  const canAskAgain =
+    available.includes(ACTION.ESCALATE) || available.includes(ACTION.APPLY_TO_ADMIN)
   // In the order above, so the main action always comes first.
   const buttons = Object.keys(ACTION_BUTTON).filter((action) => available.includes(action))
   return (
@@ -53,17 +57,23 @@ export default function ActionsPanel({ issue, viewer, now = new Date(), onAction
             )
           })}
         </div>
-      ) : (
+      ) : canAskAgain ? null : (
         <p className="mt-2 text-ink-2">
           Nothing needs your action right now. You will be notified when the status changes.
         </p>
       )}
-      <div className="mt-4 border-t border-rule pt-4 has-[>:empty]:hidden">
+      <div
+        className={clsx(
+          'mt-4 has-[>:empty]:hidden',
+          (buttons.length > 0 || !canAskAgain) && 'border-t border-rule pt-4',
+        )}
+      >
         <EscalationPanel
           issue={issue}
           viewer={viewer}
           now={now}
           onEscalate={() => onAction?.(ACTION.ESCALATE)}
+          onApply={() => onAction?.(ACTION.APPLY_TO_ADMIN)}
         />
       </div>
     </section>

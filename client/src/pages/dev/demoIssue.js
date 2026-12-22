@@ -10,7 +10,7 @@ import {
 /**
  * Demo issue #4 from README §8.3, built relative to `now` so its states stay true:
  * IN_PROGRESS, MEDIUM, overdue by 1 d, escalated to level 1 18 h ago
- * (so the 24 h cooldown blocks a second escalation). Static, for /_design/issue only;
+ * (so the coordinator's 48 h still run). Static, for /_design/issue only;
  * the real seed data arrives in P1-12. All people are fictional.
  */
 export function buildDemoIssue(now) {
@@ -62,7 +62,9 @@ export function buildDemoIssue(now) {
     resolvedAt: null,
     escalationLevel: 1,
     lastEscalatedAt,
-    escalations: [{ id: 'esc_0118_1', level: 1, createdAt: lastEscalatedAt, ackAt: null }],
+    escalations: [
+      { id: 'esc_0118_1', kind: 'REMINDER', level: 1, createdAt: lastEscalatedAt, ackAt: null },
+    ],
     reopenCount: 0,
   }
 

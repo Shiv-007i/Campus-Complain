@@ -1,14 +1,15 @@
-import { Flag } from 'lucide-react'
+import { Flag, Hourglass } from 'lucide-react'
 import { Link } from 'react-router'
 import DeadlineMeter from '@/components/issue/DeadlineMeter.jsx'
 import PriorityMark from '@/components/issue/PriorityMark.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
+import { isForAdmin, isWaitingForAdmin } from '@/domain/escalation.js'
 import { useIssuePath } from '@/hooks/useIssuePath.js'
 
-/** Coordinator issue header: adds the unacknowledged-escalation flag (README §6.2). */
+/** Coordinator issue header: adds waiting reminders and admin matters (README §6, D-028). */
 export default function IssueHeader({ issue, now }) {
   const pathFor = useIssuePath()
-  const unacked = (issue.escalations ?? []).some((e) => !e.ackAt)
+  const reminded = (issue.escalations ?? []).some((e) => !e.ackAt && !isForAdmin(e))
   return (
     <header className="mt-2 border-b border-rule pb-6">
       <p className="font-mono text-sm text-ink-2">{issue.code}</p>
@@ -23,10 +24,16 @@ export default function IssueHeader({ issue, now }) {
           <span className="text-sm text-ink-2">Priority not set</span>
         )}
         <DeadlineMeter issue={issue} now={now} />
-        {unacked && (
+        {isWaitingForAdmin(issue) && (
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-warning">
+            <Hourglass aria-hidden="true" className="size-4" />
+            Waiting for admin
+          </span>
+        )}
+        {reminded && (
           <span className="inline-flex items-center gap-1 text-sm font-medium text-danger">
             <Flag aria-hidden="true" className="size-4" />
-            Unacknowledged escalation, level {issue.escalationLevel}
+            Reminder not answered, severity {issue.escalationLevel}
           </span>
         )}
       </div>

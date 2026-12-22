@@ -9,7 +9,6 @@ import {
   PHOTO_LIMITS,
   PRIORITIES,
   PRIORITY,
-  REOPEN,
   RESOLUTION_WINDOW_MS,
   ROLE,
   STATUSES,
@@ -78,14 +77,13 @@ describe('priorities and SLA windows (README §5.1)', () => {
 })
 
 describe('confirm, reopen and escalation limits (README §4.2, §6)', () => {
-  it('allows 72 h to confirm or reopen, and at most 2 reopens', () => {
+  it('allows 72 h to confirm or reopen', () => {
     expect(CONFIRM_WINDOW_MS).toBe(72 * HOUR_MS)
-    expect(REOPEN.MAX_COUNT).toBe(2)
   })
 
-  it('caps escalation at level 2 with a 24 h cooldown', () => {
-    expect(ESCALATION.MAX_LEVEL).toBe(2)
-    expect(ESCALATION.COOLDOWN_MS).toBe(24 * HOUR_MS)
+  it('gives the coordinator 2 chances of 48 h each (D-028)', () => {
+    expect(ESCALATION.CHANCES).toBe(2)
+    expect(ESCALATION.CHANCE_MS).toBe(48 * HOUR_MS)
   })
 })
 

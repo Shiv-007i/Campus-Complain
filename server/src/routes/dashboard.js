@@ -9,7 +9,7 @@ import {
   WORK_STATUSES,
   isTerminal,
 } from '@/domain/constants.js'
-import { getEscalationEligibility } from '@/domain/escalation.js'
+import { getEscalationEligibility, isForAdmin } from '@/domain/escalation.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from '../db.js'
 import { requireRole } from '../middleware/auth.js'
@@ -42,13 +42,15 @@ dashboardRouter.get('/student', requireRole(ROLE.STUDENT), async (req, res) => {
     if (issue.status === S.RESOLVED) {
       attention.push({
         issue: shown(),
-        reason: 'Marked resolved — confirm the fix or reopen within 72 h.',
+        reason: 'Marked resolved — tell us if it is really fixed within 72 h.',
         kind: 'RESOLVED',
       })
     } else if (getEscalationEligibility(issue, viewer, now).eligible) {
       attention.push({
         issue: shown(),
-        reason: 'Deadline passed — eligible to escalate now.',
+        reason: getEscalationEligibility(issue, viewer, now).canApply
+          ? 'Still not solved. Remind the coordinator again or write to the admin.'
+          : 'Late. You can remind the coordinator now.',
         kind: 'ESCALATE',
       })
     } else if (isOverdue(issue, now)) {
@@ -132,7 +134,11 @@ dashboardRouter.get('/coordinator', requireRole(ROLE.COORDINATOR, ROLE.ADMIN), a
   const awaiting = scoped.filter(({ issue }) => issue.status === S.REPORTED)
 
   const escalated = scoped
-    .filter(({ issue }) => !isTerminal(issue.status) && issue.escalations.some((e) => !e.ackAt))
+    .filter(
+      ({ issue }) =>
+        !isTerminal(issue.status) &&
+        issue.escalations.some((e) => !e.ackAt && isForAdmin(e) === isAdmin),
+    )
     .sort(
       (a, b) =>
         b.issue.escalationLevel - a.issue.escalationLevel ||

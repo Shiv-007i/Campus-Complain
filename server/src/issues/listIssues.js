@@ -85,6 +85,7 @@ const DB_ORDER = {
 const SORT_FIELDS = {
   id: true,
   status: true,
+  escalationLevel: true,
   priority: true,
   urgency: true,
   reportedAt: true,
@@ -135,7 +136,9 @@ export async function listIssues(viewer, query, now = new Date()) {
       : Object.hasOwn(SORTS, query.sort)
         ? SORTS[query.sort]
         : SORTS.newest
-  items.sort(sort)
+  // The escalated list puts the most used-up issues on top (D-028).
+  const bySeverity = String(query.escalated) === 'true'
+  items.sort((a, b) => (bySeverity && b.escalationLevel - a.escalationLevel) || sort(a, b))
 
   const meta = pageMeta(items.length)
   const pageIds = items.slice((meta.page - 1) * pageSize, meta.page * pageSize).map((i) => i.id)

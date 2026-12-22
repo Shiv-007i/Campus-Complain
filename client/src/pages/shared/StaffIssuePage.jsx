@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ISSUES_PATH, ROUTES } from '@/app/routes.js'
 import ActionsPanel from '@/components/issue/ActionsPanel.jsx'
+import AdminMessages from '@/components/issue/AdminMessages.jsx'
 import CommentsThread from '@/components/issue/CommentsThread.jsx'
 import IssueTimeline from '@/components/issue/IssueTimeline.jsx'
 import Button from '@/components/ui/Button.jsx'
@@ -18,12 +19,14 @@ import {
   useAckEscalation,
   useAddComment,
   useChangePriority,
+  useEscalateIssue,
   useIssue,
   useIssues,
   useTransitionIssue,
 } from '@/hooks/useIssues.js'
 import { useStaff } from '@/hooks/useMeta.js'
 import AckDialog from '@/pages/shared/issue/AckDialog.jsx'
+import AskAdminDialog from '@/pages/shared/issue/AskAdminDialog.jsx'
 import PriorityDialog from '@/pages/shared/issue/PriorityDialog.jsx'
 import AssignDialog from '@/pages/shared/issue/AssignDialog.jsx'
 import IssueFacts from '@/pages/shared/issue/IssueFacts.jsx'
@@ -65,6 +68,7 @@ export default function StaffIssuePage() {
     { enabled: manages },
   )
   const transitionMutation = useTransitionIssue(code)
+  const escalateMutation = useEscalateIssue(code)
   const ackMutation = useAckEscalation(code)
   const priorityMutation = useChangePriority(code)
   const commentMutation = useAddComment(code)
@@ -125,6 +129,7 @@ export default function StaffIssuePage() {
         </div>
 
         <div className="panel flex flex-col gap-8 p-5 sm:p-6 lg:col-span-7 lg:row-span-2 lg:row-start-1">
+          <AdminMessages issue={issue} now={now} />
           <IssueFacts issue={issue} now={now} />
         </div>
 
@@ -174,10 +179,20 @@ export default function StaffIssuePage() {
       />
       <AckDialog
         open={activeDialog === ACTION.ACKNOWLEDGE_ESCALATION}
+        viewer={user}
         {...dialogProps}
         onAck={async (payload) => {
           await ackMutation.mutateAsync(payload)
-          showToast('Escalation acknowledged.')
+          showToast('Answer sent.')
+        }}
+      />
+      <AskAdminDialog
+        open={activeDialog === ACTION.ASK_ADMIN}
+        onClose={closeDialog}
+        pending={escalateMutation.isPending}
+        onAsk={async (request) => {
+          await escalateMutation.mutateAsync(request)
+          showToast('The admin has your request.')
         }}
       />
     </div>

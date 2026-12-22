@@ -170,8 +170,11 @@ Faculty reporters are **future scope** (see §22).
 | Assign staff | — | ✅ | — | ✅ |
 | Start work / mark resolved | — | ✅ (acting for staff) | assigned issues | ✅ |
 | Confirm fix / reopen | own issues | — | — | — |
-| Escalate | own issues, if eligible (§6) | — | — | — |
-| Acknowledge escalation | — | ✅ (level 1) | — | ✅ (level 2) |
+| Remind the coordinator | own issues, if late (§6) | — | — | — |
+| Write an application to the admin | own issues, after two chances (§6) | — | — | — |
+| Ask the admin for help | — | categories they handle | — | — |
+| Answer a reminder | — | ✅ | — | ✅ |
+| Answer an application or a request | — | — | — | ✅ |
 | Manage users / categories / locations | — | — | — | ✅ (Phase 4) |
 
 **Privacy rule:** a student never sees another student's name or roll number. Public issues show "Reported by a student". Coordinators and admins see the reporter's name and roll number.
@@ -218,9 +221,9 @@ The happy path shown to users is: **Reported → Verified → Assigned → In Pr
 | `ASSIGNED` | `ASSIGNED` | Coordinator | Reassign to different staff, note required |
 | `ASSIGNED` | `IN_PROGRESS` | Staff / Coordinator | Optional note |
 | `IN_PROGRESS` | `RESOLVED` | Staff / Coordinator | Resolution note ≥ 10 chars, optional "after" photo |
-| `RESOLVED` | `CLOSED` | Reporter ("Yes, it's fixed") | — |
+| `RESOLVED` | `CLOSED` | Reporter ("Yes, it's fixed") | Optional review: 1 to 5, and feedback of up to 300 chars |
 | `RESOLVED` | `CLOSED` | System (auto) | 72 h after `resolvedAt` with no reporter action |
-| `RESOLVED` | `ASSIGNED` | Reporter ("Not fixed", i.e. reopen) | Reason ≥ 20 chars, optional photo. Allowed within 72 h of `resolvedAt`, max **2** reopens per issue. Same assignee keeps it. |
+| `RESOLVED` | `ASSIGNED` | Reporter ("Not fixed", i.e. reopen) | Reason ≥ 20 chars, optional photo. Allowed within 72 h of `resolvedAt`. Each one uses up a chance (§6). Same assignee keeps it. |
 
 Every transition creates an `IssueEvent` (history entry) with actor, from-status, to-status, note and timestamp. **Any transition not in this table must be refused** by the domain layer with a clear error.
 
@@ -278,39 +281,41 @@ The same states apply to the verification window for `REPORTED` issues, labelled
 
 ## 6. Escalation rules
 
-Escalation lets a student raise an issue to a higher level when the normal process has failed. It must be **rare, justified and visible**.
+> Rewritten by the owner's decision D-028.
 
-### 6.1 Eligibility (all must be true)
+The coordinator gets **two chances** to solve an issue. Only then may the student go to the admin. The admin is **not** part of every job: they are alerted only when a student or a coordinator is stuck. They may still open and act on any issue.
 
-1. The viewer is the **reporter** of the issue.
-2. Status is one of `REPORTED`, `VERIFIED`, `ASSIGNED`, `IN_PROGRESS`.
-3. **A trigger is met:**
-   - (a) Status is `REPORTED` and the 24 h verification window has passed, **or**
-   - (b) The resolution deadline has passed (`OVERDUE`).
-4. `escalationLevel < 2`.
-5. No escalation in the last **24 h** (`lastEscalatedAt` is null or more than 24 h ago).
+### 6.1 Chances
 
-### 6.2 Levels
+A chance is used up when the reporter does one of these:
 
-| Level | Who is notified | Effect |
-|---|---|---|
-| 0 → 1 | The category's coordinator | Issue appears in the coordinator's **Escalated** queue with a level-1 marker |
-| 1 → 2 | Admin | Issue appears in the admin's escalated list (Phase 4). The coordinator dashboard shows a level-2 marker. |
+1. **Sends a reminder** because the work is late. Possible while the issue is `REPORTED`, `VERIFIED`, `ASSIGNED` or `IN_PROGRESS`, and only after its deadline: the 24 h verification window, or the resolution deadline.
+2. **Says "Not fixed"** because the fix is bad (§4.2).
 
-Escalation **does not change the status**. It sets `escalationLevel`, `lastEscalatedAt`, adds an `Escalation` record and adds an `ESCALATED` event to the timeline.
+Each one gives the coordinator **48 h**. The next reminder is possible only when those 48 h are over (and the deadline has passed, unless the job came back as "not fixed"). When they end without a solution, the student is told and decides what to do.
 
-### 6.3 Escalating
+`escalationLevel` counts the used chances and is shown as **Severity 1, 2, 3 …**. It has no upper limit. The issues with the highest severity come first in the coordinator's Escalated list. The priority does not change by itself.
 
-- The reporter must write a reason of **≥ 20 characters**.
-- A confirmation dialog explains who will be notified and that a student can escalate an issue at most twice.
-- The coordinator **acknowledges** an escalation with a note of ≥ 10 characters, which clears the "unacknowledged" marker.
+### 6.2 Writing to the admin
+
+After **two** used chances, and when the 48 h are over again or another fix is bad, the reporter may choose:
+
+- remind the coordinator again, or
+- **write an application to the admin**: what happened, what was already tried, what they want (20 to 1000 characters each) and an optional photo.
+
+One application at a time. If the issue was `RESOLVED`, sending it also returns the job to the staff as "not fixed".
+
+**Privacy:** only the admin and the writer can read the application and the admin's answer. The coordinator, the staff and other students see only that it was sent and answered. The API leaves the words out; the website does not just hide them.
+
+### 6.3 A coordinator asks the admin
+
+The coordinator of the category may ask for **money, permission, another department** or something else, with a reason of 20 to 1000 characters. The deadline keeps running and the issue shows **"Waiting for admin"**. The admin approves or declines with a note. The student sees that help was asked for, but not the text.
 
 ### 6.4 UI rules
 
-- **Show the Escalate button only when the issue is eligible.**
-- If the issue is not eligible but could become eligible later (it is open and below level 2), show a **muted line** in its place, for example: *"Escalation becomes available on 23 Dec, 6:00 pm if this is still unresolved."*
-- If the issue can never be escalated (terminal status, or level 2 already reached), show nothing, or "Escalated to Admin" if level 2 was reached.
-- The eligibility function `getEscalationEligibility(issue, viewer, now)` in `client/src/domain/escalation.js` returns `{ eligible, reasons[], availableAt | null }`. The UI must not compute eligibility anywhere else.
+- A reminder needs a reason of ≥ 20 characters. The coordinator (or an admin) answers with a note of ≥ 10 characters; one answer covers all waiting reminders.
+- Show a button only when it can be used. While the student must wait, show when the next reminder becomes possible.
+- Every rule comes from `client/src/domain/escalation.js`. `getEscalationEligibility(issue, viewer, now)` returns `{ eligible, canApply, reasons[], availableAt | null }`. The UI must not compute eligibility anywhere else.
 
 ---
 
@@ -430,7 +435,7 @@ Required spread (the generator must guarantee these minimums):
 | `OVERDUE` open issues | ≥ 8 |
 | `DUE_SOON` open issues | ≥ 4 |
 | `REPORTED` past the 24 h verification window | ≥ 3 |
-| Escalated level 1 / level 2 | ≥ 3 / ≥ 1 |
+| Severity 1 / severity 2 (§6) | ≥ 3 / ≥ 1 |
 | Rejected as `DUPLICATE` (linked to original) | ≥ 2 |
 | Reopened at least once | ≥ 2 |
 | Issues with "Me too" count ≥ 3 | ≥ 5 |
@@ -444,9 +449,9 @@ Each issue has a realistic title and description written in the voice of an Indi
 Student `2599900000001` (**Aarav Mehta, CSE-DS A, hosteller H1-214**) is the account used in the viva demo. This account must own **exactly these 7 issues**, so that every UI state can be shown:
 
 1. `REPORTED`, 2 h old, on track (shows edit and withdraw).
-2. `REPORTED`, 30 h old, verification overdue: **escalation eligible**.
-3. `ASSIGNED`, `HIGH`, due in 4 h: `DUE_SOON`, not escalation-eligible yet (shows the "available on …" line).
-4. `IN_PROGRESS`, `MEDIUM`, overdue by 1 d, escalated to level 1 18 h ago: **not eligible because of the 24 h cooldown** (shows when it becomes eligible).
+2. `REPORTED`, 30 h old, verification overdue: **a reminder is possible**.
+3. `ASSIGNED`, `HIGH`, due in 4 h: `DUE_SOON`, no reminder possible yet (shows from when).
+4. `IN_PROGRESS`, `MEDIUM`, overdue by 1 d, reminded 18 h ago: **the coordinator's 48 h still run** (shows when the next reminder is possible).
 5. `RESOLVED`, 10 h ago: shows the **"Yes, it's fixed" / "Not fixed"** actions.
 6. `CLOSED`, resolved on time, with a full timeline and two comments.
 7. `REJECTED` as duplicate, linked to another student's open issue.
@@ -629,9 +634,9 @@ Error codes: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `VAL
 | POST | `/issues` | student | multipart: fields from §7.1 + `photos[]` |
 | PATCH | `/issues/:id` | reporter | Edit while `REPORTED` |
 | POST | `/issues/:id/transitions` | per §4.2 | `{ to, note?, priority?, assigneeId?, rejectReason?, duplicateOfId? }` |
-| GET | `/issues/:id/escalation-eligibility` | reporter | `{ eligible, reasons[], availableAt }` |
-| POST | `/issues/:id/escalations` | reporter | `{ reason }` |
-| POST | `/issues/:id/escalations/:escId/ack` | coordinator/admin | `{ note }` |
+| GET | `/issues/:id/escalation-eligibility` | reporter | `{ eligible, canApply, reasons[], availableAt }` |
+| POST | `/issues/:id/escalations` | reporter, or coordinator for a request | `{ kind, reason }`; `STUDENT_APPLICATION` adds `tried`, `wanted` and an optional `photo`; `COORDINATOR_REQUEST` adds `need` (§6) |
+| POST | `/issues/:id/escalations/:escId/ack` | coordinator/admin | `{ note }`, plus `decision` for a coordinator's request |
 | POST | `/issues/:id/comments` | per §3.1 | `{ body }` (1–500 chars) |
 | POST | `/issues/:id/me-too` | student (not reporter) | Toggle "Me too" |
 | GET | `/notifications` | any | Own notifications (newest first) |
@@ -666,7 +671,8 @@ Error codes: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `VAL
   affectedCount: 4, viewerAffected: true,
   reportedAt, verifiedAt, assignedAt, startedAt, resolvedAt, closedAt,
   verificationDeadline, resolutionDeadline,
-  escalationLevel: 0 | 1 | 2, lastEscalatedAt,
+  escalationLevel,              // used chances, shown as severity (§6)
+  lastEscalatedAt, rating, feedback,
   reopenCount, duplicateOfId, rejectReason,
   createdAt, updatedAt
 }
@@ -878,7 +884,7 @@ Plain, respectful and institutional. Write "Report an issue", "Awaiting verifica
 
 - Every allowed transition in §4.2, plus a few illegal ones.
 - Every deadline state in §5.2, including boundary values (exactly 25 %, exactly at the deadline).
-- Every eligibility condition in §6.1, including the cooldown and the level-2 cap, and the correct `availableAt`.
+- Every eligibility condition in §6.1, including the 48 h per chance, writing to the admin and who may read it, and the correct `availableAt`.
 - Mock-data guarantees in §8.2 (a test that the generator produces the required minimums).
 
 Use a fixed "now" in tests (`vi.setSystemTime`).
@@ -1155,6 +1161,7 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P5-05 Rounder look, smoother motion, one colour per role, cursor circle (D-026; owner asked for it).
 - [x] P5-06 Alerts for the matching trade, live on open pages (D-026; owner asked for it).
 - [x] P5-07 Own login page and own home page for every role (D-027; owner asked for it).
+- [x] P5-08 Two chances for the coordinator, written applications to the admin, coordinator requests and a review of each fix (D-028; owner asked for it).
 
 ### Future scope (do not build unless the owner asks)
 
@@ -1284,7 +1291,8 @@ Agents: do not resolve these yourselves. Use the default shown until the owner a
 | **Verification window** | 24 h for a coordinator to verify or reject a report |
 | **Resolution deadline** | `verifiedAt` + SLA window for the priority |
 | **Overdue** | Past the deadline and not yet resolved |
-| **Escalation** | A reporter raising an overdue issue to the coordinator (L1) or admin (L2) |
+| **Severity** | How many of the coordinator's chances are used up |
+| **Escalation** | A reminder to the coordinator, an application to the admin, or a coordinator's request to the admin |
 | **Me too** | Another student saying "this affects me as well" |
 | **Mock layer** | The fake backend inside the browser used in Phase 1 |
 | **Domain module** | Pure JS functions in `src/domain/` that hold all business rules |

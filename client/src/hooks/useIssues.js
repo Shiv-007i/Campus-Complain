@@ -93,7 +93,7 @@ export function useChangePriority(codeOrId) {
 export function useEscalateIssue(codeOrId) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (reason) => escalateIssue(codeOrId, reason),
+    mutationFn: (payload) => escalateIssue(codeOrId, payload),
     onSuccess: () => invalidateIssueViews(queryClient, codeOrId),
   })
 }
@@ -101,7 +101,7 @@ export function useEscalateIssue(codeOrId) {
 export function useAckEscalation(codeOrId) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ escId, note }) => ackEscalation(codeOrId, escId, note),
+    mutationFn: ({ escId, ...answer }) => ackEscalation(codeOrId, escId, answer),
     onSuccess: () => invalidateIssueViews(queryClient, codeOrId),
   })
 }

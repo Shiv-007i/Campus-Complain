@@ -1,7 +1,7 @@
 import CategoryIcon from '@/components/issue/CategoryIcon.jsx'
 import PhotoGallery from '@/components/issue/PhotoGallery.jsx'
 import Timestamp from '@/components/issue/Timestamp.jsx'
-import { PRIORITY_LABEL } from '@/domain/constants.js'
+import { PRIORITY_LABEL, RATING_MAX } from '@/domain/constants.js'
 
 /**
  * Left column for coordinators: photos, description and details. Coordinators
@@ -43,7 +43,8 @@ export default function IssueFacts({ issue, now }) {
     ['Student urgency', PRIORITY_LABEL[issue.urgency]],
     ['Me too count', issue.affectedCount],
     ['Reported', <Timestamp iso={issue.reportedAt} now={now} />],
-  ]
+    issue.rating && ['Review of the fix', `${issue.rating} of ${RATING_MAX}`],
+  ].filter(Boolean)
 
   return (
     <>

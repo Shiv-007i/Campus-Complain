@@ -11,11 +11,10 @@ import {
   CONFIRM_WINDOW_MS,
   ERROR_CODE,
   ISSUE_STATUS as S,
-  REOPEN,
   ROLE,
   isTerminal,
 } from '@/domain/constants.js'
-import { canAcknowledgeEscalation, getEscalationEligibility } from '@/domain/escalation.js'
+import { canAskAdmin, getEscalationEligibility, nextToAnswer } from '@/domain/escalation.js'
 
 /** Error thrown by assertTransition; `code` is one of ERROR_CODE (§12). */
 export class DomainError extends Error {
@@ -33,9 +32,6 @@ const msSinceResolved = (issue, now) => toMs(now) - toMs(issue.resolvedAt)
 
 /** Confirm and reopen are allowed only before 72 h have passed. */
 const withinConfirmWindow = (issue, now) => msSinceResolved(issue, now) < CONFIRM_WINDOW_MS
-
-const canStillReopen = (issue, now) =>
-  withinConfirmWindow(issue, now) && issue.reopenCount < REOPEN.MAX_COUNT
 
 /** Auto-close happens once 72 h have passed (§4.2, §4.3). */
 const confirmWindowOver = (issue, now) => !withinConfirmWindow(issue, now)
@@ -71,8 +67,8 @@ const TRANSITIONS = [
     to: S.ASSIGNED,
     action: ACTION.REOPEN,
     who: isReporter,
-    guard: canStillReopen,
-    refusal: `An issue can be reopened only within 72 h of being resolved, and at most ${REOPEN.MAX_COUNT} times.`,
+    guard: withinConfirmWindow,
+    refusal: 'An issue can be reopened only within 72 h of being resolved.',
   },
 ]
 
@@ -151,8 +147,11 @@ export function getAvailableActions(issue, actor, now = new Date()) {
 
   if (canEdit(issue, actor)) actions.push(ACTION.EDIT)
   if (canChangePriority(issue, actor)) actions.push(ACTION.CHANGE_PRIORITY)
-  if (getEscalationEligibility(issue, actor, now).eligible) actions.push(ACTION.ESCALATE)
-  if (canAcknowledgeEscalation(issue, actor)) actions.push(ACTION.ACKNOWLEDGE_ESCALATION)
+  const { eligible, canApply } = getEscalationEligibility(issue, actor, now)
+  if (eligible) actions.push(ACTION.ESCALATE)
+  if (canApply) actions.push(ACTION.APPLY_TO_ADMIN)
+  if (nextToAnswer(issue, actor)) actions.push(ACTION.ACKNOWLEDGE_ESCALATION)
+  if (canAskAdmin(issue, actor)) actions.push(ACTION.ASK_ADMIN)
   if (canComment(issue, actor)) actions.push(ACTION.COMMENT)
   if (canMeToo(issue, actor)) actions.push(ACTION.ME_TOO)
   return actions

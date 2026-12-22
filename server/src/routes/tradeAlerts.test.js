@@ -98,9 +98,9 @@ describe('who is told what (D-026)', () => {
     await move(coord, code, { to: 'IN_PROGRESS' })
     await move(coord, code, { to: 'RESOLVED', note: 'Replaced the socket.' })
     await move(student, code, { to: 'ASSIGNED', note: REASON })
-    expect(await alerts(code, { title: 'Complaint reopened' })).toEqual([
-      'crd_001: Complaint reopened',
-      'stf_002: Complaint reopened',
+    expect(await alerts(code, { title: 'The student says it is not fixed' })).toEqual([
+      'crd_001: The student says it is not fixed',
+      'stf_002: The student says it is not fixed',
     ])
   })
 
@@ -131,7 +131,9 @@ describe('who is told what (D-026)', () => {
     ])
     const res = await student.post(`/api/issues/${code}/escalations`).send({ reason: REASON })
     expect(res.status).toBe(201)
-    expect(await alerts(code, { type: 'ESCALATED' })).toEqual(['crd_001: Level-1 escalation'])
+    expect(await alerts(code, { type: 'ESCALATED' })).toEqual([
+      'crd_001: Reminder 1 from the student',
+    ])
   })
 
   it('skips switched-off staff', async () => {

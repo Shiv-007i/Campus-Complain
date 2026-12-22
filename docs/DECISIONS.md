@@ -127,3 +127,14 @@ Decision:
 - `/login` asks who you are. `/login/student`, `/login/coordinator`, `/login/staff` and `/login/admin` each accept only their own kind of ID (roll number, `CRD-`, `STF-`, `ADM-`) and point to the right page otherwise. This replaces the single login page of README §13.1.
 - Four different homes. Student: own complaints. Coordinator: a triage desk for their categories. Staff: the next job to go to. Admin: the health of the whole campus.
 Requested by the owner.
+
+## D-028 · 2026-12-22 · Two chances for the coordinator, then the admin
+Context: owner: "Admin should not be always in for every job … So the coordinator can also escalate and ask for the assistant of the admin." Then: "let's give the coordinator 2 to 3 chances … the student decides what to do … there should be a written application … then only admin can read … every time he asks for the again same question again and again, the severity index … increases." And on timing: "there is a time given for the coordinator around 48 hours … the student gets a review … if he feels that it's not okay … before being 48 hours he can again … say, no, it's not okay."
+Decision (this replaces README §6 and the limit of two reopens in §4.2):
+- A reminder about late work, or "Not fixed", uses up one chance and gives the coordinator 48 h. Reminders cannot be sent more often than that.
+- Used chances are shown as severity. It moves the issue up the coordinator's list but never changes the priority.
+- After two chances the student chooses: remind again, or send a written application that only the admin can read. The API removes the words for everyone else.
+- A coordinator can ask the admin for money, permission or another department. The deadline keeps running.
+- The student can review a fix from 1 to 5 when closing it.
+- Kept as before: the first deadline depends on the priority, a fix can be judged for 72 h before it closes by itself, and the admin may act on any issue.
+Requested by the owner.

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ROUTES } from '@/app/routes.js'
 import ActionsPanel from '@/components/issue/ActionsPanel.jsx'
+import AdminMessages from '@/components/issue/AdminMessages.jsx'
 import CommentsThread from '@/components/issue/CommentsThread.jsx'
 import IssueTimeline from '@/components/issue/IssueTimeline.jsx'
 import StudentResolutionDialogs from '@/components/issue/StudentResolutionDialogs.jsx'
@@ -12,7 +13,7 @@ import Card from '@/components/ui/Card.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
-import { ACTION, ISSUE_STATUS as S } from '@/domain/constants.js'
+import { ACTION, ESCALATION_KIND, ISSUE_STATUS as S } from '@/domain/constants.js'
 import { getAvailableActions } from '@/domain/lifecycle.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import {
@@ -23,6 +24,8 @@ import {
   useToggleMeToo,
   useTransitionIssue,
 } from '@/hooks/useIssues.js'
+import ApplicationDialog from '@/pages/student/issue/ApplicationDialog.jsx'
+import ConfirmFixDialog from '@/pages/student/issue/ConfirmFixDialog.jsx'
 import EditDialog from '@/pages/student/issue/EditDialog.jsx'
 import IssueFacts from '@/pages/student/issue/IssueFacts.jsx'
 import IssueHeader from '@/pages/student/issue/IssueHeader.jsx'
@@ -33,6 +36,7 @@ const DIALOG_ACTIONS = [
   ACTION.EDIT,
   ACTION.WITHDRAW,
   ACTION.ESCALATE,
+  ACTION.APPLY_TO_ADMIN,
   ACTION.CONFIRM_FIX,
   ACTION.REOPEN,
 ]
@@ -124,6 +128,7 @@ export default function StudentIssueDetailPage() {
         </div>
 
         <div className="panel flex flex-col gap-8 p-5 sm:p-6 lg:col-span-7 lg:row-span-2 lg:row-start-1">
+          <AdminMessages issue={issue} now={now} />
           <IssueFacts issue={issue} isOwnIssue={issue.reporterId === user.id} now={now} />
         </div>
 
@@ -169,22 +174,37 @@ export default function StudentIssueDetailPage() {
           showToast('Complaint withdrawn.')
         }}
       />
+      <ConfirmFixDialog
+        open={activeDialog === ACTION.CONFIRM_FIX}
+        onClose={closeDialog}
+        pending={transitionMutation.isPending}
+        onConfirmFix={async (review) => {
+          await transitionMutation.mutateAsync({ to: S.CLOSED, ...review })
+          showToast('Complaint closed. Thank you for checking.')
+        }}
+      />
+      <ApplicationDialog
+        open={activeDialog === ACTION.APPLY_TO_ADMIN}
+        issue={issue}
+        onClose={closeDialog}
+        pending={escalateMutation.isPending}
+        onSend={async (application) => {
+          await escalateMutation.mutateAsync(application)
+          showToast('Your application is with the admin.')
+        }}
+      />
       <StudentResolutionDialogs
         issue={issue}
         activeDialog={activeDialog}
         onClose={closeDialog}
         pending={escalateMutation.isPending || transitionMutation.isPending}
         onEscalate={async (reason) => {
-          await escalateMutation.mutateAsync(reason)
-          showToast('Issue escalated.')
-        }}
-        onConfirmFix={async () => {
-          await transitionMutation.mutateAsync({ to: S.CLOSED })
-          showToast('Complaint closed.')
+          await escalateMutation.mutateAsync({ kind: ESCALATION_KIND.REMINDER, reason })
+          showToast('Reminder sent. The coordinator has 48 hours.')
         }}
         onReopen={async ({ note, photo }) => {
           await transitionMutation.mutateAsync({ to: S.ASSIGNED, note, photo })
-          showToast('Complaint reopened and returned to the assignee.')
+          showToast('Sent back. The coordinator has 48 hours.')
         }}
       />
     </div>

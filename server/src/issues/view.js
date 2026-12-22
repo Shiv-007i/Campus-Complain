@@ -1,5 +1,6 @@
 import { ROLE, SYSTEM_ROLE } from '@/domain/constants.js'
 import { canSeeReporterIdentity } from '@/domain/actors.js'
+import { visibleEscalation } from '@/domain/escalation.js'
 import { formatLocationLabel } from '@/domain/format.js'
 
 /**
@@ -18,7 +19,7 @@ export const ISSUE_INCLUDE = {
   },
   duplicateOf: { select: { code: true } },
   photos: { select: { id: true, url: true, kind: true }, orderBy: { createdAt: 'asc' } },
-  escalations: { orderBy: { level: 'asc' } },
+  escalations: { orderBy: { createdAt: 'asc' } },
   affected: { select: { userId: true } },
 }
 
@@ -73,6 +74,8 @@ export function toDomainIssue(row) {
     reopenCount: row.reopenCount,
     duplicateOfId: row.duplicateOfId,
     rejectReason: row.rejectReason,
+    rating: row.rating ?? null,
+    feedback: row.feedback ?? null,
     createdAt: iso(row.createdAt),
     updatedAt: iso(row.updatedAt),
     escalations: (row.escalations ?? []).map((e) => ({
@@ -90,6 +93,7 @@ export function presentIssue(row, viewer) {
   const showReporter = canSeeReporterIdentity(issue, viewer)
   const out = {
     ...issue,
+    escalations: issue.escalations.map((e) => visibleEscalation(e, issue, viewer)),
     affectedCount: affected.length,
     viewerAffected: affected.some((a) => a.userId === viewer.id),
     categoryName: row.category?.name ?? issue.categoryId,

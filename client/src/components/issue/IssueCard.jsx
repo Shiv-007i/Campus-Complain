@@ -56,7 +56,7 @@ export default function IssueCard({ issue, to, now = new Date(), showReporter = 
         {level > 0 && (
           <span className="inline-flex items-center gap-1 text-sm font-medium text-danger">
             <Flag aria-hidden="true" className="size-4" />
-            Escalated L{level}
+            Severity {level}
           </span>
         )}
       </div>
