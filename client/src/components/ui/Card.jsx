@@ -3,7 +3,7 @@ import { useId } from 'react'
 
 /**
  * A bordered panel (README §14.4): 1 px rule, at most 4 px radius, no shadow.
- * With a `title` it becomes a labelled <section> with a small-caps heading and
+ * With a `title` it becomes a labelled <section> with a serif heading and
  * an optional `actions` slot on the right.
  */
 export default function Card({ title, actions, className, children }) {
@@ -16,7 +16,7 @@ export default function Card({ title, actions, className, children }) {
     >
       {title && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 id={headingId} className="label-caps">
+          <h2 id={headingId} className="font-display text-lg font-semibold text-ink">
             {title}
           </h2>
           {actions}

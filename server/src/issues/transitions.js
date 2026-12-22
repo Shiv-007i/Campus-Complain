@@ -2,6 +2,7 @@ import {
   EVENT_TYPE as E,
   ERROR_CODE,
   ISSUE_STATUS as S,
+  PRIORITY_LABEL,
   NOTIFICATION_TYPE as N,
   REJECT_REASON,
   ROLE,
@@ -18,6 +19,9 @@ import { categoryCoordinatorId, notify, recordEvent } from './records.js'
  * event and `tell`: one [userId, type, title, body] per person to notify.
  */
 
+/** What changed, followed by the person's own note if they wrote one. */
+const withNote = (change, note) => (note ? `${change} ${note}` : change)
+
 async function verify({ issue, input, now }) {
   return {
     data: {
@@ -25,13 +29,13 @@ async function verify({ issue, input, now }) {
       verifiedAt: now,
       resolutionDeadline: getResolutionDeadline(now.toISOString(), input.priority),
     },
-    note: input.note || `Verified. Final priority set to ${input.priority}.`,
+    note: withNote(`Final priority set to ${PRIORITY_LABEL[input.priority]}.`, input.note),
     tell: [
       [
         issue.reporterId,
         N.STATUS_CHANGED,
         'Complaint verified',
-        `${issue.code} was verified with priority ${input.priority}.`,
+        `${issue.code} was verified with priority ${PRIORITY_LABEL[input.priority]}.`,
       ],
     ],
   }
@@ -60,7 +64,7 @@ async function reject({ tx, issue, input }) {
         issue.reporterId,
         N.STATUS_CHANGED,
         'Complaint rejected',
-        `${issue.code} was rejected (${input.rejectReason}).`,
+        `${issue.code} was rejected: ${input.note}`,
       ],
     ],
   }
@@ -86,7 +90,7 @@ async function assign({ tx, issue, input, now }) {
   return {
     data: { assigneeId: staff.id, assignedAt: now },
     eventType: E.ASSIGNED,
-    note: input.note || `Assigned to ${staff.name} (${staff.trade}).`,
+    note: withNote(`Assigned to ${staff.name} (${staff.trade}).`, input.note),
     tell: [
       [
         issue.reporterId,

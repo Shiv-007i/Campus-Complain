@@ -9,7 +9,7 @@ const ACTION_BUTTON = {
   [ACTION.CONFIRM_FIX]: { label: "Yes, it's fixed", variant: 'primary' },
   [ACTION.REOPEN]: { label: 'Not fixed', variant: 'secondary' },
   [ACTION.EDIT]: { label: 'Edit report', variant: 'secondary' },
-  [ACTION.WITHDRAW]: { label: 'Withdraw report', variant: 'danger' },
+  [ACTION.WITHDRAW]: { label: 'Withdraw report', variant: 'secondary' },
   [ACTION.VERIFY]: { label: 'Verify', variant: 'primary' },
   [ACTION.REJECT]: { label: 'Reject', variant: 'secondary' },
   [ACTION.ASSIGN]: { label: 'Assign staff', variant: 'primary' },

@@ -11,7 +11,7 @@ import Pagination from '@/components/ui/Pagination.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import Tabs from '@/components/ui/Tabs.jsx'
-import { ISSUE_STATUS as S, TERMINAL_STATUSES } from '@/domain/constants.js'
+import { ISSUE_STATUS as S, STATUSES, TERMINAL_STATUSES } from '@/domain/constants.js'
 import { useIssues } from '@/hooks/useIssues.js'
 import { useCategories, useLocations } from '@/hooks/useMeta.js'
 import { useUrlFilters } from '@/hooks/useUrlFilters.js'
@@ -83,7 +83,6 @@ export default function MyComplaintsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="Student portal"
         title="My complaints"
         subtitle="Filter by status, category, block or search by issue code."
         actions={<ReportLink />}
@@ -98,6 +97,7 @@ export default function MyComplaintsPage() {
         <div className="flex flex-col gap-4">
           <ComplaintFilters
             values={values}
+            statuses={TAB_STATUS_PARAM[tab] ? TAB_STATUS_PARAM[tab].split(',') : STATUSES}
             categories={categories}
             locations={locations}
             total={total}
@@ -136,7 +136,7 @@ export default function MyComplaintsPage() {
                 now={now}
               />
               <Pagination
-                page={page}
+                page={response.meta.page}
                 totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
                 onChange={(next) => update({ page: next })}
               />

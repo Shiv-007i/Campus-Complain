@@ -70,10 +70,12 @@ export default function TopBar({
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            aria-label={`Account menu for ${userName}`}
+            aria-label={`${userName}, account menu`}
             className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm text-ink hover:bg-surface-2"
           >
-            <Avatar name={userName} />
+            <span aria-hidden="true">
+              <Avatar name={userName} />
+            </span>
             <span className="hidden max-w-40 truncate md:inline">{userName}</span>
             <ChevronDown aria-hidden="true" className="size-4 text-ink-2" />
           </button>

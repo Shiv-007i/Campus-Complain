@@ -38,7 +38,8 @@ export async function createIssue(payload) {
 }
 
 export async function editIssue(codeOrId, patch) {
-  return unwrapData(await http.patch(`/issues/${encodeURIComponent(codeOrId)}`, patch))
+  const body = patch.photos ? toFormData(patch) : patch
+  return unwrapData(await http.patch(`/issues/${encodeURIComponent(codeOrId)}`, body))
 }
 
 export async function transitionIssue(codeOrId, payload) {

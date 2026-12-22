@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ChevronDown, Eye, EyeOff } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { homePathForRole } from '@/app/routes.js'
+import { ROUTES, homePathForRole } from '@/app/routes.js'
 import Button from '@/components/ui/Button.jsx'
 import FormField from '@/components/ui/FormField.jsx'
 import Input from '@/components/ui/Input.jsx'
 import { loginSchema } from '@/domain/schemas.js'
 import LoginMasthead from '@/pages/auth/LoginMasthead.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
+import RouteLoading from '@/pages/system/RouteLoading.jsx'
 
 const INSTITUTION = import.meta.env.VITE_INSTITUTION_NAME ?? 'Demo Institute of Technology'
 const DEMO_MODE = String(import.meta.env.VITE_DEMO_MODE ?? 'true') === 'true'
@@ -27,7 +28,7 @@ const DEMO_ACCOUNTS = [
  * Left column: CampusFix masthead & institution line. Right column: sign-in form.
  */
 export default function LoginPage() {
-  const { user, login, isLoggingIn } = useAuth()
+  const { user, login, logout, isLoggingIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [showPassword, setShowPassword] = useState(false)
@@ -44,6 +45,17 @@ export default function LoginPage() {
     defaultValues: { identifier: '', password: '' },
   })
 
+  // "Sign out" leads here (ConnectedAppShell).
+  const signingOut = Boolean(user && location.state?.signOut)
+  useEffect(() => {
+    if (!signingOut) return
+    logout()
+      .then(() => navigate(ROUTES.LOGIN, { replace: true }))
+      .catch(() => navigate(homePathForRole(user.role), { replace: true }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per sign out
+  }, [signingOut])
+
+  if (signingOut) return <RouteLoading />
   if (user) {
     return <Navigate to={homePathForRole(user.role)} replace />
   }
@@ -52,8 +64,10 @@ export default function LoginPage() {
     setFormError(null)
     try {
       const result = await login(values)
-      const from = location.state?.from?.pathname
-      const target = from && from !== '/login' ? from : homePathForRole(result.user.role)
+      // Back to the page they asked for, if this person may open it.
+      const from = location.state?.from
+      const home = homePathForRole(result.user.role)
+      const target = from?.pathname.startsWith(home) ? from.pathname + from.search : home
       navigate(target, { replace: true })
     } catch (err) {
       setFormError(err?.message ?? 'Roll number or password is incorrect.')
@@ -75,7 +89,11 @@ export default function LoginPage() {
           <h2 className="font-display text-2xl font-semibold text-ink">Sign in</h2>
           <p className="mt-1 text-sm text-ink-2">Use your 13-digit roll number or staff ID.</p>
 
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 flex flex-col gap-5">
+          <form
+            onSubmit={handleSubmit(onSubmit, () => setFormError(null))}
+            noValidate
+            className="mt-8 flex flex-col gap-5"
+          >
             {formError && (
               <div
                 role="alert"

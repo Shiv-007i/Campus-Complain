@@ -51,7 +51,7 @@ export default function LocationPicker({
         )}
       </FormField>
 
-      <FormField label="Floor" error={errors.floorId}>
+      <FormField label="Floor" error={selectedBlock && errors.floorId}>
         {(field) => (
           <Select
             {...field}
@@ -67,7 +67,7 @@ export default function LocationPicker({
         )}
       </FormField>
 
-      <FormField label="Room or area" error={errors.roomId}>
+      <FormField label="Room or area" error={selectedFloor && errors.roomId}>
         {(field) => (
           <Select
             {...field}

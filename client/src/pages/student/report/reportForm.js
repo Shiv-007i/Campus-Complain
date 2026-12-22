@@ -27,3 +27,7 @@ export function findRoomLabel(locations, roomId) {
   }
   return ''
 }
+
+/** The message for the photo field: about the list, or else about the first bad photo in it. */
+export const photosError = (error) =>
+  error?.message ?? (Array.isArray(error) ? error.find(Boolean)?.message : undefined)

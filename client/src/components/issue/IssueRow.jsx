@@ -20,7 +20,7 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
     <tr className="hover:bg-surface-2/50 focus-within:bg-surface-2/50">
       <th
         scope="row"
-        className="px-3 py-3 align-top first:pl-0 last:pr-0 font-mono text-sm font-normal whitespace-nowrap text-ink"
+        className="px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0 font-mono text-xs font-normal whitespace-nowrap xl:text-sm text-ink"
       >
         {to ? (
           <Link to={to} className="text-accent underline-offset-4 hover:underline">
@@ -30,7 +30,7 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
           issue.code
         )}
       </th>
-      <td className="min-w-48 px-3 py-3 align-top first:pl-0 last:pr-0 text-sm text-ink">
+      <td className="min-w-36 xl:min-w-44 px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0 text-sm text-ink">
         <div className="flex flex-col gap-1">
           {to ? (
             <Link to={to} className="font-medium text-ink underline-offset-4 hover:underline">
@@ -55,16 +55,16 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
           </div>
         </div>
       </td>
-      <td className="min-w-32 px-3 py-3 align-top first:pl-0 last:pr-0 text-sm text-ink-2">
-        <span className="inline-flex items-center gap-1.5">
-          <CategoryIcon categoryId={issue.categoryId} className="size-4 shrink-0" />
+      <td className="min-w-28 xl:min-w-32 px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0 text-sm text-ink-2">
+        <span className="inline-flex items-start gap-1.5">
+          <CategoryIcon categoryId={issue.categoryId} className="mt-0.5 size-4 shrink-0" />
           <span>{issue.location.label}</span>
         </span>
       </td>
-      <td className="px-3 py-3 align-top first:pl-0 last:pr-0 whitespace-nowrap">
+      <td className="px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0 whitespace-nowrap">
         <StatusBadge status={issue.status} />
       </td>
-      <td className="px-3 py-3 align-top first:pl-0 last:pr-0 whitespace-nowrap">
+      <td className="px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0 whitespace-nowrap">
         {issue.priority ? (
           <PriorityMark priority={issue.priority} />
         ) : (
@@ -72,10 +72,10 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
         )}
       </td>
       {/* The deadline label is the longest cell; letting it wrap gives the title room. */}
-      <td className="min-w-40 px-3 py-3 align-top first:pl-0 last:pr-0">
+      <td className="min-w-36 xl:min-w-40 px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0">
         <DeadlineMeter issue={issue} now={now} />
       </td>
-      <td className="min-w-28 px-3 py-3 align-top first:pl-0 last:pr-0 text-sm text-ink-2">
+      <td className="hidden xl:table-cell min-w-28 px-2 py-3 xl:px-3 align-top first:pl-0 last:pr-0 text-sm text-ink-2">
         {updatedAt ? (
           <span title={formatRelative(updatedAt, now)}>
             <Timestamp iso={updatedAt} now={now} />

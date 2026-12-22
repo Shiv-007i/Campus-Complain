@@ -11,7 +11,7 @@ import {
 import { ERROR_CODE, ROLE, TERMINAL_STATUSES } from '@/domain/constants.js'
 import { prisma } from '../db.js'
 import { conflict, notFound, validationError } from '../http/errors.js'
-import { parseOrThrow, readPage } from '../http/validate.js'
+import { parseOrThrow, readPage, readSearch } from '../http/validate.js'
 import { requireRole } from '../middleware/auth.js'
 
 /** Accounts, categories and locations (§3.1). Admin only. */
@@ -60,7 +60,7 @@ const linkCategories = (ids) => ids?.map((id) => ({ id }))
 
 adminRouter.get('/users', async (req, res) => {
   const page = readPage(req.query.page)
-  const q = String(req.query.q ?? '').trim()
+  const q = readSearch(req.query.q)
   const contains = { contains: q, mode: 'insensitive' }
   const where = {
     ...(Object.values(ROLE).includes(req.query.role) && { role: req.query.role }),

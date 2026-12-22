@@ -25,7 +25,7 @@ export default function LoginMasthead({ institution }) {
         <h1 className="mt-8 font-display text-5xl font-semibold text-ink sm:text-6xl sm:leading-none sm:tracking-[-0.03em]">
           CampusFix
         </h1>
-        <p className="mt-4 max-w-sm font-display text-xl leading-snug text-ink-2 sm:text-2xl">
+        <p className="mt-4 max-w-md font-display text-xl leading-snug text-ink-2 sm:text-2xl">
           Report clearly. Resolve <InkUnderline active>quickly.</InkUnderline>
         </p>
         <ol className="mt-10 hidden border-t border-rule lg:block">

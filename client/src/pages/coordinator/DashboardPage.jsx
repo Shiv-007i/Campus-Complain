@@ -35,7 +35,7 @@ function CoordinatorFigures({ counts }) {
           noteTone: 'font-medium text-danger',
         },
         { label: 'Overdue', value: counts.overdue, tone: 'alert' },
-        { label: 'Escalated, not acknowledged', value: counts.escalatedUnacked, tone: 'alert' },
+        { label: 'New escalations', value: counts.escalatedUnacked, tone: 'alert' },
         { label: 'Resolved today', value: counts.resolvedToday },
       ]}
     />
@@ -97,7 +97,7 @@ export default function CoordinatorDashboardPage() {
                 columns={STAFF_COLUMNS}
                 rows={data.staffLoad}
                 rowKey={(row) => row.id}
-                minWidth="min-w-[28rem]"
+                minWidth="sm:min-w-[28rem]"
               />
             </section>
           </div>

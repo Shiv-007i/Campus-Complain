@@ -11,7 +11,7 @@ import Card from '@/components/ui/Card.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
-import { ACTION, ROLE, STATUS_LABEL } from '@/domain/constants.js'
+import { ACTION, ROLE, STATUSES, STATUS_LABEL, isTerminal } from '@/domain/constants.js'
 import { getAvailableActions } from '@/domain/lifecycle.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import {
@@ -32,6 +32,9 @@ import RejectDialog from '@/pages/shared/issue/RejectDialog.jsx'
 import ResolveDialog from '@/pages/shared/issue/ResolveDialog.jsx'
 import StartDialog from '@/pages/shared/issue/StartDialog.jsx'
 import VerifyDialog from '@/pages/shared/issue/VerifyDialog.jsx'
+
+// An original must still be open (§4.2).
+const OPEN_STATUSES = STATUSES.filter((status) => !isTerminal(status)).join(',')
 
 function BackLink({ role }) {
   const isStaff = role === ROLE.STAFF
@@ -58,7 +61,7 @@ export default function StaffIssuePage() {
   const manages = user.role !== ROLE.STAFF
   const { data: staffList = [] } = useStaff(manages)
   const { data: openIssuesRes } = useIssues(
-    { scope: 'public', pageSize: 100 },
+    { scope: 'public', status: OPEN_STATUSES, pageSize: 100 },
     { enabled: manages },
   )
   const transitionMutation = useTransitionIssue(code)

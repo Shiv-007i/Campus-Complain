@@ -3,6 +3,12 @@ import { validationError } from './errors.js'
 
 const MAX_PAGE = 100_000
 
+/** Search text for a Prisma `contains`, where % and _ would match anything. */
+export const readSearch = (value) =>
+  String(value ?? '')
+    .trim()
+    .replace(/[\\%_]/g, '\\$&')
+
 /** A page number from the query string: 1 when missing or nonsense. */
 export const readPage = (value) => Math.min(MAX_PAGE, Math.max(1, Math.trunc(Number(value)) || 1))
 

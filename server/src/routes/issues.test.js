@@ -62,6 +62,19 @@ describe('hostile requests', () => {
     expect((await student.get(url)).status).toBe(status)
   })
 
+  it('treats % and _ in a search as plain characters', async () => {
+    expect((await student.get('/api/issues?scope=public&q=%25')).body.data).toHaveLength(0)
+  })
+
+  it('counts a line break in an upload as one character, as the form does', async () => {
+    const res = await report(student, { photo: null }).field(
+      'locationDetail',
+      'a\r\n'.repeat(39) + 'ab',
+    )
+    expect(res.body.error.fields.photos).toBeTruthy() // the only thing wrong with it
+    expect(res.body.error.fields.locationDetail).toBeUndefined()
+  })
+
   it('refuses an upload it cannot read', async () => {
     const res = await student
       .post('/api/issues')

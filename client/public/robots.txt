@@ -1,0 +1,3 @@
+# A tool for one campus, behind a login: nothing to index.
+User-agent: *
+Disallow: /

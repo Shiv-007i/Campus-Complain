@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import Button from '@/components/ui/Button.jsx'
 import Dialog from '@/components/ui/Dialog.jsx'
+import FileDrop from '@/components/ui/FileDrop.jsx'
 import FormField from '@/components/ui/FormField.jsx'
 import Input from '@/components/ui/Input.jsx'
 import SegmentedControl from '@/components/ui/SegmentedControl.jsx'
 import Textarea from '@/components/ui/Textarea.jsx'
-import { PRIORITIES, PRIORITY_LABEL, TEXT_LIMITS } from '@/domain/constants.js'
+import { PHOTO_LIMITS, PRIORITIES, PRIORITY_LABEL, TEXT_LIMITS } from '@/domain/constants.js'
+import { preparePhotos } from '@/utils/preparePhotos.js'
 
 const URGENCY_OPTIONS = PRIORITIES.map((value) => ({ value, label: PRIORITY_LABEL[value] }))
 
@@ -16,15 +18,26 @@ function EditForm({ issue, onCancel, onSave, pending }) {
     locationDetail: issue.location.detail ?? '',
     urgency: issue.urgency,
   })
+  const [photos, setPhotos] = useState([])
   const [error, setError] = useState(null)
+  const [fields, setFields] = useState({})
   const change = (key) => (event) => setDraft({ ...draft, [key]: event.target.value })
 
   const submit = async (event) => {
     event.preventDefault()
+    const changed =
+      photos.length > 0 ||
+      draft.title !== issue.title ||
+      draft.description !== issue.description ||
+      draft.locationDetail !== (issue.location.detail ?? '') ||
+      draft.urgency !== issue.urgency
+    if (!changed) return onCancel()
     setError(null)
+    setFields({})
     try {
-      await onSave(draft)
+      await onSave(photos.length > 0 ? { ...draft, photos } : draft)
     } catch (err) {
+      setFields(err?.fields ?? {})
       setError(err?.message ?? 'Could not update complaint.')
     }
   }
@@ -36,7 +49,7 @@ function EditForm({ issue, onCancel, onSave, pending }) {
           {error}
         </p>
       )}
-      <FormField label="Title">
+      <FormField label="Title" error={fields.title}>
         {(field) => (
           <Input
             {...field}
@@ -46,7 +59,7 @@ function EditForm({ issue, onCancel, onSave, pending }) {
           />
         )}
       </FormField>
-      <FormField label="Description">
+      <FormField label="Description" error={fields.description}>
         {(field) => (
           <Textarea
             {...field}
@@ -57,7 +70,7 @@ function EditForm({ issue, onCancel, onSave, pending }) {
           />
         )}
       </FormField>
-      <FormField label="Location detail (optional)">
+      <FormField label="Location detail (optional)" error={fields.locationDetail}>
         {(field) => (
           <Input
             {...field}
@@ -73,6 +86,19 @@ function EditForm({ issue, onCancel, onSave, pending }) {
         options={URGENCY_OPTIONS}
         value={draft.urgency}
         onChange={(urgency) => setDraft({ ...draft, urgency })}
+      />
+      <FileDrop
+        label="New photos (optional)"
+        hint="These replace the current photos."
+        accept={PHOTO_LIMITS.TYPES}
+        maxFiles={PHOTO_LIMITS.MAX}
+        files={photos}
+        error={fields.photos}
+        onAdd={async (added) => {
+          const prepared = await preparePhotos(added.slice(0, PHOTO_LIMITS.MAX - photos.length))
+          setPhotos((current) => [...current, ...prepared])
+        }}
+        onRemove={(index) => setPhotos((current) => current.filter((_, i) => i !== index))}
       />
       <div className="flex justify-end gap-3 pt-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
@@ -93,7 +119,7 @@ function EditForm({ issue, onCancel, onSave, pending }) {
  */
 export default function EditDialog({ issue, open, onClose, onSave, pending }) {
   return (
-    <Dialog open={open} onClose={onClose} title="Edit complaint">
+    <Dialog open={open} onClose={onClose} title="Edit report">
       {open && <EditForm issue={issue} onCancel={onClose} onSave={onSave} pending={pending} />}
     </Dialog>
   )

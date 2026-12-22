@@ -13,13 +13,13 @@ export default function WorkloadBars({ rows }) {
               <span className="font-medium text-ink">{row.name}</span>
               <span className="font-mono text-xs text-ink-2">
                 {row.open} open
-                {row.overdue > 0 ? ` · ${row.overdue} overdue` : ''}
+                {row.overdue > 0 && <span className="text-danger"> · {row.overdue} overdue</span>}
               </span>
             </div>
             <div className="h-1.5 w-full bg-surface-2">
               {/* A thin sliver keeps a non-zero category visible next to a busy one. */}
               <div
-                className={`h-full ${row.overdue > 0 ? 'bg-danger' : 'bg-accent'}`}
+                className="h-full bg-accent"
                 style={{ width: `${row.open > 0 ? Math.max(4, pct) : 0}%` }}
               />
             </div>

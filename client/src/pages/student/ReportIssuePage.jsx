@@ -15,12 +15,17 @@ import { useCreateIssue, useIssues, useSimilarIssues, useToggleMeToo } from '@/h
 import { useCategories, useLocations } from '@/hooks/useMeta.js'
 import DetailsSection from '@/pages/student/report/DetailsSection.jsx'
 import LeaveDialog from '@/pages/student/report/LeaveDialog.jsx'
-import { DEFAULT_VALUES, DIRTY, findRoomLabel } from '@/pages/student/report/reportForm.js'
+import {
+  DEFAULT_VALUES,
+  DIRTY,
+  findRoomLabel,
+  photosError,
+} from '@/pages/student/report/reportForm.js'
 import ReviewSection from '@/pages/student/report/ReviewSection.jsx'
 import SuccessScreen from '@/pages/student/report/SuccessScreen.jsx'
-import { useLeaveGuard } from '@/pages/student/report/useLeaveGuard.js'
+import { SKIP_LEAVE_GUARD, useLeaveGuard } from '@/pages/student/report/useLeaveGuard.js'
 import WhereSection from '@/pages/student/report/WhereSection.jsx'
-import { downscaleImage } from '@/utils/downscaleImage.js'
+import { preparePhotos } from '@/utils/preparePhotos.js'
 
 /** Report an issue: five numbered sections, mandatory photos (README §7, §13.1). */
 export default function ReportIssuePage() {
@@ -61,13 +66,13 @@ export default function ReportIssuePage() {
   const handleAddPhotos = async (added) => {
     setProcessingPhotos(true)
     try {
-      const processed = []
-      for (const file of added) {
-        // Invalid files are kept as they are so zod reports the exact reason inline.
-        const valid = PHOTO_LIMITS.TYPES.includes(file.type) && file.size <= PHOTO_LIMITS.MAX_BYTES
-        processed.push(valid ? await downscaleImage(file) : file)
+      const room = PHOTO_LIMITS.MAX - photos.length
+      if (added.length > room) {
+        showToast(`Only ${PHOTO_LIMITS.MAX} photos fit in a report. The others were left out.`, {
+          tone: 'info',
+        })
       }
-      setValue('photos', [...photos, ...processed].slice(0, PHOTO_LIMITS.MAX), DIRTY)
+      setValue('photos', [...photos, ...(await preparePhotos(added.slice(0, room)))], DIRTY)
     } finally {
       setProcessingPhotos(false)
     }
@@ -77,7 +82,7 @@ export default function ReportIssuePage() {
     try {
       await meTooMutation.mutateAsync(issue.code)
       showToast(`Added "Me too" on ${issue.code}.`)
-      navigate(studentComplaintPath(issue.code))
+      navigate(studentComplaintPath(issue.code), { state: SKIP_LEAVE_GUARD })
     } catch (err) {
       showToast(err?.message ?? 'Could not add "Me too".', { tone: 'error' })
     }
@@ -102,7 +107,6 @@ export default function ReportIssuePage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="New report"
         title="Report an issue"
         subtitle="Include a clear photo and exact campus room so the coordinator can verify it quickly."
       />
@@ -167,7 +171,7 @@ export default function ReportIssuePage() {
             accept={PHOTO_LIMITS.TYPES}
             maxFiles={PHOTO_LIMITS.MAX}
             files={photos}
-            error={errors.photos?.message}
+            error={photosError(errors.photos)}
             onAdd={handleAddPhotos}
             onRemove={(index) =>
               setValue(

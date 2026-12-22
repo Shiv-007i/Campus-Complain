@@ -29,15 +29,28 @@ const number = 'font-mono tabular-nums'
 /** The columns that differ between roles. */
 const ROLE_COLUMNS = {
   [ROLE.STUDENT]: [
-    { key: 'section', header: 'Section' },
-    { key: 'hostelRoom', header: 'Hostel room', render: (p) => p.hostelRoom || 'Day scholar' },
-    { key: 'reportedCount', header: 'Reports', align: 'right', className: number },
+    { key: 'section', header: 'Section', secondary: true },
+    {
+      key: 'hostelRoom',
+      header: 'Hostel room',
+      secondary: true,
+      render: (p) => p.hostelRoom || 'Day scholar',
+    },
+    { key: 'reportedCount', header: 'Reports', secondary: true, align: 'right', className: number },
   ],
-  [ROLE.COORDINATOR]: [{ key: 'categories', header: 'Handles', render: categoryNames }],
+  [ROLE.COORDINATOR]: [
+    { key: 'categories', header: 'Handles', secondary: true, render: categoryNames },
+  ],
   [ROLE.STAFF]: [
-    { key: 'trade', header: 'Trade' },
-    { key: 'categories', header: 'Works on', render: categoryNames },
-    { key: 'openAssignments', header: 'Open work', align: 'right', className: number },
+    { key: 'trade', header: 'Trade', secondary: true },
+    { key: 'categories', header: 'Works on', secondary: true, render: categoryNames },
+    {
+      key: 'openAssignments',
+      header: 'Open work',
+      secondary: true,
+      align: 'right',
+      className: number,
+    },
   ],
   [ROLE.ADMIN]: [],
 }
@@ -63,7 +76,7 @@ export default function PeoplePage() {
         <>
           <span className="font-medium">{p.name}</span>
           {!p.active && <span className="ml-2 text-xs text-danger">Switched off</span>}
-          <span className="block text-xs text-ink-2">{p.email}</span>
+          <span className="block text-xs break-all text-ink-2">{p.email}</span>
         </>
       ),
     },
@@ -72,12 +85,13 @@ export default function PeoplePage() {
       key: 'actions',
       header: 'Actions',
       align: 'right',
-      className: 'whitespace-nowrap',
+      className: 'sm:whitespace-nowrap',
       render: (p) => (
         <>
           <Button
             variant="ghost"
             size="sm"
+            className="-my-2"
             aria-label={`Edit ${p.name}`}
             onClick={() => setEditing(p)}
           >
@@ -86,6 +100,7 @@ export default function PeoplePage() {
           <Button
             variant="ghost"
             size="sm"
+            className="-my-2"
             aria-label={`Access for ${p.name}`}
             onClick={() => setAccess(p)}
           >
@@ -140,7 +155,7 @@ export default function PeoplePage() {
                 columns={columns}
                 rows={people}
                 rowKey={(person) => person.id}
-                minWidth="min-w-[46rem]"
+                minWidth="sm:min-w-[46rem]"
               />
               <Pagination
                 page={page}

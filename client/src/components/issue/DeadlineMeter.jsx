@@ -21,8 +21,8 @@ export default function DeadlineMeter({ issue, now = new Date(), className }) {
   if (!info) return null
   const { Icon, className: stateClass } = STATE_STYLE[info.state]
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 text-sm', stateClass, className)}>
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
+    <span className={clsx('inline-flex items-start gap-1.5 text-sm', stateClass, className)}>
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <span>
         {info.clockLabel && <span className="font-normal text-ink-2">{info.clockLabel} · </span>}
         {info.label}

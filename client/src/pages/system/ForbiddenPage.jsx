@@ -4,6 +4,9 @@ import { ROUTES } from '@/app/routes.js'
 export default function ForbiddenPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-12">
+      <p className="mb-8 border-b border-ink pb-3 font-display text-xl font-semibold text-ink">
+        CampusFix
+      </p>
       <p className="label-caps">Error 403</p>
       <h1 className="mt-2 font-display text-3xl font-semibold text-ink">Access restricted</h1>
       <p className="mt-3 text-ink-2">

@@ -115,7 +115,7 @@
 
 /* Section labels and table headers: small caps with 0.04em tracking (§14.3). */
 @utility label-caps {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
   letter-spacing: 0.04em;
   font-variant-caps: all-small-caps;
