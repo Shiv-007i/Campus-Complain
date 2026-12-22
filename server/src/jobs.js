@@ -83,7 +83,7 @@ export async function sendDeadlineAlerts(now = new Date()) {
     if (overdue) {
       tell(
         row.reporterId,
-        `${row.code} has passed its ${work} deadline. You can remind the coordinator.`,
+        `${row.code} has passed its ${work} deadline.${eligible ? ' You can remind the coordinator.' : ''}`,
       )
     }
   }

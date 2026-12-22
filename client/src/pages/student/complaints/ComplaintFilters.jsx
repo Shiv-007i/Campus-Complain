@@ -4,7 +4,7 @@ import Select from '@/components/ui/Select.jsx'
 import { STATUS_LABEL } from '@/domain/constants.js'
 
 const SORT_OPTIONS = [
-  { value: 'newest', label: 'Newest first' },
+  { value: 'newest', label: 'Latest update' },
   { value: 'oldest', label: 'Oldest first' },
   { value: 'deadline', label: 'Soonest due' },
   { value: 'priority', label: 'Highest priority' },

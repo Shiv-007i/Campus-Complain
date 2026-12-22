@@ -1,7 +1,7 @@
 import Reveal from '@/components/motion/Reveal.jsx'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { ISSUES_PATH, ROUTES } from '@/app/routes.js'
 import ActionsPanel from '@/components/issue/ActionsPanel.jsx'
 import AdminMessages from '@/components/issue/AdminMessages.jsx'
@@ -34,6 +34,7 @@ import IssueHeader from '@/pages/shared/issue/IssueHeader.jsx'
 import RejectDialog from '@/pages/shared/issue/RejectDialog.jsx'
 import ResolveDialog from '@/pages/shared/issue/ResolveDialog.jsx'
 import StartDialog from '@/pages/shared/issue/StartDialog.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import VerifyDialog from '@/pages/shared/issue/VerifyDialog.jsx'
 
 // An original must still be open (§4.2).
@@ -41,9 +42,10 @@ const OPEN_STATUSES = STATUSES.filter((status) => !isTerminal(status)).join(',')
 
 function BackLink({ role }) {
   const isStaff = role === ROLE.STAFF
+  const { state } = useLocation()
   return (
     <Link
-      to={isStaff ? ROUTES.STAFF_HOME : ISSUES_PATH[role]}
+      to={state?.back ?? (isStaff ? ROUTES.STAFF_HOME : ISSUES_PATH[role])}
       className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent hover:underline"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
@@ -73,7 +75,7 @@ export default function StaffIssuePage() {
   const priorityMutation = useChangePriority(code)
   const commentMutation = useAddComment(code)
   const showToast = useToast()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const [activeDialog, setActiveDialog] = useState(null)
   const closeDialog = () => setActiveDialog(null)
 
@@ -93,7 +95,7 @@ export default function StaffIssuePage() {
     return (
       <div className="flex flex-col gap-4">
         <BackLink role={user.role} />
-        <Card title="Could not load issue">
+        <Card title="Could not load issue" headingLevel="h1">
           <p className="text-sm text-ink-2">{error?.message ?? 'Issue not found.'}</p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={() => refetch()}>
             Try again

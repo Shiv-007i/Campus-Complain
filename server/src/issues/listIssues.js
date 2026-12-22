@@ -4,6 +4,7 @@ import {
   PRIORITIES,
   ROLE,
   TERMINAL_STATUSES,
+  isTerminal,
 } from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from '../db.js'
@@ -18,6 +19,9 @@ function buildWhere(viewer, query) {
   let scope = query.scope ?? (viewer.role === ROLE.COORDINATOR ? 'queue' : 'mine')
   // Students have no queue: anything but their own list is the public feed (§3.1).
   if (viewer.role === ROLE.STUDENT && scope !== 'mine') scope = 'public'
+
+  // A scope nobody uses must not show more than the public feed does.
+  if (!['mine', 'queue', 'trade', 'public'].includes(scope)) scope = 'public'
 
   const and = []
   if (scope === 'mine') and.push({ reporterId: viewer.id })
@@ -64,8 +68,11 @@ function buildWhere(viewer, query) {
   return { AND: and }
 }
 
+// Finished issues have nothing left to do, so they come after everything that is still due.
 const deadlineTime = (issue, now) =>
-  getDeadlineInfo(issue, now)?.deadline?.getTime() ?? Number.MAX_SAFE_INTEGER
+  isTerminal(issue.status)
+    ? Number.MAX_SAFE_INTEGER
+    : (getDeadlineInfo(issue, now)?.deadline?.getTime() ?? Number.MAX_SAFE_INTEGER)
 
 const SORTS = {
   newest: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
@@ -86,6 +93,8 @@ const SORT_FIELDS = {
   id: true,
   status: true,
   escalationLevel: true,
+  lastEscalatedAt: true,
+  reopenCount: true,
   priority: true,
   urgency: true,
   reportedAt: true,

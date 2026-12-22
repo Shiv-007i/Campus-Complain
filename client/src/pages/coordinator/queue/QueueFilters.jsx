@@ -6,12 +6,12 @@ import { PRIORITIES, PRIORITY_LABEL } from '@/domain/constants.js'
 const SORT_OPTIONS = [
   { value: 'deadline', label: 'Soonest due' },
   { value: 'priority', label: 'Highest priority' },
-  { value: 'newest', label: 'Newest first' },
+  { value: 'newest', label: 'Latest update' },
   { value: 'oldest', label: 'Oldest first' },
 ]
 
 /** Coordinator queue filter bar: search, block, priority and sort, all from the URL. */
-export default function QueueFilters({ values, locations, total, onChange }) {
+export default function QueueFilters({ values, locations, total, showPriority, onChange }) {
   const { q, blockId, priority, sort } = values
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
@@ -35,18 +35,20 @@ export default function QueueFilters({ values, locations, total, onChange }) {
           onChange={(event) => onChange({ blockId: event.target.value })}
         />
       </div>
-      <div>
-        <label htmlFor="queue-priority" className="sr-only">
-          Priority
-        </label>
-        <Select
-          id="queue-priority"
-          value={priority}
-          placeholder="All priorities"
-          options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p] }))}
-          onChange={(event) => onChange({ priority: event.target.value })}
-        />
-      </div>
+      {showPriority && (
+        <div>
+          <label htmlFor="queue-priority" className="sr-only">
+            Priority
+          </label>
+          <Select
+            id="queue-priority"
+            value={priority}
+            placeholder="All priorities"
+            options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABEL[p] }))}
+            onChange={(event) => onChange({ priority: event.target.value })}
+          />
+        </div>
+      )}
       <div>
         <label htmlFor="queue-sort" className="sr-only">
           Sort

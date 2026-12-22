@@ -10,6 +10,7 @@ import {
   DEADLINE_CLOCK,
   DEADLINE_STATE,
   DUE_SOON_FRACTION,
+  ESCALATION,
   HOUR_MS,
   ISSUE_STATUS as S,
   MINUTE_MS,
@@ -59,6 +60,14 @@ function getClock(issue) {
   const hasResolutionClock =
     OPEN_RESOLUTION_STATUSES.includes(issue.status) || RESOLVED_STATUSES.includes(issue.status)
   if (!hasResolutionClock || !issue.verifiedAt || !issue.priority) return null
+  // A job that came back as "not fixed" must be done within its 48 h chance (§6.1, D-028).
+  if (issue.reopenCount > 0 && issue.lastEscalatedAt) {
+    return {
+      clock: DEADLINE_CLOCK.RESOLUTION,
+      windowMs: ESCALATION.CHANCE_MS,
+      deadline: new Date(toMs(issue.lastEscalatedAt) + ESCALATION.CHANCE_MS),
+    }
+  }
   return {
     clock: DEADLINE_CLOCK.RESOLUTION,
     windowMs: RESOLUTION_WINDOW_MS[issue.priority],

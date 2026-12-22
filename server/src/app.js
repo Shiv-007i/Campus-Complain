@@ -29,7 +29,8 @@ export function createApp() {
     '/api',
     rateLimit({
       windowMs: FIFTEEN_MINUTES,
-      limit: 600,
+      // An open page asks for alerts every 10 s and for its lists every 30 s.
+      limit: 3000,
       // Per signed-in person: a whole campus can share one IP address.
       keyGenerator: (req) =>
         readSession(req.cookies[SESSION_COOKIE])?.sub ?? ipKeyGenerator(req.ip),

@@ -17,7 +17,7 @@ const SIZES = {
 }
 
 /**
- * A real <button>. While `loading`, it is disabled and announces itself as busy.
+ * A real <button>. While `loading`, it ignores clicks and announces itself as busy.
  * On hover or focus it grows a little and a primary label rolls letter by letter; pressing
  * it dips and springs back (D-017, D-026).
  */
@@ -28,17 +28,22 @@ export default function Button({
   disabled = false,
   type = 'button',
   className,
+  onClick,
   children,
   ...props
 }) {
   return (
     <button
       type={type}
-      disabled={disabled || loading}
+      disabled={disabled}
+      // Not `disabled` while loading: that would throw the keyboard focus back to the page top.
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      onClick={loading ? (event) => event.preventDefault() : onClick}
       className={clsx(
         'pop roll-trigger inline-flex items-center justify-center gap-2 rounded-sm border font-medium',
         'disabled:cursor-not-allowed disabled:opacity-55',
+        'aria-disabled:cursor-not-allowed aria-disabled:opacity-55',
         VARIANTS[variant],
         SIZES[size],
         className,

@@ -1,5 +1,4 @@
 import { FilePlus2 } from 'lucide-react'
-import { useState } from 'react'
 import { ROUTES, studentComplaintPath } from '@/app/routes.js'
 import IssueList from '@/components/issue/IssueList.jsx'
 import PageHeader from '@/components/layout/PageHeader.jsx'
@@ -15,6 +14,7 @@ import { ISSUE_STATUS as S, STATUSES, TERMINAL_STATUSES } from '@/domain/constan
 import { useIssues } from '@/hooks/useIssues.js'
 import { useCategories, useLocations } from '@/hooks/useMeta.js'
 import { useUrlFilters } from '@/hooks/useUrlFilters.js'
+import { useNow } from '@/hooks/useNow.js'
 import ComplaintFilters from '@/pages/student/complaints/ComplaintFilters.jsx'
 
 const PAGE_SIZE = 20
@@ -44,7 +44,7 @@ function ReportLink() {
 /** The student's own complaints, filtered from the URL (README §13.1). */
 export default function MyComplaintsPage() {
   const { params: url, page, update } = useUrlFilters()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const { data: categories = [] } = useCategories()
   const { data: locations = [] } = useLocations()
 

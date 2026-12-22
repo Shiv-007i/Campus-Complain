@@ -1,7 +1,6 @@
 import Reveal from '@/components/motion/Reveal.jsx'
 import { formatInTimeZone } from 'date-fns-tz'
 import { FilePlus2 } from 'lucide-react'
-import { useState } from 'react'
 import { ROUTES } from '@/app/routes.js'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import ButtonLink from '@/components/ui/ButtonLink.jsx'
@@ -16,6 +15,7 @@ import { useStudentDashboard } from '@/hooks/useDashboard.js'
 import { useToggleMeToo } from '@/hooks/useIssues.js'
 import AroundCampus from '@/pages/student/dashboard/AroundCampus.jsx'
 import AttentionList from '@/pages/student/dashboard/AttentionList.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import RecentActivity from '@/pages/student/dashboard/RecentActivity.jsx'
 
 function DashboardSkeleton() {
@@ -54,7 +54,7 @@ export default function StudentDashboardPage() {
   const { data, isLoading, isError, error, refetch } = useStudentDashboard()
   const meTooMutation = useToggleMeToo()
   const showToast = useToast()
-  const [now] = useState(() => new Date())
+  const now = useNow()
 
   const firstName = user?.name?.split(' ')[0] ?? 'Student'
   const todayLabel = formatInTimeZone(now, TIMEZONE, 'EEEE, d MMMM yyyy')

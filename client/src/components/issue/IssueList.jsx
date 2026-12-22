@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import { clsx } from 'clsx'
 import Reveal from '@/components/motion/Reveal.jsx'
 import IssueCard from '@/components/issue/IssueCard.jsx'
@@ -8,6 +9,9 @@ import IssueRow from '@/components/issue/IssueRow.jsx'
  * Same data in both. The table scrolls inside its own frame when space runs out.
  */
 export default function IssueList({ issues, caption, linkFor, now, showReporter = false }) {
+  // The issue page links back to this list with its tab, filters and page.
+  const { pathname, search } = useLocation()
+  const linkState = { back: pathname + search }
   const headers = [
     'Code',
     showReporter ? 'Title and reporter' : 'Title',
@@ -48,6 +52,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
           <Reveal as="tbody" className="divide-y divide-rule" stagger={0.035} y={10}>
             {issues.map((issue) => (
               <IssueRow
+                linkState={linkState}
                 key={issue.id}
                 issue={issue}
                 to={linkFor(issue)}
@@ -62,6 +67,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
       <Reveal className="grid gap-3 sm:grid-cols-2 xl:hidden" stagger={0.05}>
         {issues.map((issue) => (
           <IssueCard
+            linkState={linkState}
             key={issue.id}
             issue={issue}
             to={linkFor(issue)}

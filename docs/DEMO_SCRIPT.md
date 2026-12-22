@@ -22,6 +22,8 @@ About 8 minutes. It follows one report from a student to a closed issue, using e
 
 On every login page, open **Demo accounts** and press "Fill".
 
+To stop everything later, run the same command with `-Stop` instead of `-Fresh`. No window has to stay open.
+
 ## Who sees what
 
 | Role | Colour | Home page | Can do |
@@ -58,7 +60,7 @@ An open page shows a new alert by itself within about 10 seconds.
 | 3 | Student | **Report an issue**: Electrical, Lab Complex C, Floor 2, C-204. Stop at the "already exists" panel. | "We warn about duplicates before they are sent. Another student can press Me too instead." |
 | 4 | Student | Fill in the rest, add the photo, submit. | "The room comes from a fixed list and a photo is required, so reports are precise." |
 | 5 | Electrician `STF-001` | Wait a few seconds. The bell swings and "New Electrical issue" appears. | "The electricians hear about it at once. A plumber would not." |
-| 6 | Coordinator `CRD-001` | Open the new report from **Verify next**, press **Verify**, choose High. | "The priority sets the deadline: High means 24 hours." |
+| 6 | Coordinator `CRD-001` | Press the bell and open the new report (**Verify next** shows only the oldest four), press **Verify**, choose High. | "The priority sets the deadline: High means 24 hours." |
 | 7 | Coordinator | **Assign staff** and pick Ravi Kumar. | "People with the right trade come first, with how much open work each has." |
 | 8 | Electrician | Open the job, **Start work**, then **Mark resolved** with a note. | "Staff see where to go next, in big letters, on a phone too." |
 | 9 | Student | Open the report. Show the timeline. Press **Yes, it's fixed** and give 1 to 5. | "The student has the last word. If the work is bad, 'Not fixed' sends it back and uses up a chance." |

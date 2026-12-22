@@ -52,6 +52,9 @@ export function useAuth() {
   return {
     user: mayHaveSession ? (meQuery.data ?? null) : null,
     isLoading: mayHaveSession && meQuery.isLoading,
+    // The server could not say who this is (not the same as being signed out).
+    checkError: mayHaveSession && !meQuery.data ? meQuery.error : null,
+    checkAgain: meQuery.refetch,
     isAuthenticated: Boolean(mayHaveSession && meQuery.data),
     login: loginMutation.mutateAsync,
     isLoggingIn: loginMutation.isPending,

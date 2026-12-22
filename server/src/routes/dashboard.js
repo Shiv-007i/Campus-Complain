@@ -1,3 +1,4 @@
+import { formatInTimeZone } from 'date-fns-tz'
 import { Router } from 'express'
 import {
   DAY_MS,
@@ -6,6 +7,7 @@ import {
   ROLE,
   SYSTEM_ROLE,
   TERMINAL_STATUSES,
+  TIMEZONE,
   WORK_STATUSES,
   isTerminal,
 } from '@/domain/constants.js'
@@ -22,6 +24,9 @@ dashboardRouter.use(autoCloseFirst)
 
 const isOverdue = (issue, now) =>
   !isTerminal(issue.status) && getDeadlineInfo(issue, now)?.state === DEADLINE_STATE.OVERDUE
+
+/** The calendar day on campus, so "today" starts at midnight in India (§5.3). */
+const campusDay = (date) => formatInTimeZone(date, TIMEZONE, 'yyyy-MM-dd')
 
 // Academic, lab and library blocks every student uses; their hostel block is added (§22 q3).
 const SHARED_BLOCK_CODES = ['A', 'B', 'C', 'LIB']
@@ -190,7 +195,7 @@ dashboardRouter.get('/coordinator', requireRole(ROLE.COORDINATOR, ROLE.ADMIN), a
         overdue: scoped.filter(({ issue }) => isOverdue(issue, now)).length,
         escalatedUnacked: escalated.length,
         resolvedToday: scoped.filter(
-          ({ row }) => row.resolvedAt && row.resolvedAt.getTime() >= now.getTime() - DAY_MS,
+          ({ row }) => row.resolvedAt && campusDay(row.resolvedAt) === campusDay(now),
         ).length,
       },
       escalated,

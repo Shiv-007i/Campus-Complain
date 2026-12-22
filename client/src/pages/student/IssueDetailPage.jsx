@@ -1,7 +1,7 @@
 import Reveal from '@/components/motion/Reveal.jsx'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { ROUTES } from '@/app/routes.js'
 import ActionsPanel from '@/components/issue/ActionsPanel.jsx'
 import AdminMessages from '@/components/issue/AdminMessages.jsx'
@@ -29,6 +29,7 @@ import ConfirmFixDialog from '@/pages/student/issue/ConfirmFixDialog.jsx'
 import EditDialog from '@/pages/student/issue/EditDialog.jsx'
 import IssueFacts from '@/pages/student/issue/IssueFacts.jsx'
 import IssueHeader from '@/pages/student/issue/IssueHeader.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import WithdrawDialog from '@/pages/student/issue/WithdrawDialog.jsx'
 
 // Actions that open a dialog; "Me too" and comments act in place.
@@ -42,9 +43,10 @@ const DIALOG_ACTIONS = [
 ]
 
 function BackLink() {
+  const { state } = useLocation()
   return (
     <Link
-      to={ROUTES.STUDENT_COMPLAINTS}
+      to={state?.back ?? ROUTES.STUDENT_COMPLAINTS}
       className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent hover:underline"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
@@ -64,7 +66,7 @@ export default function StudentIssueDetailPage() {
   const transitionMutation = useTransitionIssue(code)
   const meTooMutation = useToggleMeToo()
   const showToast = useToast()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const [activeDialog, setActiveDialog] = useState(null)
   const closeDialog = () => setActiveDialog(null)
 
@@ -84,7 +86,7 @@ export default function StudentIssueDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <BackLink />
-        <Card title="Could not load complaint">
+        <Card title="Could not load complaint" headingLevel="h1">
           <p className="text-sm text-ink-2">
             {error?.message ?? 'This complaint could not be found.'}
           </p>

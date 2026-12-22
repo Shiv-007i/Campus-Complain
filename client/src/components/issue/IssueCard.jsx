@@ -10,7 +10,13 @@ import { formatRelative } from '@/domain/format.js'
  * Mobile and dashboard card representation of an issue (README §13.1, §14.5, §14.6).
  * Uses hairline rules and the same domain-derived marks as IssueRow.
  */
-export default function IssueCard({ issue, to, now = new Date(), showReporter = false }) {
+export default function IssueCard({
+  issue,
+  to,
+  linkState,
+  now = new Date(),
+  showReporter = false,
+}) {
   const updatedAt = issue.updatedAt ?? issue.reportedAt
   const level = issue.escalationLevel ?? 0
   const affectedCount = issue.affectedCount ?? 0
@@ -25,7 +31,11 @@ export default function IssueCard({ issue, to, now = new Date(), showReporter = 
       <div className="flex flex-col gap-1">
         <h3 className="font-display text-lg font-semibold text-ink">
           {to ? (
-            <Link to={to} className="underline-offset-4 hover:text-accent hover:underline">
+            <Link
+              to={to}
+              state={linkState}
+              className="underline-offset-4 hover:text-accent hover:underline"
+            >
               {issue.title}
             </Link>
           ) : (

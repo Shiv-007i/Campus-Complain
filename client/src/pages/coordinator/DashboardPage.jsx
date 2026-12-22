@@ -1,5 +1,4 @@
 import { ListFilter } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/app/routes.js'
 import PageHeader from '@/components/layout/PageHeader.jsx'
@@ -16,6 +15,7 @@ import { useCategories } from '@/hooks/useMeta.js'
 import HomeSkeleton from '@/pages/coordinator/dashboard/HomeSkeleton.jsx'
 import IssuePanel from '@/pages/coordinator/dashboard/IssuePanel.jsx'
 import PanelError from '@/pages/coordinator/dashboard/PanelError.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import WorkloadBars from '@/pages/coordinator/dashboard/WorkloadBars.jsx'
 
 const SHORT_LIST = 4
@@ -50,7 +50,7 @@ function QueueLink({ tab, children }) {
   return (
     <Link
       to={`${ROUTES.COORDINATOR_ISSUES}?tab=${tab}`}
-      className="text-sm text-accent hover:underline"
+      className="-my-3 inline-flex min-h-11 items-center text-sm text-accent hover:underline"
     >
       {children}
     </Link>
@@ -81,7 +81,7 @@ function StaffLoad({ staff }) {
 /** Coordinator home (README §13.1): a triage desk for their own categories. */
 export default function CoordinatorDashboardPage() {
   const { user } = useAuth()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const dashboard = useCoordinatorDashboard()
   const { data: categories = [] } = useCategories()
   const toVerify = useIssues({
