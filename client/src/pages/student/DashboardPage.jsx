@@ -98,7 +98,7 @@ export default function StudentDashboardPage() {
       {data && (
         <Reveal className="flex flex-col gap-10">
           <Counts counts={data.counts} />
-          <div className="grid gap-8 lg:grid-cols-12">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
             <AttentionList items={data.attention} />
             <RecentActivity events={data.recentActivity} now={now} />
           </div>

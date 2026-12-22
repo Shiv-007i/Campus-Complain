@@ -28,7 +28,7 @@ const ACTION_BUTTON = {
 export default function ActionsPanel({ issue, viewer, now = new Date(), onAction }) {
   const buttons = getAvailableActions(issue, viewer, now).filter((action) => ACTION_BUTTON[action])
   return (
-    <section aria-labelledby="actions-heading" className="border border-rule bg-surface p-5">
+    <section aria-labelledby="actions-heading" className="panel p-5 sm:p-6">
       <h2 id="actions-heading" className="label-caps">
         Actions
       </h2>

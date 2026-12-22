@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Bell, ChevronDown, KeyRound, LogOut, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -43,20 +44,25 @@ export default function TopBar({
     unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications, none unread'
 
   return (
-    <header className="flex h-16 items-center gap-3 border-b border-rule bg-paper px-4 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-rule bg-paper px-4 sm:px-6">
       <span className="font-display text-xl font-semibold text-ink sm:hidden">CampusFix</span>
       <div className="ml-auto flex items-center gap-2">
         {notificationsPath && (
           <Link
             to={notificationsPath}
             aria-label={bellLabel}
-            className="relative inline-flex size-11 items-center justify-center rounded-sm text-ink-2 hover:bg-surface-2 hover:text-ink"
+            className="pop relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
-            <Bell aria-hidden="true" className="size-5" />
+            {/* A new key replays the swing each time the number of alerts goes up or down. */}
+            <Bell
+              key={unreadCount}
+              aria-hidden="true"
+              className={clsx('size-5 origin-top', unreadCount > 0 && 'animate-ring')}
+            />
             {unreadCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute top-1 left-6 min-w-4 rounded-sm bg-danger px-1 text-center font-mono text-xs leading-4 text-accent-ink"
+                className="absolute top-1 left-6 min-w-4 animate-enter rounded-full bg-danger px-1 text-center font-mono text-xs leading-4 text-accent-ink"
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
@@ -71,19 +77,25 @@ export default function TopBar({
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             aria-label={`${userName}, account menu`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm text-ink hover:bg-surface-2"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm text-ink transition-colors hover:bg-surface-2"
           >
             <span aria-hidden="true">
               <Avatar name={userName} />
             </span>
             <span className="hidden max-w-40 truncate md:inline">{userName}</span>
-            <ChevronDown aria-hidden="true" className="size-4 text-ink-2" />
+            <ChevronDown
+              aria-hidden="true"
+              className={clsx(
+                'size-4 text-ink-2 transition-transform duration-300 ease-soft',
+                menuOpen && 'rotate-180',
+              )}
+            />
           </button>
 
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 z-30 mt-1 w-60 rounded-md border border-rule bg-surface py-1 shadow-popover"
+              className="absolute right-0 z-30 mt-1 w-60 origin-top-right animate-enter overflow-hidden rounded-md border border-rule bg-surface py-1 shadow-popover"
             >
               <div className="border-b border-rule px-4 py-2.5">
                 <p className="truncate text-sm font-medium text-ink">{userName}</p>

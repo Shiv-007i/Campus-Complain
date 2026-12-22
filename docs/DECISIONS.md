@@ -108,3 +108,21 @@ Decision:
 - Analytics and the CSV export are open to coordinators for their own categories, and to the admin for all.
 - Look: ink rules above sections, large plain figures, tables without boxes. No new colours, fonts or motion.
 Covered by D-023; the owner reviews it at the end.
+
+## D-026 · 2026-12-22 · Rounder, livelier look; one colour per role; alerts by trade
+Context: owner: "remember this is a demo which I think I would be running on my local server, not deploying … make the animation smoother … use round boxes … a small circle kind of following the cursor, things popping up a little bit when a button is being clicked … if the issue is about electricity, so the electrician should get the notification. If it's about plumbing … the plumber, should get the alert". Later: "make a color list … They share the same stuff and look same, just a little bit different".
+Decision:
+- Shape: corners are 7, 11 and 18 px and badges are round. This replaces the 2 and 4 px limits and the "no pill, no bounce" rules of README §14.1 and §14.4. Content sits in white `panel` boxes with one soft shadow. Paper background, Fraunces, hairlines and honest status marks stay.
+- Colour list: only the accent changes per role. Student forest green, coordinator indigo, staff copper, admin plum (`--color-role-*` in `theme.css`).
+- Motion: one main curve, 100 to 300 ms on controls, one short entrance per page (0.5 s). Buttons grow slightly and dip when pressed, the menu and tab markers glide, dialogs and toasts pop in, the bell swings. A small dot follows a real mouse and opens into a ring over clickable things; it never shows on touch screens, while typing, or with reduced motion. The traced outline from D-017 is gone and the letter roll stays on main buttons only.
+- Taken from a study of Awwwards winners and product sites (Linear, Stripe, Vercel, Notion): press-in buttons, fast hovers, one curve, small overshoot on pop-ups. Left out on purpose: intro loaders, smooth-scroll libraries, long transitions, hiding the real cursor.
+- Alerts by trade: when a student reports an issue, the coordinator and every active staff member whose trade covers that category are told at once. The coordinator still verifies and assigns (§4.2). Staff see these under "New in your trade". Open pages look for new alerts every 10 seconds and show them.
+- The project runs on the owner's computer. P5-01 (going online) is not needed now; the setup files stay for later.
+Requested by the owner.
+
+## D-027 · 2026-12-22 · Own login page and own home page for every role
+Context: owner: "make separate pages for the coordinator. What coordinator sees must be different from the student … a single login page should not be used by everyone. Everyone should get their own login page and roll number."
+Decision:
+- `/login` asks who you are. `/login/student`, `/login/coordinator`, `/login/staff` and `/login/admin` each accept only their own kind of ID (roll number, `CRD-`, `STF-`, `ADM-`) and point to the right page otherwise. This replaces the single login page of README §13.1.
+- Four different homes. Student: own complaints. Coordinator: a triage desk for their categories. Staff: the next job to go to. Admin: the health of the whole campus.
+Requested by the owner.

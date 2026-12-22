@@ -74,7 +74,7 @@ export default function IssueTimeline({ events, status, now = new Date() }) {
             {!isLast && (
               <span aria-hidden="true" className="absolute top-7 bottom-0 left-3 w-px bg-rule" />
             )}
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-accent bg-surface text-accent">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-accent bg-surface text-accent">
               <Icon aria-hidden="true" className="size-3.5" />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -96,7 +96,7 @@ export default function IssueTimeline({ events, status, now = new Date() }) {
           )}
           <span
             aria-hidden="true"
-            className={clsx('size-6 shrink-0 rounded-sm border border-dashed border-rule-strong')}
+            className={clsx('size-6 shrink-0 rounded-full border border-dashed border-rule-strong')}
           />
           <p className="pt-0.5 text-ink-3">
             {STATUS_LABEL[step]}

@@ -8,7 +8,7 @@ export default function EmptyState({ icon: Icon, title, children, action, classN
   return (
     <div
       className={clsx(
-        'flex flex-col items-center gap-3 border border-dashed border-rule-strong px-6 py-10 text-center',
+        'flex flex-col items-center gap-3 rounded-md border border-dashed border-rule-strong px-6 py-10 text-center',
         className,
       )}
     >

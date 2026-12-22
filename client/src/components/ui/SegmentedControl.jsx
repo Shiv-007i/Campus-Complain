@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import { useId } from 'react'
+import { useSlidingMarker } from '@/hooks/useSlidingMarker.js'
 
 /**
  * One choice from a few options, e.g. urgency (README §7.1).
@@ -8,16 +9,22 @@ import { useId } from 'react'
  */
 export default function SegmentedControl({ legend, name, options, value, onChange, hint }) {
   const hintId = useId()
+  const rowRef = useSlidingMarker(value)
   return (
     <fieldset className="flex flex-col gap-1.5" aria-describedby={hint ? hintId : undefined}>
       <legend className="mb-1.5 text-sm font-medium text-ink">{legend}</legend>
-      <div className="inline-flex w-full divide-x divide-rule-strong rounded-sm border border-rule-strong bg-surface sm:w-auto">
+      <div
+        ref={rowRef}
+        className="relative inline-flex w-full rounded-sm border border-rule-strong bg-surface p-1 sm:w-auto"
+      >
+        <span aria-hidden="true" className="slide-marker inset-y-1 rounded-xs bg-accent" />
         {options.map((option) => (
           <label
             key={option.value}
+            data-selected={value === option.value}
             className={clsx(
-              'flex min-h-11 flex-1 cursor-pointer items-center justify-center px-4 text-sm',
-              'has-checked:bg-accent has-checked:font-medium has-checked:text-accent-ink',
+              'relative flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-xs px-2 text-sm sm:px-4',
+              'font-medium transition-colors duration-200 has-checked:text-accent-ink',
               'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
             )}
           >

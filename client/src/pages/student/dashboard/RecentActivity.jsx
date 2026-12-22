@@ -27,12 +27,12 @@ function eventLabel(event) {
 /** The last five events across the student's own issues (README §13.1). */
 export default function RecentActivity({ events, now }) {
   return (
-    <section aria-labelledby="activity-heading" className="min-w-0 lg:col-span-5">
+    <section aria-labelledby="activity-heading" className="panel min-w-0 p-5 sm:p-6 lg:col-span-5">
       <SectionHead id="activity-heading" title="Recent activity" />
       {events.length === 0 ? (
         <p className="text-ink-2">No recent updates on your complaints yet.</p>
       ) : (
-        <ol className="divide-y divide-rule border-y border-rule">
+        <ol className="divide-y divide-rule border-t border-rule">
           {events.map((event) => (
             <li key={event.id} className="py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -73,7 +73,7 @@ export default function LocationsPanel() {
       </div>
 
       {block?.floors.map((floor) => (
-        <section key={floor.id} aria-labelledby={`floor-${floor.id}`}>
+        <section key={floor.id} aria-labelledby={`floor-${floor.id}`} className="panel p-5 sm:p-6">
           <SectionHead id={`floor-${floor.id}`} title={floorName(floor)}>
             {actionsFor('floors', floor, floorName(floor))}
           </SectionHead>

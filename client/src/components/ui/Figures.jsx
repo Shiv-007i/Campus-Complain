@@ -4,7 +4,7 @@ import CountUp from '@/components/motion/CountUp.jsx'
 const TONES = { alert: 'text-danger', action: 'text-accent' }
 
 /**
- * A row of headline numbers under one ink rule, like a newspaper's figures strip.
+ * A row of headline numbers, each in its own round box.
  * items: [{ label, value, tone?, note?, noteTone?, text? }]. `tone` colours a number
  * only when it is above zero; `text` replaces the counting number ("3.2 d", "—").
  */
@@ -12,13 +12,13 @@ export default function Figures({ items }) {
   return (
     <dl
       className={clsx(
-        'grid grid-cols-2 gap-x-6 gap-y-6 border-t border-ink pt-4',
+        'grid grid-cols-2 gap-3 sm:gap-4',
         items.length === 4 && 'sm:grid-cols-4',
         items.length === 3 && 'sm:grid-cols-3',
       )}
     >
       {items.map(({ label, value, text, tone, note, noteTone = 'text-ink-2' }) => (
-        <div key={label} className="flex flex-col">
+        <div key={label} className="panel flex flex-col p-4 sm:p-5">
           <dt className="text-sm text-ink-2">{label}</dt>
           <dd
             className={clsx(

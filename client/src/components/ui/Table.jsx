@@ -10,15 +10,23 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
  * columns: [{ key, header, align?, className?, secondary?, render?(row) }]
  *          (a `secondary` column is left out on phones)
  * rows:    plain objects; `rowKey(row)` gives each a stable key.
+ * `framed` draws the round box; leave it off inside a panel.
  * The first column is the row header (scope="row") for screen readers.
  */
-export default function Table({ caption, columns, rows, rowKey, minWidth = 'sm:min-w-[40rem]' }) {
+export default function Table({
+  caption,
+  columns,
+  rows,
+  rowKey,
+  minWidth = 'sm:min-w-[40rem]',
+  framed = true,
+}) {
   return (
     <div
       role="region"
       aria-label={caption}
       tabIndex={0}
-      className="relative overflow-x-auto border-y border-rule"
+      className={clsx('relative overflow-x-auto', framed ? 'panel' : 'border-t border-rule')}
     >
       <table className={clsx('w-full border-collapse', minWidth)}>
         <caption className="sr-only">{caption}</caption>
@@ -29,7 +37,8 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'sm:m
                 key={column.key}
                 scope="col"
                 className={clsx(
-                  'label-caps px-3 py-2 first:pl-0 last:pr-0',
+                  'label-caps px-3 py-2.5',
+                  framed ? 'first:pl-5 last:pr-5' : 'first:pl-0 last:pr-0',
                   ALIGN[column.align ?? 'left'],
                   column.secondary && 'hidden sm:table-cell',
                 )}
@@ -41,7 +50,7 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'sm:m
         </thead>
         <tbody className="divide-y divide-rule">
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="hover:bg-surface-2/50">
+            <tr key={rowKey(row)} className="transition-colors duration-200 hover:bg-surface-2/50">
               {columns.map((column, index) => {
                 const Cell = index === 0 ? 'th' : 'td'
                 return (
@@ -49,7 +58,8 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'sm:m
                     key={column.key}
                     scope={index === 0 ? 'row' : undefined}
                     className={clsx(
-                      'px-3 py-3 first:pl-0 last:pr-0 align-top text-sm font-normal text-ink',
+                      'px-3 py-3 align-top text-sm font-normal text-ink',
+                      framed ? 'first:pl-5 last:pr-5' : 'first:pl-0 last:pr-0',
                       ALIGN[column.align ?? 'left'],
                       column.className,
                       column.secondary && 'hidden sm:table-cell',

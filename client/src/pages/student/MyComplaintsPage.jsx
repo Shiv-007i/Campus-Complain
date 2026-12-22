@@ -1,10 +1,10 @@
 import { FilePlus2 } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { ROUTES, studentComplaintPath } from '@/app/routes.js'
 import IssueList from '@/components/issue/IssueList.jsx'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import Button from '@/components/ui/Button.jsx'
+import ButtonLink from '@/components/ui/ButtonLink.jsx'
 import Card from '@/components/ui/Card.jsx'
 import EmptyState from '@/components/ui/EmptyState.jsx'
 import Pagination from '@/components/ui/Pagination.jsx'
@@ -35,13 +35,9 @@ const TABS = [
 
 function ReportLink() {
   return (
-    <Link
-      to={ROUTES.STUDENT_REPORT}
-      className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink hover:bg-accent/90"
-    >
-      <FilePlus2 aria-hidden="true" className="size-4" />
+    <ButtonLink to={ROUTES.STUDENT_REPORT} Icon={FilePlus2}>
       Report an issue
-    </Link>
+    </ButtonLink>
   )
 }
 

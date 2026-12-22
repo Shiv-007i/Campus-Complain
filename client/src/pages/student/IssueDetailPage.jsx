@@ -115,16 +115,16 @@ export default function StudentIssueDetailPage() {
       <IssueHeader issue={issue} now={now} />
 
       {/* Phones show actions first, then the report, then the timeline (README §14.5). */}
-      <Reveal className="mt-8 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]" stagger={0.1}>
+      <Reveal className="mt-8 grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr]" stagger={0.1}>
         <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
           <ActionsPanel issue={issue} viewer={user} now={now} onAction={handleAction} />
         </div>
 
-        <div className="flex flex-col gap-8 lg:col-span-7 lg:row-span-2 lg:row-start-1">
+        <div className="panel flex flex-col gap-8 p-5 sm:p-6 lg:col-span-7 lg:row-span-2 lg:row-start-1">
           <IssueFacts issue={issue} isOwnIssue={issue.reporterId === user.id} now={now} />
         </div>
 
-        <div className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:row-start-2">
+        <div className="panel flex flex-col gap-8 p-5 sm:p-6 lg:col-span-5 lg:col-start-8 lg:row-start-2">
           <section aria-labelledby="timeline-heading">
             <h2 id="timeline-heading" className="label-caps">
               Status timeline

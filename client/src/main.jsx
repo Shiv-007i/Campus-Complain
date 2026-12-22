@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { AppProviders } from '@/app/providers.jsx'
+import CursorCircle from '@/components/motion/CursorCircle.jsx'
 import { router } from '@/app/router.jsx'
 // Self-hosted fonts (README §9.1, §14.3): Fraunces with its optical-size axis,
 // Public Sans for UI text, IBM Plex Mono for codes and timestamps.
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppProviders>
       <RouterProvider router={router} />
+      <CursorCircle />
     </AppProviders>
   </StrictMode>,
 )

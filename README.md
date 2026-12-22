@@ -623,7 +623,7 @@ Error codes: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `VAL
 | POST | `/auth/logout` | any | Invalidate the token |
 | GET | `/categories` | any | List of categories |
 | GET | `/locations` | any | Full location tree |
-| GET | `/issues` | any | List. Query params: `scope=mine\|public\|queue`, `status`, `categoryId`, `blockId`, `priority`, `deadline=overdue\|due_soon`, `escalated=true`, `q`, `sort=newest\|oldest\|deadline\|priority`, `page`, `pageSize` |
+| GET | `/issues` | any | List. Query params: `scope=mine\|public\|queue\|trade` (`trade`: unassigned issues in a staff member's trade), `status`, `categoryId`, `blockId`, `priority`, `deadline=overdue\|due_soon`, `escalated=true`, `q`, `sort=newest\|oldest\|deadline\|priority`, `page`, `pageSize` |
 | GET | `/issues/similar` | student | `categoryId`, `roomId` → open similar issues (§7.5) |
 | GET | `/issues/:id` | allowed viewers | Issue with `events`, `comments`, `escalations`, `photos` |
 | POST | `/issues` | student | multipart: fields from §7.1 + `photos[]` |
@@ -689,7 +689,8 @@ Derived fields such as `deadlineState` are computed **on the client** from `doma
 
 | Route | Role | Page |
 |---|---|---|
-| `/login` | public | Login |
+| `/login` | public | Choose who you are (D-027) |
+| `/login/student`, `/login/coordinator`, `/login/staff`, `/login/admin` | public | Login page for one role |
 | `/` | any | Redirect by role |
 | `/student` | student | Student dashboard |
 | `/student/report` | student | Report an issue |
@@ -710,10 +711,10 @@ URLs use the human code (`CF-2026-0142`). Filter state on list pages lives **in 
 
 ### 13.1 Page specifications
 
-**Login**
+**Login** (one page per role since D-027; the points below apply to each)
 - Split editorial layout: the left side has the CampusFix wordmark, the institution name and a short line ("Report clearly. Resolve quickly."). The right side has the form.
 - The identifier field accepts a 13-digit roll number **or** `CRD-/STF-/ADM-###`. Validate the format before submitting. Show/hide password toggle.
-- Wrong credentials: one generic message ("Roll number or password is incorrect"), never a hint about which one was wrong.
+- Wrong credentials: one generic message ("ID or password is incorrect"), never a hint about which one was wrong.
 - Demo accounts helper (§8.1) when demo mode is on.
 
 **Student dashboard**
@@ -769,6 +770,8 @@ The look combines the calm authority of a well-designed **university website or 
 
 **Aim for:** strong typographic hierarchy, generous but disciplined whitespace, 1 px rules to separate content (like newspaper columns), one confident accent colour, information density where it helps (tables, timelines) and calm everywhere else.
 
+> **Updated by D-026:** round panels, one accent colour per role and livelier motion. Where this section and D-026 differ, D-026 wins.
+
 > At the start of Phase 1, the agent must present this direction as a short proposal, including a token sheet and one sample screen (the Issue detail page), and **wait for the owner's approval** before building the other pages. The owner may adjust it. Record the final tokens in `docs/DECISIONS.md`.
 
 ### 14.2 Colour tokens (starting point)
@@ -782,7 +785,7 @@ The look combines the calm authority of a well-designed **university website or 
 | `ink` | `#1C1B19` | Primary text |
 | `ink-2` | `#4A4740` | Secondary text |
 | `ink-3` | `#7A766D` | Muted text, placeholders (decorative or large text only) |
-| `accent` | `#1E4D3B` | Brand, primary buttons, focus rings, links |
+| `accent` | `#1E4D3B` | Brand, primary buttons, focus rings, links. Changes with the role (D-026): student `#1E4D3B`, coordinator `#2F3F7A`, staff `#84431A`, admin `#5C2B56` |
 | `accent-ink` | `#FFFFFF` | Text on the accent colour |
 | `danger` | `#B3261E` | Overdue, destructive actions, errors |
 | `warning` | `#9A5B00` | Due soon, cautions |
@@ -818,8 +821,8 @@ Scale (rem): `0.75 · 0.875 · 1 · 1.125 · 1.375 · 1.75 · 2.25 · 3`. Body t
 ### 14.4 Spacing, layout and shape
 
 - Spacing uses a **4 px base**, with the scale `4, 8, 12, 16, 24, 32, 48, 64, 96`.
-- **Border radius:** 2 px for inputs, buttons and badges. 4 px maximum for panels and dialogs. Circles only for avatars.
-- **Borders over shadows.** Use a 1 px `rule` border. Popovers and dialogs may use one soft shadow: `0 8px 24px rgba(28,27,25,.12)`.
+- **Border radius (D-026):** 7 px for small marks, 11 px for inputs and buttons, 18 px for panels and dialogs. Badges and avatars are fully round.
+- **Borders and soft shadows (D-026).** Panels have a 1 px `rule` border and a faint warm shadow. Popovers and dialogs use a stronger one. All shadows are tokens in `theme.css`.
 - **Layout:** the content maximum width is 1200 px. The desktop sidebar is 240 px. The content area uses a 12-column grid with 24 px gutters.
 
 ### 14.5 Responsive rules
@@ -1142,10 +1145,16 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 
 ### Phase 5: Deployment and polish ← **current**
 
-- [ ] ⛔ P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos). (setup ready; needs the owner's accounts, see docs/DEPLOYMENT.md)
+- [ ] ⛔ P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos). (not needed now: the demo runs locally, D-026; setup is ready in docs/DEPLOYMENT.md)
 - [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices.
 - [x] P5-03 Demo script and final screenshots for the report.
 - [ ] P5-04 Owner approves the final version.
+
+**Added during work**
+
+- [ ] 🔄 P5-05 Rounder look, smoother motion, one colour per role, cursor circle (D-026; owner asked for it).
+- [ ] P5-06 Alerts for the matching trade, live on open pages (D-026; owner asked for it).
+- [ ] P5-07 Own login page and own home page for every role (D-027; owner asked for it).
 
 ### Future scope (do not build unless the owner asks)
 

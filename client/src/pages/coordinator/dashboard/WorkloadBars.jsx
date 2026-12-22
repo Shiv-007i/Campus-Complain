@@ -16,10 +16,10 @@ export default function WorkloadBars({ rows }) {
                 {row.overdue > 0 && <span className="text-danger"> · {row.overdue} overdue</span>}
               </span>
             </div>
-            <div className="h-1.5 w-full bg-surface-2">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
               {/* A thin sliver keeps a non-zero category visible next to a busy one. */}
               <div
-                className="h-full bg-accent"
+                className="h-full rounded-full bg-accent transition-[width] duration-700 ease-soft"
                 style={{ width: `${row.open > 0 ? Math.max(4, pct) : 0}%` }}
               />
             </div>

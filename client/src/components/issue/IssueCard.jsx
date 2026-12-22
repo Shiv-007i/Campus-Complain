@@ -16,7 +16,7 @@ export default function IssueCard({ issue, to, now = new Date(), showReporter = 
   const affectedCount = issue.affectedCount ?? 0
 
   return (
-    <article className="flex flex-col gap-3 rounded-md border border-rule bg-surface p-4">
+    <article className="flex flex-col gap-3 panel lift p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs text-ink-2">{issue.code}</span>
         <StatusBadge status={issue.status} />

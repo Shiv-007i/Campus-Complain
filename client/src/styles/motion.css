@@ -34,33 +34,65 @@
   transform: translateY(-100%);
 }
 
-/* ── Line trace: an outline is drawn around the control, starting top-left ── */
-.trace-trigger {
-  position: relative;
-  --trace-color: var(--color-accent);
-}
-.trace {
+/* ── Sliding marker: glides to the selected tab or option (useSlidingMarker) ── */
+.slide-marker {
   position: absolute;
-  inset: -3px;
-  width: calc(100% + 6px);
-  height: calc(100% + 6px);
+  left: 0;
+  width: var(--marker-width, 0);
+  transform: translateX(var(--marker-x, 0));
+  transition:
+    transform 280ms var(--ease-soft),
+    width 280ms var(--ease-soft);
+}
+
+/* ── Arrows lean towards where a link goes ── */
+.nudge {
+  transition: transform 200ms var(--ease-soft);
+}
+:is(a, button, .lift):is(:hover, :focus-visible) .nudge {
+  transform: translateX(3px);
+}
+
+/* ── Cursor circle (CursorCircle.jsx): a small dot that opens into a ring ── */
+.cursor-circle {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  padding: 0;
+  border: 0;
   overflow: visible;
+  background: none;
   pointer-events: none;
 }
-.trace rect {
-  fill: none;
-  stroke: var(--trace-color);
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 300ms var(--ease-ink);
+.cursor-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  opacity: 0;
+  transform: scale(0.1);
+  transition:
+    transform 240ms var(--ease-pop),
+    opacity 180ms,
+    background-color 180ms;
 }
-:is(.trace-trigger:hover, .trace-trigger:focus-visible) .trace rect {
-  stroke-dashoffset: 0;
-  transition-duration: 420ms;
+.cursor-circle[data-state='idle']::before {
+  opacity: 0.4;
+  transform: scale(0.32);
 }
-.trace-trigger:disabled .trace {
-  display: none;
+.cursor-circle[data-state='link']::before {
+  opacity: 0.55;
+  transform: scale(1);
+  background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+.cursor-circle[data-state='press']::before {
+  opacity: 0.75;
+  transform: scale(0.72);
+  background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 /* ── Pen underline: an uneven ink stroke drawn under a word ── */

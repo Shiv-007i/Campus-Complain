@@ -14,7 +14,7 @@ export default function Badge({ tone = 'neutral', className, children }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1 rounded-sm border border-rule bg-surface px-1.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-full border border-rule bg-surface px-2 py-0.5 text-xs font-medium',
         TONES[tone],
         className,
       )}

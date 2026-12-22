@@ -1,35 +1,22 @@
-import { formatInTimeZone } from 'date-fns-tz'
 import InkUnderline from '@/components/motion/InkUnderline.jsx'
 import Reveal from '@/components/motion/Reveal.jsx'
-import { TIMEZONE } from '@/domain/constants.js'
-
-const STEPS = [
-  ['Report', 'Pick the exact room, add a photo, and say what is wrong.'],
-  ['Verify', 'A coordinator checks it within 24 h and sets the deadline.'],
-  ['Resolve', 'Follow every step on a timeline until it is fixed.'],
-]
+import LoginDateline from '@/pages/auth/LoginDateline.jsx'
 
 /**
- * Left column of the login page, set like a newspaper front page: dateline,
- * masthead, a pen-underlined promise and how the process works (D-017).
+ * Left column of a role's login page, set like a newspaper front page: dateline,
+ * masthead, a pen-underlined promise and three things this person can do (D-017).
  */
-export default function LoginMasthead({ institution }) {
-  const dateline = formatInTimeZone(new Date(), TIMEZONE, 'EEEE, d MMMM yyyy')
+export default function LoginMasthead({ points }) {
   return (
     <section className="flex flex-col justify-between border-b border-rule bg-surface-2 px-6 py-10 sm:px-10 lg:col-span-5 lg:border-r lg:border-b-0 lg:px-12 lg:py-14">
       <Reveal stagger={0.09}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-y-2 border-ink py-2 font-mono text-xs tracking-wide text-ink-2 uppercase">
-          <span>{institution}</span>
-          <span>{dateline}</span>
-        </div>
-        <h1 className="mt-8 font-display text-5xl font-semibold text-ink sm:text-6xl sm:leading-none sm:tracking-[-0.03em]">
-          CampusFix
-        </h1>
+        <LoginDateline />
+        <p className="mt-8 font-display text-5xl font-semibold text-ink">CampusFix</p>
         <p className="mt-4 max-w-md font-display text-xl leading-snug text-ink-2 sm:text-2xl">
           Report clearly. Resolve <InkUnderline active>quickly.</InkUnderline>
         </p>
         <ol className="mt-10 hidden border-t border-rule lg:block">
-          {STEPS.map(([title, text], i) => (
+          {points.map(([title, text], i) => (
             <li key={title} className="flex gap-5 border-b border-rule py-4">
               <span className="w-11 shrink-0 font-display text-2xl leading-none text-accent tabular-nums">
                 {String(i + 1).padStart(2, '0')}

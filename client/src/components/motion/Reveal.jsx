@@ -13,8 +13,8 @@ gsap.registerPlugin(useGSAP)
 export default function Reveal({
   as: Tag = 'div',
   items = ':scope > *',
-  stagger = 0.04,
-  y = 6,
+  stagger = 0.05,
+  y = 12,
   className,
   children,
 }) {
@@ -28,10 +28,10 @@ export default function Reveal({
         gsap.from(targets, {
           autoAlpha: 0,
           y,
-          duration: 0.45,
-          ease: 'power2.out',
+          duration: 0.5,
+          ease: 'power3.out',
           // Long lists finish in under a second however many rows there are.
-          stagger: { each: stagger, amount: Math.min(targets.length * stagger, 0.35) },
+          stagger: { each: stagger, amount: Math.min(targets.length * stagger, 0.3) },
           clearProps: 'opacity,visibility,transform',
         })
       })

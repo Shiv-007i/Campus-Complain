@@ -865,11 +865,11 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
 
     // Seed "Me too" counts so ≥ 5 issues have count ≥ 3.
     if (idx < 8) {
-      const supporterIds = [
-        otherStudents[(idx + 7) % otherStudents.length].id,
-        otherStudents[(idx + 11) % otherStudents.length].id,
-        otherStudents[(idx + 17) % otherStudents.length].id,
-      ].filter((id) => id !== reporter.id)
+      // 3 to 7 other students, so the counts differ from issue to issue.
+      const supporterIds = Array.from(
+        { length: 3 + ((idx * 3) % 5) },
+        (_, n) => otherStudents[(idx + 7 + n * 5) % otherStudents.length].id,
+      ).filter((id) => id !== reporter.id)
       addAffected(issue.id, supporterIds)
     } else if (idx % 5 === 0) {
       const supporter = otherStudents[(idx + 9) % otherStudents.length]

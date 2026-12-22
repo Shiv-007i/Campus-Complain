@@ -1,5 +1,6 @@
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { clsx } from 'clsx'
+import { useEffect, useState } from 'react'
 
 // Each tone has its own icon, so the meaning never rests on colour alone (§5.2).
 const TONES = {
@@ -9,26 +10,42 @@ const TONES = {
 }
 // Errors stay until dismissed, since they usually ask the reader to do something.
 const AUTO_DISMISS_MS = 5000
+const EXIT_MS = 200
 
 /** One toast: enters with a short fade and scale (§14.7), closes itself or by its button. */
 export default function Toast({ id, message, tone, onDismiss }) {
   const { Icon, iconClass } = TONES[tone]
 
+  const [leaving, setLeaving] = useState(false)
+
+  useEffect(() => {
+    if (!leaving) return undefined
+    const timer = setTimeout(() => onDismiss(id), EXIT_MS)
+    return () => clearTimeout(timer)
+  }, [leaving, id, onDismiss])
+
   useEffect(() => {
     if (tone === 'error') return undefined
-    const timer = setTimeout(() => onDismiss(id), AUTO_DISMISS_MS)
+    const timer = setTimeout(() => setLeaving(true), AUTO_DISMISS_MS)
     return () => clearTimeout(timer)
-  }, [id, tone, onDismiss])
+  }, [tone])
 
   return (
-    <div className="flex animate-enter items-start gap-3 rounded-md border border-rule bg-surface py-2 pr-2 pl-4 text-sm text-ink shadow-popover">
+    <div
+      className={clsx(
+        'flex items-start gap-3 rounded-md border border-rule bg-surface py-2 pr-2 pl-4 text-sm text-ink shadow-popover',
+        leaving
+          ? 'translate-x-6 opacity-0 transition-[opacity,translate] duration-200 ease-in'
+          : 'animate-enter',
+      )}
+    >
       <Icon aria-hidden="true" className={`mt-2.5 size-4 shrink-0 ${iconClass}`} />
       <p className="flex-1 py-2">{message}</p>
       <button
         type="button"
-        onClick={() => onDismiss(id)}
+        onClick={() => setLeaving(true)}
         aria-label="Dismiss notification"
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-2 hover:bg-surface-2"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2"
       >
         <X aria-hidden="true" className="size-4" />
       </button>

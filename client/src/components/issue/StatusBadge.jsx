@@ -46,7 +46,7 @@ export default function StatusBadge({ status, className }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 rounded-sm border border-rule bg-surface px-2 py-0.5 text-sm',
+        'inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-0.5 text-sm',
         mark.muted ? 'text-ink-2' : 'text-ink',
         className,
       )}

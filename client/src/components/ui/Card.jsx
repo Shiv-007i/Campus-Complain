@@ -2,7 +2,7 @@ import { clsx } from 'clsx'
 import { useId } from 'react'
 
 /**
- * A bordered panel (README §14.4): 1 px rule, at most 4 px radius, no shadow.
+ * A round panel (D-026).
  * With a `title` it becomes a labelled <section> with a serif heading and
  * an optional `actions` slot on the right.
  */
@@ -12,7 +12,7 @@ export default function Card({ title, actions, className, children }) {
   return (
     <Tag
       aria-labelledby={title ? headingId : undefined}
-      className={clsx('rounded-md border border-rule bg-surface p-5', className)}
+      className={clsx('panel p-5 sm:p-6', className)}
     >
       {title && (
         <div className="mb-3 flex items-center justify-between gap-3">

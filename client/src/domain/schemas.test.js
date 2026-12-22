@@ -37,12 +37,16 @@ describe('loginSchema (README §13.1)', () => {
     },
   )
 
-  it.each(['259990000001', '25999000000011', 'crd-001', 'XYZ-001', 'CRD-01', ''])(
+  it.each(['259990000001', '25999000000011', 'XYZ-001', 'CRD-01', ''])(
     'rejects %s',
     (identifier) => {
       expect(errorsFor(loginSchema, { identifier, password: 'x' })).toHaveProperty('identifier')
     },
   )
+
+  it('accepts small letters and stores the ID in capitals', () => {
+    expect(loginSchema.parse({ identifier: 'crd-001', password: 'x' }).identifier).toBe('CRD-001')
+  })
 
   it('requires a password', () => {
     expect(errorsFor(loginSchema, { identifier: 'CRD-001', password: '' })).toHaveProperty(

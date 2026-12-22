@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { NOTIFICATIONS_PATH, ROUTES } from '@/app/routes.js'
+import { LOGIN_PATH, NOTIFICATIONS_PATH, ROUTES } from '@/app/routes.js'
 import AppShell from '@/components/layout/AppShell.jsx'
 import { COORDINATOR_NAV } from '@/components/layout/coordinatorNav.js'
 import { ADMIN_NAV, STAFF_NAV } from '@/components/layout/staffAdminNav.js'
@@ -8,7 +8,8 @@ import { STUDENT_NAV } from '@/components/layout/studentNav.js'
 import { useToast } from '@/components/ui/toastContext.js'
 import { ROLE } from '@/domain/constants.js'
 import { useAuth } from '@/hooks/useAuth.js'
-import { useNotifications } from '@/hooks/useNotifications.js'
+import { useLiveAlerts, useNotifications } from '@/hooks/useNotifications.js'
+import { useRoleTheme } from '@/hooks/useRoleTheme.js'
 import { USE_MOCK } from '@/services/http.js'
 
 // Loaded when opened, so its form code is not part of every page.
@@ -41,6 +42,8 @@ export default function ConnectedAppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const showToast = useToast()
+  useRoleTheme(user?.role)
+  useLiveAlerts(notifResponse?.data, showToast)
   const [passwordOpen, setPasswordOpen] = useState(false)
 
   const navItems = NAV_BY_ROLE[user?.role] ?? []
@@ -48,7 +51,7 @@ export default function ConnectedAppShell() {
   const unreadCount = notifResponse?.meta?.unreadCount ?? 0
 
   // The login page ends the session, so a form with unsaved text can ask first.
-  const handleLogout = () => navigate(ROUTES.LOGIN, { state: { signOut: true } })
+  const handleLogout = () => navigate(LOGIN_PATH[user.role], { state: { signOut: true } })
 
   const handleResetDemo = () => {
     resetDemoData()
@@ -70,7 +73,10 @@ export default function ConnectedAppShell() {
       // The server's demo data is reset with `npm run db:reset`, never from a browser.
       onResetDemo={USE_MOCK ? handleResetDemo : undefined}
     >
-      <Outlet />
+      {/* A new key per address replays the short fade (D-026). */}
+      <div key={location.pathname} className="animate-page">
+        <Outlet />
+      </div>
       {passwordOpen && (
         <Suspense>
           <PasswordDialog onClose={() => setPasswordOpen(false)} />

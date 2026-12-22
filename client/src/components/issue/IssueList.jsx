@@ -25,7 +25,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
         role="region"
         aria-label={caption}
         tabIndex={0}
-        className="relative hidden overflow-x-auto border-y border-rule lg:block"
+        className="panel relative hidden overflow-x-auto lg:block"
       >
         <table className="w-full border-collapse">
           <caption className="sr-only">{caption}</caption>
@@ -36,7 +36,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
                   key={header}
                   scope="col"
                   className={clsx(
-                    'label-caps px-2 py-2 text-left first:pl-0 last:pr-0 xl:px-3',
+                    'label-caps px-2 py-3 text-left first:pl-5 last:pr-5 xl:px-3',
                     header === 'Updated' && 'hidden xl:table-cell',
                   )}
                 >

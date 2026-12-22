@@ -25,6 +25,11 @@
   --color-ink-3: #6b675e;
   --color-accent: #1e4d3b;
   --color-accent-ink: #ffffff;
+  /* One colour per role (D-026); `accent` takes the signed-in role's one. */
+  --color-role-student: #1e4d3b;
+  --color-role-coordinator: #2f3f7a;
+  --color-role-staff: #84431a;
+  --color-role-admin: #5c2b56;
   --color-danger: #b3261e;
   --color-warning: #9a5b00;
 
@@ -75,41 +80,117 @@
   /* Content column is at most 1200 px wide (§14.4); spacing uses Tailwind's 4 px base. */
   --container-content: 1200px;
 
-  /* 2 px for inputs, buttons and badges; 4 px maximum for panels; circles only for avatars (§14.4). */
+  /* Round shapes (D-026): small marks, then controls, then panels and dialogs. */
   --radius-*: initial;
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --radius-xs: 7px;
+  --radius-sm: 11px;
+  --radius-md: 18px;
   --radius-full: 9999px;
 
-  /* Borders over shadows: one soft shadow for popovers and dialogs only (§14.4). */
+  /* Soft, warm shadows: resting panels, things that rise on hover, floating layers. */
   --shadow-*: initial;
-  --shadow-popover: 0 8px 24px rgb(28 27 25 / 0.12);
+  --shadow-card: 0 1px 2px rgb(28 27 25 / 0.04), 0 8px 24px -16px rgb(28 27 25 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(28 27 25 / 0.05), 0 18px 36px -18px rgb(28 27 25 / 0.28);
+  --shadow-popover: 0 4px 12px rgb(28 27 25 / 0.08), 0 24px 48px -16px rgb(28 27 25 / 0.26);
 
-  /* Motion: 120–200 ms, ease-out, opacity and transform only (§14.7). */
-  --animate-reveal: reveal 180ms ease-out both;
-  --animate-enter: enter 160ms ease-out both;
+  /* Motion (D-026). `soft` settles gently; `pop` goes a little past the end and back. */
+  --ease-soft: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-pop: cubic-bezier(0.3, 1.35, 0.6, 1);
+  --animate-page: page 260ms var(--ease-soft) both;
+  --animate-enter: enter 280ms var(--ease-pop) both;
+  --animate-ring: ring 700ms ease-in-out;
 
-  @keyframes reveal {
+  /* A new page fades in; its content is moved by Reveal. */
+  @keyframes page {
     from {
       opacity: 0;
-      transform: translateY(4px);
+    }
+  }
+
+  /* The bell swings when an alert arrives. */
+  @keyframes ring {
+    20% {
+      transform: rotate(16deg);
+    }
+    40% {
+      transform: rotate(-13deg);
+    }
+    60% {
+      transform: rotate(8deg);
+    }
+    80% {
+      transform: rotate(-4deg);
+    }
+  }
+
+  /* Dialogs, menus and toasts pop in. */
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
+}
 
-  /* Dialogs and toasts fade and scale up from 98 % (§14.7). */
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
+/*
+ * One colour per role (D-026). Everything else is shared, so the four areas look like
+ * one website: only `accent` changes. useRoleTheme() sets data-role on <html>.
+ * Student: forest green. Coordinator: indigo. Staff: copper. Admin: plum.
+ */
+:root[data-role='COORDINATOR'] {
+  --color-accent: var(--color-role-coordinator);
+}
+:root[data-role='STAFF'] {
+  --color-accent: var(--color-role-staff);
+}
+:root[data-role='ADMIN'] {
+  --color-accent: var(--color-role-admin);
+}
+
+/* The round box most content sits in. */
+@utility panel {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* A clickable box: rises on hover and focus, sinks when pressed. */
+@utility lift {
+  transition:
+    transform 240ms var(--ease-soft),
+    box-shadow 240ms var(--ease-soft),
+    border-color 150ms;
+  &:is(:hover, :focus-within) {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-rule));
+    box-shadow: var(--shadow-lift);
+  }
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+/* Buttons and icon buttons: grow a little on hover, dip when pressed, spring back. */
+@utility pop {
+  transition:
+    transform 260ms var(--ease-pop),
+    color 150ms,
+    background-color 150ms,
+    border-color 150ms;
+  &:is(:hover, :focus-visible) {
+    transform: scale(1.03);
+  }
+  &:active {
+    transform: scale(0.96);
+    transition-duration: 100ms;
+  }
+  &:disabled {
+    transform: none;
   }
 }
 

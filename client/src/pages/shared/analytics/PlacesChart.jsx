@@ -31,7 +31,7 @@ export default function PlacesChart({ rows, label }) {
               formatter={(value) => [value, 'Reported']}
               separator=": "
               itemStyle={{ color: 'var(--color-ink-2)' }}
-              contentStyle={{ borderColor: 'var(--color-rule)', borderRadius: 2, fontSize: 14 }}
+              contentStyle={{ borderColor: 'var(--color-rule)', borderRadius: 11, fontSize: 14 }}
             />
             <Bar
               dataKey="count"

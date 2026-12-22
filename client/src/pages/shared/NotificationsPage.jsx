@@ -102,19 +102,19 @@ export default function NotificationsPage() {
         <div className="flex flex-col gap-8">
           {grouped.map(([day, list]) => (
             <section key={day} aria-label={day}>
-              <h2 className="label-caps border-b border-rule pb-2">{day}</h2>
-              <ul className="divide-y divide-rule border-b border-rule">
+              <h2 className="label-caps pb-2">{day}</h2>
+              <ul className="panel divide-y divide-rule overflow-hidden">
                 {list.map((item) => (
                   <li
                     key={item.id}
-                    className={`flex flex-col gap-2 px-3 py-4 sm:flex-row sm:items-start sm:justify-between ${
-                      item.read ? 'bg-transparent' : 'bg-surface'
+                    className={`flex flex-col gap-2 px-5 py-4 transition-colors duration-200 hover:bg-surface-2/50 sm:flex-row sm:items-start sm:justify-between ${
+                      item.read ? '' : 'bg-accent/5'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         {!item.read && (
-                          <span className="inline-flex items-center gap-1 rounded-sm border border-accent bg-surface-2 px-1.5 py-0.5 text-xs font-medium text-accent">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-surface-2 px-2 py-0.5 text-xs font-medium text-accent">
                             Unread
                           </span>
                         )}
