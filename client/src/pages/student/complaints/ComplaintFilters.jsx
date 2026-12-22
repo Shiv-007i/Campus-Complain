@@ -1,7 +1,7 @@
 import Button from '@/components/ui/Button.jsx'
 import SearchField from '@/components/ui/SearchField.jsx'
 import Select from '@/components/ui/Select.jsx'
-import { STATUSES, STATUS_LABEL } from '@/domain/constants.js'
+import { STATUS_LABEL } from '@/domain/constants.js'
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
@@ -14,15 +14,22 @@ const SORT_OPTIONS = [
  * My complaints filter bar (README §13.1): search, category, block, sort and an
  * optional exact status. Values come from the URL; every change goes back to it.
  */
-export default function ComplaintFilters({ values, categories, locations, total, onChange }) {
+export default function ComplaintFilters({
+  values,
+  statuses,
+  categories,
+  locations,
+  total,
+  onChange,
+}) {
   const { q, categoryId, blockId, sort, status } = values
   const filtered = Boolean(categoryId || blockId || status || q)
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
       <SearchField
         id="search-complaints"
         label="Search by title or code"
-        className="sm:col-span-2 lg:col-span-2"
+        className="col-span-2"
         value={q}
         onChange={(event) => onChange({ q: event.target.value })}
         placeholder="Search title or CF-2026-..."
@@ -52,6 +59,18 @@ export default function ComplaintFilters({ values, categories, locations, total,
         />
       </div>
       <div>
+        <label htmlFor="filter-status" className="sr-only">
+          Specific status
+        </label>
+        <Select
+          id="filter-status"
+          value={status}
+          placeholder="Any status"
+          options={statuses.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
+          onChange={(event) => onChange({ status: event.target.value })}
+        />
+      </div>
+      <div>
         <label htmlFor="filter-sort" className="sr-only">
           Sort order
         </label>
@@ -63,19 +82,7 @@ export default function ComplaintFilters({ values, categories, locations, total,
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
-        <div className="w-full sm:w-56">
-          <label htmlFor="filter-status" className="sr-only">
-            Specific status
-          </label>
-          <Select
-            id="filter-status"
-            value={status}
-            placeholder="Any status in this tab"
-            options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
-            onChange={(event) => onChange({ status: event.target.value })}
-          />
-        </div>
+      <div className="flex flex-wrap items-center gap-3 col-span-2 xl:col-span-6">
         {filtered && (
           <Button
             variant="ghost"

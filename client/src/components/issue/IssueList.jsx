@@ -1,9 +1,10 @@
+import { clsx } from 'clsx'
 import Reveal from '@/components/motion/Reveal.jsx'
 import IssueCard from '@/components/issue/IssueCard.jsx'
 import IssueRow from '@/components/issue/IssueRow.jsx'
 
 /**
- * A list of issues: a real table from 768 px up, cards below (README §13.1, §14.5).
+ * A list of issues: a real table from 1024 px up, cards below (README §13.1, §14.5).
  * Same data in both. The table scrolls inside its own frame when space runs out.
  */
 export default function IssueList({ issues, caption, linkFor, now, showReporter = false }) {
@@ -24,9 +25,9 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
         role="region"
         aria-label={caption}
         tabIndex={0}
-        className="relative hidden overflow-x-auto border-y border-rule md:block"
+        className="relative hidden overflow-x-auto border-y border-rule lg:block"
       >
-        <table className="w-full min-w-[56rem] border-collapse">
+        <table className="w-full border-collapse">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-b border-rule-strong">
@@ -34,7 +35,10 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
                 <th
                   key={header}
                   scope="col"
-                  className="label-caps px-3 py-2 text-left first:pl-0 last:pr-0"
+                  className={clsx(
+                    'label-caps px-2 py-2 text-left first:pl-0 last:pr-0 xl:px-3',
+                    header === 'Updated' && 'hidden xl:table-cell',
+                  )}
                 >
                   {header}
                 </th>
@@ -55,7 +59,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
         </table>
       </div>
 
-      <Reveal className="grid gap-3 md:hidden" stagger={0.05}>
+      <Reveal className="grid gap-3 sm:grid-cols-2 lg:hidden" stagger={0.05}>
         {issues.map((issue) => (
           <IssueCard
             key={issue.id}

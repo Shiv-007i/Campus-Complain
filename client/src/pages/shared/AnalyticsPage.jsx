@@ -37,6 +37,7 @@ const CATEGORY_COLUMNS = [
   {
     key: 'averageHours',
     header: 'Average time to fix',
+    secondary: true,
     align: 'right',
     className: number,
     render: (row) => duration(row.averageHours),

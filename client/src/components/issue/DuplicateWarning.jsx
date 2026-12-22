@@ -47,16 +47,23 @@ export default function DuplicateWarning({ issues, categoryName, roomLabel, onMe
                 {issue.title}
               </Link>
             </div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={pending}
-              onClick={() => onMeToo(issue)}
-            >
-              <ThumbsUp aria-hidden="true" className="size-4" />
-              Me too
-            </Button>
+            {/* Only the viewer's own reports carry a reporterId (§3.1). */}
+            {issue.reporterId || issue.viewerAffected ? (
+              <span className="text-sm text-ink-2">
+                {issue.reporterId ? 'Your report' : 'You added “Me too”'}
+              </span>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={pending}
+                onClick={() => onMeToo(issue)}
+              >
+                <ThumbsUp aria-hidden="true" className="size-4" />
+                Me too
+              </Button>
+            )}
           </li>
         ))}
       </ul>

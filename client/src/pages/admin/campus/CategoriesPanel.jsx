@@ -101,8 +101,14 @@ export default function CategoriesPanel() {
       header: 'Coordinator',
       render: (c) => c.coordinator?.name ?? <span className="text-danger">Nobody</span>,
     },
-    { key: 'staffCount', header: 'Staff', align: 'right', className: 'font-mono' },
-    { key: 'openIssues', header: 'Open issues', align: 'right', className: 'font-mono' },
+    { key: 'staffCount', header: 'Staff', secondary: true, align: 'right', className: 'font-mono' },
+    {
+      key: 'openIssues',
+      header: 'Open issues',
+      secondary: true,
+      align: 'right',
+      className: 'font-mono',
+    },
     {
       key: 'actions',
       header: 'Actions',
@@ -111,6 +117,7 @@ export default function CategoriesPanel() {
         <Button
           variant="ghost"
           size="sm"
+          className="-my-2"
           aria-label={`Edit ${c.name}`}
           onClick={() => setEditing(c)}
         >
@@ -136,7 +143,7 @@ export default function CategoriesPanel() {
         columns={columns}
         rows={categories}
         rowKey={(category) => category.id}
-        minWidth="min-w-[42rem]"
+        minWidth="sm:min-w-[42rem]"
       />
       <div>
         <Button variant="secondary" onClick={() => setEditing('new')}>

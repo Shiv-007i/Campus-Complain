@@ -36,7 +36,7 @@ function activeNavMatch(navItems, pathname) {
  * Connected AppShell layout route wired to auth, notifications bell and demo reset (§14.5, §16).
  */
 export default function ConnectedAppShell() {
-  const { user, logout, resetDemoData } = useAuth()
+  const { user, resetDemoData } = useAuth()
   const { data: notifResponse } = useNotifications(Boolean(user))
   const location = useLocation()
   const navigate = useNavigate()
@@ -47,10 +47,8 @@ export default function ConnectedAppShell() {
   const currentPath = activeNavMatch(navItems, location.pathname)
   const unreadCount = notifResponse?.meta?.unreadCount ?? 0
 
-  const handleLogout = async () => {
-    await logout()
-    navigate(ROUTES.LOGIN, { replace: true })
-  }
+  // The login page ends the session, so a form with unsaved text can ask first.
+  const handleLogout = () => navigate(ROUTES.LOGIN, { state: { signOut: true } })
 
   const handleResetDemo = () => {
     resetDemoData()

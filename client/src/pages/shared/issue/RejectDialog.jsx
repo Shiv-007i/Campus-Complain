@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Dialog from '@/components/ui/Dialog.jsx'
 import FormField from '@/components/ui/FormField.jsx'
+import SearchField from '@/components/ui/SearchField.jsx'
 import Select from '@/components/ui/Select.jsx'
 import { ACTION, ISSUE_STATUS as S, REJECT_REASON, TEXT_LIMITS } from '@/domain/constants.js'
 import { TRANSITION_SCHEMAS } from '@/domain/schemas.js'
@@ -17,8 +18,14 @@ function RejectForm({ issue, candidates, onClose, onTransition, pending }) {
   const [reason, setReason] = useState(REJECT_REASON.INVALID)
   const [duplicateOfId, setDuplicateOfId] = useState('')
   const isDuplicate = reason === REJECT_REASON.DUPLICATE
+  const [search, setSearch] = useState('')
+  const words = search.trim().toLowerCase()
+  const matches = (item) =>
+    words
+      ? `${item.code} ${item.title} ${item.location.label}`.toLowerCase().includes(words)
+      : item.categoryId === issue.categoryId
   const duplicateOptions = candidates
-    .filter((item) => item.id !== issue.id)
+    .filter((item) => item.id !== issue.id && (matches(item) || item.id === duplicateOfId))
     .map((item) => ({ value: item.id, label: `${item.code} · ${item.title}` }))
 
   return (
@@ -53,7 +60,19 @@ function RejectForm({ issue, candidates, onClose, onTransition, pending }) {
         )}
       </FormField>
       {isDuplicate && (
-        <FormField label="Original issue">
+        <SearchField
+          id="duplicate-search"
+          label="Search all open issues"
+          placeholder="Search all open issues by title, room or code"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      )}
+      {isDuplicate && (
+        <FormField
+          label="Original issue"
+          hint={words ? `${duplicateOptions.length} found` : 'Open issues in the same category.'}
+        >
           {(field) => (
             <Select
               {...field}

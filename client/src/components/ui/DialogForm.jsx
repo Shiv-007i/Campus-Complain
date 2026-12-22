@@ -18,12 +18,12 @@ export default function DialogForm({
         </p>
       )}
       {children}
-      <div className="mt-2 flex flex-wrap gap-3">
-        <Button type="submit" variant={danger ? 'danger' : 'primary'} loading={pending}>
-          {submitLabel}
-        </Button>
+      <div className="mt-2 flex flex-wrap justify-end gap-3">
         <Button type="button" variant="secondary" onClick={onCancel}>
           Cancel
+        </Button>
+        <Button type="submit" variant={danger ? 'danger' : 'primary'} loading={pending}>
+          {submitLabel}
         </Button>
       </div>
     </form>

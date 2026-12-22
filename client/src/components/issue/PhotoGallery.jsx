@@ -66,7 +66,7 @@ export default function PhotoGallery({ photos = [], categoryId }) {
       <ul
         className={clsx(
           'grid gap-3',
-          total === 1 ? 'max-w-md grid-cols-1' : 'grid-cols-2 sm:grid-cols-3',
+          total === 1 ? 'max-w-lg grid-cols-1' : 'grid-cols-2 sm:grid-cols-3',
         )}
       >
         {photos.map((photo, index) => {

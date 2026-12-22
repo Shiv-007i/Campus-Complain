@@ -125,7 +125,7 @@ export default function IssueQueuePage() {
                 showReporter
               />
               <Pagination
-                page={page}
+                page={response.meta.page}
                 totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
                 onChange={(next) => update({ page: next })}
               />

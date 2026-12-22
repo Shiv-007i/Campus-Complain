@@ -74,7 +74,9 @@ export function readBody(req) {
   for (const [key, value] of Object.entries(req.body ?? {})) {
     const name = key.endsWith('[]') ? key.slice(0, -2) : key
     if (name === 'photos' || name === 'photo') continue
-    body[name] = value === 'true' ? true : value === 'false' ? false : value
+    // A form upload turns each line break into two characters, which would break the length limits.
+    const plain = typeof value === 'string' ? value.replaceAll('\r\n', '\n') : value
+    body[name] = plain === 'true' ? true : plain === 'false' ? false : plain
   }
   const files = req.files ?? []
   const photos = files.filter((f) => f.fieldname.replace('[]', '') === 'photos').map(toFileLike)

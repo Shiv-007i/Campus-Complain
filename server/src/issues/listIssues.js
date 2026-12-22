@@ -8,7 +8,7 @@ import {
 } from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from '../db.js'
-import { readPage } from '../http/validate.js'
+import { readPage, readSearch } from '../http/validate.js'
 import { ISSUE_INCLUDE, presentIssue, toDomainIssue } from './view.js'
 
 const PRIORITY_RANK = Object.fromEntries(PRIORITIES.map((p, i) => [p, i + 1]))
@@ -42,7 +42,7 @@ function buildWhere(viewer, query) {
   if (String(query.escalated) === 'true') {
     and.push({ escalationLevel: { gt: 0 }, status: { notIn: [...TERMINAL_STATUSES] } })
   }
-  const q = String(query.q ?? '').trim()
+  const q = readSearch(query.q)
   if (q) {
     const contains = { contains: q, mode: 'insensitive' }
     and.push({
@@ -93,8 +93,9 @@ export async function listIssues(viewer, query, now = new Date()) {
         : SORTS.newest
   items.sort(sort)
 
-  const page = readPage(query.page)
   const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(Number(query.pageSize)) || 20))
+  const lastPage = Math.max(1, Math.ceil(items.length / pageSize))
+  const page = Math.min(lastPage, readPage(query.page))
   const pageIds = items.slice((page - 1) * pageSize, page * pageSize).map((i) => i.id)
 
   const full = await prisma.issue.findMany({

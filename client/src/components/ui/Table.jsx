@@ -7,11 +7,12 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
  * headers. When it is wider than the screen it scrolls inside its own frame,
  * which is focusable and labelled so keyboard users can scroll it too (§14.5).
  *
- * columns: [{ key, header, align?, className?, render?(row) }]
+ * columns: [{ key, header, align?, className?, secondary?, render?(row) }]
+ *          (a `secondary` column is left out on phones)
  * rows:    plain objects; `rowKey(row)` gives each a stable key.
  * The first column is the row header (scope="row") for screen readers.
  */
-export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-w-[40rem]' }) {
+export default function Table({ caption, columns, rows, rowKey, minWidth = 'sm:min-w-[40rem]' }) {
   return (
     <div
       role="region"
@@ -30,6 +31,7 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-
                 className={clsx(
                   'label-caps px-3 py-2 first:pl-0 last:pr-0',
                   ALIGN[column.align ?? 'left'],
+                  column.secondary && 'hidden sm:table-cell',
                 )}
               >
                 {column.header}
@@ -50,6 +52,7 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-
                       'px-3 py-3 first:pl-0 last:pr-0 align-top text-sm font-normal text-ink',
                       ALIGN[column.align ?? 'left'],
                       column.className,
+                      column.secondary && 'hidden sm:table-cell',
                     )}
                   >
                     {column.render ? column.render(row) : row[column.key]}

@@ -14,11 +14,11 @@ const SORT_OPTIONS = [
 export default function QueueFilters({ values, locations, total, onChange }) {
   const { q, blockId, priority, sort } = values
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
       <SearchField
         id="queue-search"
         label="Search by title, room or code"
-        className="sm:col-span-2 lg:col-span-2"
+        className="col-span-2"
         value={q}
         onChange={(event) => onChange({ q: event.target.value })}
         placeholder="Search title, room or CF-2026-..."
@@ -59,7 +59,7 @@ export default function QueueFilters({ values, locations, total, onChange }) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
+      <div className="flex flex-wrap items-center gap-3 xl:col-span-5">
         {(blockId || priority || q) && (
           <Button
             variant="ghost"

@@ -21,6 +21,6 @@ export function useUrlFilters() {
     setSearchParams(next, { replace: onlySearch })
   }
 
-  const page = Math.max(1, Number(searchParams.get('page')) || 1)
+  const page = Math.max(1, Math.trunc(Number(searchParams.get('page'))) || 1)
   return { params: searchParams, page, update }
 }

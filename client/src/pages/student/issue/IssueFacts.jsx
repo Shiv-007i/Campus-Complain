@@ -56,7 +56,7 @@ export default function IssueFacts({ issue, isOwnIssue, now }) {
         <h2 id="description-heading" className="label-caps">
           Description
         </h2>
-        <p className="mt-2 max-w-prose text-ink">{issue.description}</p>
+        <p className="mt-2 max-w-prose whitespace-pre-line text-ink">{issue.description}</p>
       </section>
 
       <section aria-labelledby="details-heading">

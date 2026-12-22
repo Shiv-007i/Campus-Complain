@@ -10,6 +10,7 @@ import {
   RESOLUTION_WINDOW_MS,
   ROLE,
   SYSTEM_ROLE,
+  PRIORITY_LABEL,
 } from '@/domain/constants.js'
 import { formatIssueCode } from '@/domain/format.js'
 import { getResolutionDeadline, getVerificationDeadline } from '@/domain/sla.js'
@@ -777,7 +778,7 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
       addEvent(events, issue.id, E.STATUS_CHANGED, coord, verifiedAt, {
         fromStatus: S.REPORTED,
         toStatus: S.VERIFIED,
-        note: `Verified by coordinator. Priority set to ${priority}.`,
+        note: `Verified by coordinator. Priority set to ${PRIORITY_LABEL[priority]}.`,
       })
       if (assignedAt) {
         addEvent(events, issue.id, E.ASSIGNED, coord, assignedAt, {

@@ -54,7 +54,6 @@ export default function NotificationsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="Updates"
         title="Notifications"
         subtitle={
           unreadCount > 0
@@ -123,6 +122,7 @@ export default function NotificationsPage() {
                         {item.issueCode && (
                           <Link
                             to={issuePathForRole(user.role, item.issueCode)}
+                            onClick={() => !item.read && markRead.mutate(item.id)}
                             className="font-mono text-xs text-accent underline-offset-4 hover:underline"
                           >
                             {item.issueCode}
@@ -138,6 +138,7 @@ export default function NotificationsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="-ml-3 self-start sm:ml-0"
                         disabled={markRead.isPending}
                         onClick={() => markRead.mutate(item.id)}
                       >

@@ -5,10 +5,10 @@ import {
   ERROR_CODE,
   EVENT_TYPE as E,
   ISSUE_STATUS as S,
+  PRIORITY_LABEL,
   MAX_OPEN_REPORTS,
   NOTIFICATION_TYPE as N,
   PRIORITIES,
-  PRIORITY_LABEL,
   REJECT_REASON,
   ROLE,
   isTerminal,
@@ -40,6 +40,9 @@ import {
   pushNotification,
 } from '@/mocks/handlers/helpers.js'
 import { created, fail, fileToDataUrl, ok } from '@/mocks/httpResponse.js'
+
+/** What changed, followed by the person's own note if they wrote one. */
+const withNote = (change, note) => (note ? `${change} ${note}` : change)
 
 const PRIORITY_RANK = Object.fromEntries(PRIORITIES.map((p, idx) => [p, idx + 1]))
 
@@ -329,7 +332,7 @@ export async function handleTransition(db, viewer, idOrCode, body, now = new Dat
     pushEvent(db, issue.id, E.STATUS_CHANGED, viewer, nowIso, {
       fromStatus,
       toStatus: to,
-      note: input.note || `Verified. Final priority set to ${input.priority}.`,
+      note: withNote(`Final priority set to ${PRIORITY_LABEL[input.priority]}.`, input.note),
     })
     pushNotification(
       db,
@@ -371,7 +374,7 @@ export async function handleTransition(db, viewer, idOrCode, body, now = new Dat
       N.STATUS_CHANGED,
       issue.id,
       'Complaint rejected',
-      `${issue.code} was rejected (${input.rejectReason}).`,
+      `${issue.code} was rejected: ${input.note}`,
       nowIso,
     )
   } else if (to === S.WITHDRAWN) {
@@ -423,7 +426,7 @@ export async function handleTransition(db, viewer, idOrCode, body, now = new Dat
     pushEvent(db, issue.id, E.ASSIGNED, viewer, nowIso, {
       fromStatus,
       toStatus: to,
-      note: input.note || `Assigned to ${staff.name} (${staff.trade}).`,
+      note: withNote(`Assigned to ${staff.name} (${staff.trade}).`, input.note),
     })
     pushNotification(
       db,
