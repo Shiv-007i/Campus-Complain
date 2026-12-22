@@ -1132,19 +1132,19 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P3-03 Full walkthrough against the real backend. (c6efe2b)
 - [ ] P3-04 Owner approves Phase 3. (checked at the end, D-023)
 
-### Phase 4: Staff, admin and analytics ← **current**
+### Phase 4: Staff, admin and analytics
 
-- [x] P4-01 Staff work list and status updates.
-- [x] P4-02 Admin: users, categories, locations.
-- [x] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance.
-- [x] P4-04 CSV export.
+- [x] P4-01 Staff work list and status updates. (1e5a1f0)
+- [x] P4-02 Admin: users, categories, locations. (1e5a1f0)
+- [x] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance. (1e5a1f0)
+- [x] P4-04 CSV export. (d797170)
 - [ ] P4-05 Owner approves Phase 4. (checked at the end, D-023)
 
-### Phase 5: Deployment and polish
+### Phase 5: Deployment and polish ← **current**
 
-- [ ] P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos).
-- [ ] P5-02 Lighthouse ≥ 90 for accessibility and best practices.
-- [ ] P5-03 Demo script and final screenshots for the report.
+- [ ] ⛔ P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos). (setup ready; needs the owner's accounts, see docs/DEPLOYMENT.md)
+- [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices.
+- [x] P5-03 Demo script and final screenshots for the report.
 - [ ] P5-04 Owner approves the final version.
 
 ### Future scope (do not build unless the owner asks)
