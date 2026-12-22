@@ -640,6 +640,14 @@ Error codes: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `VAL
 | GET | `/dashboard/student` | student | Counts, recent activity, own issues needing attention |
 | GET | `/dashboard/coordinator` | coordinator | Queue counts, overdue, escalations, per-category workload, staff load |
 | GET | `/users/staff` | coordinator/admin | Staff list with current open assignment counts |
+| POST | `/issues/:id/priority` | coordinator/admin | `{ priority, note }`: change the final priority (§5.1, D-025) |
+| POST | `/auth/password` | any | `{ currentPassword, newPassword }` (D-025) |
+| GET | `/analytics` | coordinator (own categories) / admin | `days=30\|90\|180`: totals, trend, categories, places (P4-03) |
+| GET | `/analytics/issues.csv` | coordinator (own categories) / admin | The issues as a CSV file (P4-04) |
+| GET, POST, PATCH | `/admin/users`, `/admin/users/:id` | admin | List, add, edit or switch off accounts (P4-02) |
+| POST | `/admin/users/:id/password` | admin | Reset a password |
+| GET, POST, PATCH | `/admin/categories`, `/admin/categories/:id` | admin | Categories and their coordinator |
+| POST, PATCH, DELETE | `/admin/blocks`, `/admin/floors`, `/admin/rooms` (`/:id`) | admin | The location tree |
 
 ### 12.2 Core object shapes
 
@@ -691,6 +699,10 @@ Derived fields such as `deadlineState` are computed **on the client** from `doma
 | `/coordinator` | coordinator | Coordinator dashboard |
 | `/coordinator/issues` | coordinator | Issue queue |
 | `/coordinator/issues/:code` | coordinator | Issue detail with actions |
+| `/coordinator/analytics`, `/coordinator/notifications` | coordinator | Analytics for own categories, Notifications (D-024, D-025) |
+| `/staff`, `/staff/issues/:code`, `/staff/notifications` | staff | Work list, Issue detail, Notifications |
+| `/admin`, `/admin/issues`, `/admin/issues/:code`, `/admin/notifications` | admin | Overview, All issues, Issue detail, Notifications |
+| `/admin/analytics`, `/admin/people`, `/admin/campus` | admin | Analytics, Accounts, Categories and locations |
 | `/403`, `*` | any | Forbidden, Not found |
 | `/_design`, `/_design/issue` | dev only | Design proposal (P1-08): component sheet and the static Issue detail mockup. Registered only when `import.meta.env.DEV` is true, so it never ships in a production build. |
 

@@ -36,6 +36,41 @@ function report(agent, { photo = JPEG, title = 'Projector flickers in C-204 lab'
     : req
 }
 
+describe('hostile requests', () => {
+  it('takes photos only from uploaded files, never from the body', async () => {
+    const res = await student.post('/api/issues').send({
+      categoryId: 'ELEC',
+      blockId: 'blk_c',
+      floorId: 'fl_c_2',
+      roomId: 'rm_c_204',
+      title: 'A photo that is not a file',
+      description: 'This request describes a photo instead of uploading one to the server.',
+      urgency: 'HIGH',
+      consent: true,
+      photos: [{ type: 'image/jpeg', size: 5, ext: 'html', buffer: '<h1>x</h1>' }],
+    })
+    expect(res.status).toBe(422)
+    expect(res.body.error.fields.photos).toBeTruthy()
+  })
+
+  it.each([
+    ['/api/issues?q=%00', 400],
+    ['/api/issues/%00', 400],
+    ['/api/issues?sort=__proto__', 200],
+    ['/api/issues?page=1e400', 200],
+  ])('answers %s with %i, not a server error', async (url, status) => {
+    expect((await student.get(url)).status).toBe(status)
+  })
+
+  it('refuses an upload it cannot read', async () => {
+    const res = await student
+      .post('/api/issues')
+      .set('Content-Type', 'multipart/form-data')
+      .send('nonsense')
+    expect(res.status).toBe(400)
+  })
+})
+
 describe('issues: list, detail, create, edit (P2-05)', () => {
   it('lists my complaints with the §12 envelope and paging meta', async () => {
     const res = await other.get('/api/issues?scope=mine')
