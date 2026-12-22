@@ -1,4 +1,5 @@
 import InkUnderline from '@/components/motion/InkUnderline.jsx'
+import RiseText from '@/components/motion/RiseText.jsx'
 import Reveal from '@/components/motion/Reveal.jsx'
 import LoginDateline from '@/pages/auth/LoginDateline.jsx'
 
@@ -8,30 +9,29 @@ import LoginDateline from '@/pages/auth/LoginDateline.jsx'
  */
 export default function LoginMasthead({ points }) {
   return (
-    <section className="flex flex-col justify-between border-b border-rule bg-surface-2 px-6 py-10 sm:px-10 lg:col-span-5 lg:border-r lg:border-b-0 lg:px-12 lg:py-14">
+    <section className="flex flex-col justify-between sunrise px-6 py-10 sm:px-10 [--sunrise-height:0px] lg:col-span-5 lg:px-12 lg:[--sunrise-height:32%] lg:py-14">
       <Reveal stagger={0.09}>
         <LoginDateline />
-        <p className="mt-8 font-display text-5xl font-semibold text-ink">CampusFix</p>
-        <p className="mt-4 max-w-md font-display text-xl leading-snug text-ink-2 sm:text-2xl">
+        <p className="mt-8 font-display text-5xl font-normal">
+          <RiseText by="letter">CampusFix</RiseText>
+        </p>
+        <p className="mt-4 max-w-md font-display text-xl leading-snug text-night-ink-2 sm:text-2xl">
           Report clearly. Resolve <InkUnderline active>quickly.</InkUnderline>
         </p>
-        <ol className="mt-10 hidden border-t border-rule lg:block">
+        <ol className="mt-10 hidden border-t border-night-rule lg:block">
           {points.map(([title, text], i) => (
-            <li key={title} className="flex gap-5 border-b border-rule py-4">
-              <span className="w-11 shrink-0 font-display text-2xl leading-none text-accent tabular-nums">
+            <li key={title} className="flex gap-5 border-b border-night-rule py-4">
+              <span className="w-11 shrink-0 font-display text-2xl leading-none text-ember tabular-nums">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span>
-                <span className="block font-medium text-ink">{title}</span>
-                <span className="block text-sm text-ink-2">{text}</span>
+                <span className="block font-medium">{title}</span>
+                <span className="block text-sm text-night-ink-2">{text}</span>
               </span>
             </li>
           ))}
         </ol>
       </Reveal>
-      <p className="mt-10 hidden font-mono text-xs tracking-wide text-ink-2 uppercase lg:block">
-        Every report: a timeline, a named coordinator, a deadline.
-      </p>
     </section>
   )
 }

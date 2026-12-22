@@ -157,3 +157,12 @@ Requested by the owner.
 ## D-032 · 2026-12-22 · Phases 2 to 5 approved
 Context: owner: "quite happy with the stuff , push it to the git". Asked whether to tick the four approval boxes, the owner answered: "do what need to be done".
 Decision: P2-10, P3-04, P4-05 and P5-04 are ticked. P5-01 (going online) stays open and is not needed for the demo (D-026). Approved by owner.
+
+## D-033 · 2026-12-22 · "Dusk" palette and rising motion
+Context: owner: "https://www.bondapp.io/ i like this website … scrap the design and color theory behind the website and update our website according to this and use this website animation and learn them … https://arboresens.fr/".
+Decision: we took the ideas, not the material: no logo, image, text, font file or code of either site is used.
+- Colour theory from Bond: one warm family from espresso (`night`, `ink`) to cream (`paper`), one glowing colour (`ember`) used sparingly. Main buttons are dark pills, headlines are light serif with tight spacing, the sidebar is dark, and a sunrise glow marks where dark meets light. The glow is allowed on the start and login pages only.
+- The four role colours stay, tuned to the same evening light: ember, dusk blue, moss, wine. All text pairs meet WCAG AA.
+- Motion from Arboresens: titles rise word by word (the name letter by letter) from behind an edge, panels unroll, links draw their line, arrows swap, timeline steps slide in on scroll. One curve: `cubic-bezier(0.07, 0.36, 0.11, 0.99)`.
+- Left out on purpose: its loading screen, its smooth-scroll library (D-018) and fading text on scroll, which was too pale to read.
+Requested by the owner.

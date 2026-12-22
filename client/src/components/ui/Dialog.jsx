@@ -24,7 +24,7 @@ export default function Dialog({ open, onClose, title, children }) {
       className="m-auto w-[min(92vw,40rem)] animate-enter rounded-md border border-rule bg-surface p-0 text-ink shadow-popover backdrop:animate-page backdrop:bg-ink/40"
     >
       <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3">
-        <h2 id={titleId} className="font-display text-lg font-semibold">
+        <h2 id={titleId} className="font-display text-lg font-medium">
           {title}
         </h2>
         <button

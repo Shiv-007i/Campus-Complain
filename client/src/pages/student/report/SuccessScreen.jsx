@@ -15,7 +15,7 @@ export default function SuccessScreen({ issue }) {
           />
           <div>
             <p className="label-caps">Complaint submitted</p>
-            <h1 className="mt-1 font-display text-2xl font-semibold text-ink">
+            <h1 className="mt-1 font-display text-2xl font-normal text-ink">
               <span className="font-mono">{issue.code}</span>
             </h1>
             <p className="mt-2 text-sm text-ink">{issue.title}</p>

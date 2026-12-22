@@ -5,7 +5,7 @@ export default function WorkSection({ id, title, hint, issues, empty, pathFor, n
   return (
     <section aria-labelledby={id}>
       <div className="mb-3 flex items-baseline gap-3">
-        <h2 id={id} className="font-display text-xl font-semibold text-ink">
+        <h2 id={id} className="font-display text-xl font-normal text-ink">
           {title}
         </h2>
         <span className="font-mono text-sm text-ink-2">{issues.length}</span>

@@ -776,7 +776,7 @@ The look combines the calm authority of a well-designed **university website or 
 
 **Aim for:** strong typographic hierarchy, generous but disciplined whitespace, 1 px rules to separate content (like newspaper columns), one confident accent colour, information density where it helps (tables, timelines) and calm everywhere else.
 
-> **Updated by D-026:** round panels, one accent colour per role and livelier motion. Where this section and D-026 differ, D-026 wins.
+> **Updated by D-026 and D-033:** round panels, one accent colour per role, the warm "Dusk" palette, a dark sidebar, pill buttons, one sunrise glow on the start and login pages, and rising titles. Where this section and those decisions differ, the decisions win. The current colours are in `client/src/styles/theme.css`.
 
 > At the start of Phase 1, the agent must present this direction as a short proposal, including a token sheet and one sample screen (the Issue detail page), and **wait for the owner's approval** before building the other pages. The owner may adjust it. Record the final tokens in `docs/DECISIONS.md`.
 
@@ -791,7 +791,7 @@ The look combines the calm authority of a well-designed **university website or 
 | `ink` | `#1C1B19` | Primary text |
 | `ink-2` | `#4A4740` | Secondary text |
 | `ink-3` | `#7A766D` | Muted text, placeholders (decorative or large text only) |
-| `accent` | `#1E4D3B` | Brand, primary buttons, focus rings, links. Changes with the role (D-026): student `#1E4D3B`, coordinator `#2F3F7A`, staff `#84431A`, admin `#5C2B56` |
+| `accent` | `#1E4D3B` | Brand, primary buttons, focus rings, links. Changes with the role (D-026): student `#A34A24`, coordinator `#3D5670`, staff `#5A6126`, admin `#7B3549` (D-033) |
 | `accent-ink` | `#FFFFFF` | Text on the accent colour |
 | `danger` | `#B3261E` | Overdue, destructive actions, errors |
 | `warning` | `#9A5B00` | Due soon, cautions |
@@ -1162,6 +1162,7 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P5-06 Alerts for the matching trade, live on open pages (D-026; owner asked for it).
 - [x] P5-07 Own login page and own home page for every role (D-027; owner asked for it).
 - [x] P5-08 Two chances for the coordinator, written applications to the admin, coordinator requests and a review of each fix (D-028; owner asked for it).
+- [x] P5-09 "Dusk" palette and rising motion, inspired by two sites the owner chose (D-033; owner asked for it).
 
 ### Future scope (do not build unless the owner asks)
 

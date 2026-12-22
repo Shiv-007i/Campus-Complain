@@ -22,10 +22,10 @@ export default function CrashPage() {
   if (reloading) return <p className="p-6 text-ink-2">Loading…</p>
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-12">
-      <p className="mb-8 border-b border-ink pb-3 font-display text-xl font-semibold text-ink">
+      <p className="mb-8 border-b border-ink pb-3 font-display text-xl font-normal text-ink">
         CampusFix
       </p>
-      <h1 className="font-display text-3xl font-semibold text-ink">This page could not be shown</h1>
+      <h1 className="font-display text-3xl font-normal text-ink">This page could not be shown</h1>
       <p className="mt-3 text-ink-2">
         Try again. If it keeps happening, go back to the start page.
       </p>

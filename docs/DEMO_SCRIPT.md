@@ -28,10 +28,10 @@ To stop everything later, run the same command with `-Stop` instead of `-Fresh`.
 
 | Role | Colour | Home page | Can do |
 |---|---|---|---|
-| Student | green | Own complaints, what needs action, issues around campus | Report, follow, review the fix or say "not fixed", remind, write to the admin, Me too |
-| Coordinator | indigo | A desk for their own categories: verify next, ready to assign, escalations, staff load | Verify, reject, assign, change priority, answer reminders, ask the admin for help |
-| Maintenance staff | copper | The next job to go to, the rest of their jobs, new issues in their trade | Start and finish jobs, add an "after" photo |
-| Admin | plum | The whole campus: which desk is falling behind, problem places | Answer applications and requests, manage people, categories and places, analytics, CSV |
+| Student | ember orange | Own complaints, what needs action, issues around campus | Report, follow, review the fix or say "not fixed", remind, write to the admin, Me too |
+| Coordinator | dusk blue | A desk for their own categories: verify next, ready to assign, escalations, staff load | Verify, reject, assign, change priority, answer reminders, ask the admin for help |
+| Maintenance staff | moss green | The next job to go to, the rest of their jobs, new issues in their trade | Start and finish jobs, add an "after" photo |
+| Admin | wine red | The whole campus: which desk is falling behind, problem places | Answer applications and requests, manage people, categories and places, analytics, CSV |
 
 ## Who gets an alert
 

@@ -22,7 +22,7 @@ export default function Card({
     >
       {title && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          <Heading id={headingId} className="font-display text-lg font-semibold text-ink">
+          <Heading id={headingId} className="font-display text-lg font-medium text-ink">
             {title}
           </Heading>
           {actions}

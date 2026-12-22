@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import RollText from '@/components/motion/RollText.jsx'
 
 const VARIANTS = {
-  primary: 'border-accent bg-accent text-accent-ink hover:bg-accent/90',
+  primary: 'border-night bg-night text-night-ink hover:bg-night-2',
   secondary: 'border-rule-strong bg-surface text-ink hover:bg-surface-2',
 }
 
@@ -14,7 +14,7 @@ export default function ButtonLink({ to, href, variant = 'primary', Icon, classN
     <Tag
       {...(href ? { href } : { to })}
       className={clsx(
-        'pop roll-trigger inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 font-medium',
+        'pop roll-trigger inline-flex min-h-11 items-center gap-2 rounded-full border px-5 font-medium',
         VARIANTS[variant],
         className,
       )}

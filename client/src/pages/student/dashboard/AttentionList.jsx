@@ -32,7 +32,7 @@ export default function AttentionList({ items }) {
                   </div>
                   <Link
                     to={studentComplaintPath(issue.code)}
-                    className="mt-1 block font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
+                    className="font-medium text-ink draw-line hover:text-accent"
                   >
                     {issue.title}
                   </Link>
@@ -41,7 +41,7 @@ export default function AttentionList({ items }) {
                 <Link
                   to={studentComplaintPath(issue.code)}
                   aria-label={`Open ${issue.code}`}
-                  className="inline-flex min-h-11 items-center gap-1 text-sm text-accent hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1 text-sm text-accent draw-line"
                 >
                   Open
                   <ArrowRight aria-hidden="true" className="nudge size-4" />

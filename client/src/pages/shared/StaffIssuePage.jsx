@@ -46,7 +46,7 @@ function BackLink({ role }) {
   return (
     <Link
       to={state?.back ?? (isStaff ? ROUTES.STAFF_HOME : ISSUES_PATH[role])}
-      className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent hover:underline"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent draw-line"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
       {isStaff ? 'Work list' : 'Issue queue'}

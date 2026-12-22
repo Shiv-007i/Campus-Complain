@@ -47,12 +47,69 @@
     width 280ms var(--ease-soft);
 }
 
-/* ── Arrows lean towards where a link goes ── */
-.nudge {
-  transition: transform 200ms var(--ease-soft);
+/* ── Rising text (RiseText.jsx): each piece comes up from behind an edge ── */
+.rise {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  /* Room for tails such as g and y inside the edge, without moving the line. */
+  padding: 0.12em 0.04em 0.2em;
+  margin: -0.12em -0.04em -0.2em;
 }
+.rise > span {
+  display: inline-block;
+  animation: rise 900ms var(--ease-rise) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@keyframes rise {
+  from {
+    transform: translateY(125%);
+  }
+}
+
+/* ── A line drawn under a link: in from the left, out to the right ── */
+.draw-line {
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% calc(50% + 0.72em) / 0 1px;
+  transition:
+    background-size 500ms var(--ease-rise),
+    color 150ms;
+}
+.draw-line:is(:hover, :focus-visible),
+:is(a, button):is(:hover, :focus-visible) .draw-line {
+  background-position-x: 0;
+  background-size: 100% 1px;
+}
+
+/* ── Arrows leave to the right while a new one comes in from the left ── */
 :is(a, button, .lift):is(:hover, :focus-visible) .nudge {
-  transform: translateX(3px);
+  animation: arrow-swap 500ms var(--ease-rise);
+}
+@keyframes arrow-swap {
+  45% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+  46% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+}
+
+/* ── Steps slide into place as they are scrolled into view ── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .slides-in {
+      animation: slide-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+/* Movement only: a faded step would be too pale to read. */
+@keyframes slide-in {
+  from {
+    transform: translateX(18px);
+  }
 }
 
 /* ── Cursor circle (CursorCircle.jsx): a small dot that opens into a ring ── */

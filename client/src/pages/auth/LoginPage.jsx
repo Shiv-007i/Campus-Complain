@@ -96,7 +96,7 @@ export default function LoginPage({ role }) {
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-ink">
               <page.Icon aria-hidden="true" className="size-5" />
             </span>
-            <h1 className="mt-4 font-display text-3xl font-semibold text-ink">{page.heading}</h1>
+            <h1 className="mt-4 font-display text-3xl font-normal text-ink">{page.heading}</h1>
             <p className="mt-2 text-ink-2">{page.summary}</p>
           </Reveal>
 

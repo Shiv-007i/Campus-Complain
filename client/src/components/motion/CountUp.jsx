@@ -23,7 +23,7 @@ export default function CountUp({ value, className }) {
         gsap.to(counter, {
           n: value,
           duration: 0.7,
-          ease: 'power3.out',
+          ease: 'expo.out',
           onUpdate: () => {
             if (ref.current) ref.current.textContent = String(Math.round(counter.n))
           },

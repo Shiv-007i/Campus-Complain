@@ -54,10 +54,7 @@ export default function IssuePanelRow({ issue, action, now }) {
       </span>
       <span className="inline-flex shrink-0 items-center gap-1 self-center text-sm font-medium text-accent">
         <span className="max-sm:sr-only">{action}</span>
-        <ArrowRight
-          aria-hidden="true"
-          className="size-4 transition-transform duration-300 ease-soft group-hover:translate-x-1"
-        />
+        <ArrowRight aria-hidden="true" className="nudge size-4" />
       </span>
     </Link>
   )

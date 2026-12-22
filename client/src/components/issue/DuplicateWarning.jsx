@@ -42,7 +42,7 @@ export default function DuplicateWarning({ issues, categoryName, roomLabel, onMe
               </div>
               <Link
                 to={studentComplaintPath(issue.code)}
-                className="mt-1 block text-sm font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
+                className="text-sm font-medium text-ink draw-line hover:text-accent"
               >
                 {issue.title}
               </Link>

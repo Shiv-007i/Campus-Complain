@@ -17,7 +17,7 @@ export default function WorkItem({ issue, to, now }) {
         {/* The link covers the whole box, so a thumb cannot miss it. */}
         <Link
           to={to}
-          className="mt-1 block font-display text-lg font-semibold text-ink after:absolute after:inset-0 after:rounded-md"
+          className="mt-1 block font-display text-lg font-medium text-ink after:absolute after:inset-0 after:rounded-md"
         >
           {issue.title}
         </Link>
