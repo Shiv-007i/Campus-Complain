@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { changePasswordSchema } from '@/domain/adminSchemas.js'
 import { loginSchema } from '@/domain/schemas.js'
 import { clearSessionCookie, setSessionCookie, signSession } from '../auth/session.js'
@@ -24,10 +24,13 @@ const WRONG_LOGIN = 'Roll number or password is incorrect.'
 // Compared against when the identifier is unknown, so both cases take the same time.
 const DUMMY_HASH = bcrypt.hashSync('campusfix-no-such-user', 10)
 
-// Slows down password guessing: 10 failed tries per 15 minutes per IP.
+// Slows down password guessing: 10 failed tries per 15 minutes per account and IP,
+// so one person's mistakes do not lock out a campus that shares one IP address.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  keyGenerator: (req) =>
+    `${ipKeyGenerator(req.ip)} ${String(req.body?.identifier).trim().toUpperCase().slice(0, 40)}`,
   skipSuccessfulRequests: true,
   skip: () => config.isTest,
   standardHeaders: 'draft-8',

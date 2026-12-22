@@ -1,0 +1,24 @@
+# Render blueprint for the API (P5-01). Steps: docs/DEPLOYMENT.md.
+# The server shares the business rules in client/src/domain, so it is built from the
+# repository root and client/ is installed too (zod and date-fns are resolved there).
+services:
+  - type: web
+    name: campusfix-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix client && npm ci --include=dev --prefix server && cd server && npx prisma generate
+    startCommand: cd server && npx prisma migrate deploy && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN # the Vercel address, for example https://campusfix.vercel.app
+        sync: false
+      - key: DATABASE_URL # from Neon
+        sync: false
+      - key: CLOUDINARY_URL # from Cloudinary
+        sync: false
