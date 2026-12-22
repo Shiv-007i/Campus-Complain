@@ -40,16 +40,20 @@ export default function MotionSheet() {
         />
       </div>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Escalate this issue?">
+      <Dialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title="Remind the coordinator?"
+      >
         <p className="text-ink-2">
-          The Electrical coordinator will be notified. A student can escalate an issue at most
-          twice.
+          The Electrical coordinator will be notified. The coordinator then has 48 hours to solve
+          it.
         </p>
         <div className="mt-5 flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setDialogOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={() => setDialogOpen(false)}>Escalate</Button>
+          <Button onClick={() => setDialogOpen(false)}>Send</Button>
         </div>
       </Dialog>
     </DesignSection>

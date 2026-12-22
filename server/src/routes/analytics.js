@@ -159,8 +159,9 @@ const CSV_COLUMNS = [
   ['Resolved (IST)', (r) => r.resolvedAt],
   ['Closed (IST)', (r) => r.closedAt],
   ['Deadline', (r, now) => deadlineOf(r, now)?.label],
-  ['Escalation level', (r) => r.escalationLevel],
+  ['Severity', (r) => r.escalationLevel],
   ['Times reopened', (r) => r.reopenCount],
+  ['Rating', (r) => r.rating],
   ['Me too', (r) => r.affected.length],
 ]
 

@@ -42,7 +42,7 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
             {level > 0 && (
               <span className="inline-flex items-center gap-1 font-medium text-danger">
                 <Flag aria-hidden="true" className="size-3.5" />
-                Escalated L{level}
+                Severity {level}
               </span>
             )}
             {showReporter && issue.reporterName && (

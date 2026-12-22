@@ -3,6 +3,7 @@ import {
   DEADLINE_STATE,
   DUPLICATE_LOOKBACK_MS,
   ERROR_CODE,
+  ESCALATION_KIND,
   EVENT_TYPE as E,
   ISSUE_STATUS as S,
   PRIORITY_LABEL,
@@ -13,16 +14,16 @@ import {
   ROLE,
   isTerminal,
 } from '@/domain/constants.js'
-import { canAcknowledgeEscalation, getEscalationEligibility } from '@/domain/escalation.js'
+import { canAnswerEscalation, getEscalationEligibility } from '@/domain/escalation.js'
 import { formatIssueCode } from '@/domain/format.js'
 import { canTransition, getAvailableActions } from '@/domain/lifecycle.js'
 import {
+  ESCALATION_SCHEMAS,
   TRANSITION_SCHEMAS,
   ackSchema,
   changePrioritySchema,
   commentSchema,
   editIssueSchema,
-  escalationSchema,
   reportIssueSchema,
   toFieldErrors,
 } from '@/domain/schemas.js'
@@ -395,6 +396,8 @@ export async function handleTransition(db, viewer, idOrCode, body, now = new Dat
     // Reopen
     issue.status = S.ASSIGNED
     issue.reopenCount += 1
+    issue.escalationLevel += 1
+    issue.lastEscalatedAt = nowIso
     issue.resolvedAt = null
     if (input.photo) {
       const url = await fileToDataUrl(input.photo, issue.categoryId)
@@ -479,7 +482,7 @@ export async function handleTransition(db, viewer, idOrCode, body, now = new Dat
       N.RESOLVED,
       issue.id,
       'Please confirm the fix',
-      `${issue.code} was marked resolved. Confirm it is fixed or reopen within 72 h.`,
+      `${issue.code} was marked resolved. Tell us if it is really fixed within 72 h.`,
       nowIso,
     )
   } else if (to === S.CLOSED) {
@@ -506,6 +509,10 @@ export function handleGetEscalationEligibility(db, viewer, idOrCode, now = new D
 export function handleEscalate(db, viewer, idOrCode, body, now = new Date()) {
   const issue = findIssue(db, idOrCode)
   if (!issue) return fail(404, ERROR_CODE.NOT_FOUND, 'Issue not found.')
+  // Messages to the admin need the real server, like the admin's own screens (D-024).
+  if (body?.kind && body.kind !== ESCALATION_KIND.REMINDER) {
+    return fail(409, ERROR_CODE.NOT_ELIGIBLE, 'Start the real server to write to the admin.')
+  }
   const eligibility = getEscalationEligibility(issue, viewer, now)
   if (!eligibility.eligible) {
     return fail(
@@ -514,7 +521,7 @@ export function handleEscalate(db, viewer, idOrCode, body, now = new Date()) {
       'This issue is not eligible for escalation right now.',
     )
   }
-  const parsed = escalationSchema.safeParse(body)
+  const parsed = ESCALATION_SCHEMAS[ESCALATION_KIND.REMINDER].safeParse(body)
   if (!parsed.success) {
     return fail(
       422,
@@ -533,6 +540,7 @@ export function handleEscalate(db, viewer, idOrCode, body, now = new Date()) {
   const escalation = {
     id: `esc_${db.escalations.length + 1}`,
     issueId: issue.id,
+    kind: ESCALATION_KIND.REMINDER,
     level: nextLevel,
     reason: parsed.data.reason,
     createdAt: nowIso,
@@ -543,17 +551,14 @@ export function handleEscalate(db, viewer, idOrCode, body, now = new Date()) {
   db.escalations.push(escalation)
   pushEvent(db, issue.id, E.ESCALATED, viewer, nowIso, { note: parsed.data.reason })
 
-  const recipient =
-    nextLevel === 1
-      ? categoryCoordinatorUser(db, issue.categoryId)
-      : db.users.find((u) => u.role === ROLE.ADMIN)
+  const recipient = categoryCoordinatorUser(db, issue.categoryId)
   pushNotification(
     db,
     recipient?.id,
     N.ESCALATED,
     issue.id,
-    `Level-${nextLevel} escalation`,
-    `${issue.code} was escalated by the reporter.`,
+    `Reminder ${nextLevel} from the student`,
+    `${issue.code} is still not solved. You have 48 h before the student may go further.`,
     nowIso,
   )
   saveDb(db)
@@ -566,8 +571,7 @@ export function handleAckEscalation(db, viewer, idOrCode, escId, body, now = new
   const esc = db.escalations.find((e) => e.id === escId && e.issueId === issue.id)
   if (!esc) return fail(404, ERROR_CODE.NOT_FOUND, 'Escalation record not found.')
 
-  const checkIssue = { ...issue, escalations: [esc] }
-  if (!canAcknowledgeEscalation(checkIssue, viewer)) {
+  if (!canAnswerEscalation(esc, issue, viewer)) {
     return fail(403, ERROR_CODE.FORBIDDEN, 'You cannot acknowledge this escalation.')
   }
   const parsed = ackSchema.safeParse(body)
@@ -592,8 +596,8 @@ export function handleAckEscalation(db, viewer, idOrCode, escId, body, now = new
     issue.reporterId,
     N.ESCALATED,
     issue.id,
-    'Escalation acknowledged',
-    `${viewer.name} acknowledged your escalation on ${issue.code}.`,
+    'The coordinator answered',
+    `${viewer.name} answered your reminder on ${issue.code}: ${parsed.data.note}`,
     nowIso,
   )
   saveDb(db)

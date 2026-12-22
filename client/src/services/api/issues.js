@@ -57,17 +57,17 @@ export async function getEscalationEligibility(codeOrId) {
   )
 }
 
-export async function escalateIssue(codeOrId, reason) {
-  return unwrapData(
-    await http.post(`/issues/${encodeURIComponent(codeOrId)}/escalations`, { reason }),
-  )
+/** `payload.kind` is an ESCALATION_KIND; the other fields are in ESCALATION_SCHEMAS. */
+export async function escalateIssue(codeOrId, payload) {
+  const body = payload.photo ? toFormData(payload) : payload
+  return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/escalations`, body))
 }
 
-export async function ackEscalation(codeOrId, escId, note) {
+export async function ackEscalation(codeOrId, escId, answer) {
   return unwrapData(
     await http.post(
       `/issues/${encodeURIComponent(codeOrId)}/escalations/${encodeURIComponent(escId)}/ack`,
-      { note },
+      answer,
     ),
   )
 }

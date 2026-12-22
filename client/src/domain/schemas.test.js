@@ -1,10 +1,10 @@
 import { ACTION, PRIORITY, REJECT_REASON } from '@/domain/constants.js'
 import {
+  ESCALATION_SCHEMAS,
   TRANSITION_SCHEMAS,
   ackSchema,
   commentSchema,
   editIssueSchema,
-  escalationSchema,
   loginSchema,
   reportIssueSchema,
   toFieldErrors,
@@ -249,10 +249,27 @@ describe('transition inputs (README §4.2)', () => {
 
 describe('escalation, acknowledgement and comment inputs (README §6.3, §12.1)', () => {
   it('needs an escalation reason of at least 20 characters', () => {
-    expect(escalationSchema.safeParse({ reason: 'Too slow.' }).success).toBe(false)
+    const reminder = ESCALATION_SCHEMAS.REMINDER
+    expect(reminder.safeParse({ reason: 'Too slow.' }).success).toBe(false)
+    expect(reminder.safeParse({ reason: 'Nobody has verified this for two days.' }).success).toBe(
+      true,
+    )
+  })
+
+  it('needs all three parts of an application to the admin (D-028)', () => {
+    const result = ESCALATION_SCHEMAS.STUDENT_APPLICATION.safeParse({
+      reason: 'The room is dark since last Monday.',
+    })
+    expect(Object.keys(toFieldErrors(result.error))).toEqual(['tried', 'wanted'])
+  })
+
+  it('accepts a review from 1 to 5 only', () => {
     expect(
-      escalationSchema.safeParse({ reason: 'Nobody has verified this for two days.' }).success,
+      TRANSITION_SCHEMAS[ACTION.CONFIRM_FIX].safeParse({ rating: 5, feedback: 'Quick work' })
+        .success,
     ).toBe(true)
+    expect(TRANSITION_SCHEMAS[ACTION.CONFIRM_FIX].safeParse({ rating: 6 }).success).toBe(false)
+    expect(TRANSITION_SCHEMAS[ACTION.CONFIRM_FIX].safeParse({ rating: 0 }).success).toBe(false)
   })
 
   it('needs an acknowledgement note of at least 10 characters', () => {

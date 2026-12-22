@@ -40,7 +40,7 @@ describe('Issue display components', () => {
     expect(screen.getByText('In progress')).toBeTruthy()
     expect(screen.getByText('Medium')).toBeTruthy()
     expect(screen.getByText(/Overdue by 1 d 4 h/)).toBeTruthy()
-    expect(screen.getByText('Escalated L1')).toBeTruthy()
+    expect(screen.getByText('Severity 1')).toBeTruthy()
   })
 
   it('renders IssueCard with "Priority not set" when priority is null', () => {
@@ -54,7 +54,7 @@ describe('Issue display components', () => {
     expect(screen.getByText('4 affected')).toBeTruthy()
   })
 
-  it('EscalationPanel shows cooldown message when escalated within 24 h', () => {
+  it('EscalationPanel shows cooldown message during a 48 h chance', () => {
     render(
       <EscalationPanel
         issue={OVERDUE_ISSUE}
@@ -62,7 +62,7 @@ describe('Issue display components', () => {
         now={NOW}
       />,
     )
-    expect(screen.queryByRole('button', { name: /Escalate/i })).toBeNull()
-    expect(screen.getByText(/Escalation becomes available on/i)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Remind/i })).toBeNull()
+    expect(screen.getByText(/you can remind the coordinator after/i)).toBeTruthy()
   })
 })

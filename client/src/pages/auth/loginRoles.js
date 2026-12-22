@@ -18,7 +18,7 @@ export const LOGIN_ROLES = Object.freeze({
     points: [
       ['Report', 'Pick the exact room, add a photo, and say what is wrong.'],
       ['Follow', 'See every step on a timeline, with a deadline.'],
-      ['Confirm', 'Say whether it is really fixed, or escalate if it is late.'],
+      ['Confirm', 'Review the fix, or ask again if it is late or bad.'],
     ],
     password: 'Student@123',
     demo: [['Main demo student', '2599900000001']],
@@ -81,7 +81,7 @@ export const LOGIN_ROLES = Object.freeze({
     notYou: 'Not an admin?',
     points: [
       ['Manage', 'People, categories and campus locations.'],
-      ['Step in', 'Answer issues escalated to the highest level.'],
+      ['Step in', 'Help when a student or a coordinator is stuck.'],
       ['Measure', 'Resolution times, trends and deadlines met.'],
     ],
     password: 'Admin@123',

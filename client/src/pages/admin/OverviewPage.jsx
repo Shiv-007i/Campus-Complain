@@ -6,7 +6,8 @@ import Reveal from '@/components/motion/Reveal.jsx'
 import ButtonLink from '@/components/ui/ButtonLink.jsx'
 import Figures from '@/components/ui/Figures.jsx'
 import SectionHead from '@/components/ui/SectionHead.jsx'
-import { ESCALATION, ISSUE_STATUS as S } from '@/domain/constants.js'
+import { ISSUE_STATUS as S } from '@/domain/constants.js'
+import { isForAdmin } from '@/domain/escalation.js'
 import { useAdminCategories } from '@/hooks/useAdmin.js'
 import { useAnalytics } from '@/hooks/useAnalytics.js'
 import { useAuth } from '@/hooks/useAuth.js'
@@ -42,9 +43,8 @@ function CampusFigures({ analytics }) {
   )
 }
 
-/** Escalations that reached the admin and have no answer yet (README §6.2). */
-const waitsForAdmin = (issue) =>
-  issue.escalations.some((e) => e.level === ESCALATION.MAX_LEVEL && !e.ackAt)
+/** Applications and requests without an answer yet (D-028). */
+const waitsForAdmin = (issue) => issue.escalations.some((e) => isForAdmin(e) && !e.ackAt)
 
 /** Admin home: is the system working, and which desk is falling behind? */
 export default function OverviewPage() {
@@ -88,10 +88,10 @@ export default function OverviewPage() {
           {dashboard.data && (
             <IssuePanel
               id="escalated-heading"
-              title="Escalated to you"
+              title="Waiting for your answer"
               issues={dashboard.data.escalated.filter(waitsForAdmin)}
               action="Answer"
-              empty="No escalation is waiting for you."
+              empty="Nobody needs you right now. Students and coordinators reach you only when they are stuck."
               now={now}
             />
           )}

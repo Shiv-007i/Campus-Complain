@@ -164,12 +164,9 @@ describe('canTransition: the 72 h window and the reopen cap', () => {
     expect(canTransition(issue, S.ASSIGNED, reporter)).toMatchObject({ allowed: true })
   })
 
-  it('refuses a third reopen', () => {
-    const issue = makeIssue({ status: S.RESOLVED, resolvedAt: hoursAgo(1), reopenCount: 2 })
-    expect(canTransition(issue, S.ASSIGNED, reporter)).toMatchObject({
-      allowed: false,
-      code: ERROR_CODE.INVALID_TRANSITION,
-    })
+  it('lets the student say "not fixed" as often as the fix is bad (D-028)', () => {
+    const issue = makeIssue({ status: S.RESOLVED, resolvedAt: hoursAgo(1), reopenCount: 3 })
+    expect(canTransition(issue, S.ASSIGNED, reporter)).toMatchObject({ allowed: true })
   })
 
   it('refuses auto-close before 72 h have passed', () => {
@@ -212,6 +209,7 @@ describe('getAvailableActions (README §3.1, §13.1)', () => {
     expect(getAvailableActions(makeIssue(), electricalCoordinator)).toEqual([
       ACTION.VERIFY,
       ACTION.REJECT,
+      ACTION.ASK_ADMIN,
       ACTION.COMMENT,
     ])
   })
@@ -242,9 +240,14 @@ describe('getAvailableActions (README §3.1, §13.1)', () => {
     ])
   })
 
-  it('drops Not fixed once the reopen cap is reached', () => {
-    const issue = makeIssue({ status: S.RESOLVED, resolvedAt: hoursAgo(10), reopenCount: 2 })
-    expect(getAvailableActions(issue, reporter)).toEqual([ACTION.CONFIRM_FIX, ACTION.COMMENT])
+  it('adds writing to the admin once both chances are used (D-028)', () => {
+    const issue = makeIssue({ status: S.RESOLVED, resolvedAt: hoursAgo(10), escalationLevel: 2 })
+    expect(getAvailableActions(issue, reporter)).toEqual([
+      ACTION.CONFIRM_FIX,
+      ACTION.REOPEN,
+      ACTION.APPLY_TO_ADMIN,
+      ACTION.COMMENT,
+    ])
   })
 
   it('adds Escalate for the reporter once verification is overdue (README §6)', () => {
@@ -274,6 +277,7 @@ describe('getAvailableActions (README §3.1, §13.1)', () => {
       ACTION.START,
       ACTION.CHANGE_PRIORITY,
       ACTION.ACKNOWLEDGE_ESCALATION,
+      ACTION.ASK_ADMIN,
       ACTION.COMMENT,
     ])
   })

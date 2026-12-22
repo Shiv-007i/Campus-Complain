@@ -26,10 +26,10 @@ On every login page, open **Demo accounts** and press "Fill".
 
 | Role | Colour | Home page | Can do |
 |---|---|---|---|
-| Student | green | Own complaints, what needs action, issues around campus | Report, follow, confirm or reopen, escalate, Me too |
-| Coordinator | indigo | A desk for their own categories: verify next, ready to assign, escalations, staff load | Verify, reject, assign, change priority, answer escalations |
+| Student | green | Own complaints, what needs action, issues around campus | Report, follow, review the fix or say "not fixed", remind, write to the admin, Me too |
+| Coordinator | indigo | A desk for their own categories: verify next, ready to assign, escalations, staff load | Verify, reject, assign, change priority, answer reminders, ask the admin for help |
 | Maintenance staff | copper | The next job to go to, the rest of their jobs, new issues in their trade | Start and finish jobs, add an "after" photo |
-| Admin | plum | The whole campus: which desk is falling behind, problem places | Manage people, categories and places, analytics, CSV |
+| Admin | plum | The whole campus: which desk is falling behind, problem places | Answer applications and requests, manage people, categories and places, analytics, CSV |
 
 ## Who gets an alert
 
@@ -39,9 +39,13 @@ On every login page, open **Demo accounts** and press "Fill".
 | A student reports a Plumbing issue | The Plumbing coordinator and both plumbers (the same for every trade) |
 | It is assigned | The chosen person and the student |
 | Work starts, is resolved | The student |
-| The student reopens it | The coordinator and the person who did the work |
+| The student says "not fixed" | The coordinator and the person who did the work |
+| The student reviews the fix | The coordinator and the person who did the work |
 | A deadline is close or missed | The coordinator and the assigned person; the student when it is missed |
-| A student escalates | The coordinator first, the admin the second time |
+| The student reminds the coordinator | The coordinator only |
+| The coordinator's 48 hours are over | The student, who decides what comes next |
+| The student writes to the admin (after two chances) | The admin; the coordinator learns only that it was sent |
+| The coordinator asks for help | The admin |
 
 An open page shows a new alert by itself within about 10 seconds.
 
@@ -57,8 +61,10 @@ An open page shows a new alert by itself within about 10 seconds.
 | 6 | Coordinator `CRD-001` | Open the new report from **Verify next**, press **Verify**, choose High. | "The priority sets the deadline: High means 24 hours." |
 | 7 | Coordinator | **Assign staff** and pick Ravi Kumar. | "People with the right trade come first, with how much open work each has." |
 | 8 | Electrician | Open the job, **Start work**, then **Mark resolved** with a note. | "Staff see where to go next, in big letters, on a phone too." |
-| 9 | Student | Open the report. Show the timeline. Press **Yes, it's fixed**. | "Every step has a name and a time. If it is not fixed, the student reopens it." |
-| 10 | Student | Open `CF-2026-0103` and press **Escalate**. | "Escalation appears only when a deadline was missed, at most twice, once per 24 hours." |
+| 9 | Student | Open the report. Show the timeline. Press **Yes, it's fixed** and give 1 to 5. | "The student has the last word. If the work is bad, 'Not fixed' sends it back and uses up a chance." |
+| 10 | Student | Open `CF-2026-0103` and press **Remind the coordinator**. | "The work is late, so the student may remind. The coordinator now has 48 hours." |
+| 10a | Student `2599900000011` | Open `CF-2026-0115` and press **Write to the admin**. | "Two chances are used up. Now the student decides: remind again, or write to the admin. Only the admin can read it." |
+| 10b | Admin `ADM-001` | Overview, **Waiting for your answer**. Open the application and answer it. | "The admin is not part of every job, only when someone is stuck." |
 | 11 | Admin `ADM-001` | Overview, **Analytics** for 90 days, **Download CSV**, then **People**. | "The admin sees which desk is falling behind and where problems repeat." |
 
 ## Questions you may be asked

@@ -5,7 +5,7 @@ Working on: nothing in progress. Everything in the checklist is built except goi
 not need: the demo runs on this computer (D-026).
 Not done yet: the owner's approvals (P2-10, P3-04, P4-05, P5-04).
 Uncommitted files: none.
-Checks last run: client lint ✓ test ✓ (223) build ✓; server lint ✓ test ✓ (121). Lighthouse accessibility and best
+Checks last run: client lint ✓ test ✓ (228) build ✓; server lint ✓ test ✓ (131). Lighthouse accessibility and best
 practices 100 on login, staff, coordinator and admin home. The demo in docs/DEMO_SCRIPT.md was rehearsed in Chrome with
 five people signed in at once.
 Next step: the owner checks the site.
@@ -19,5 +19,7 @@ Watch out:
 - One browser holds one login. Show several people at once in different browsers or a private window.
 - Admin, analytics and password screens need the real server; the in-browser mock covers the Phase 1 screens only.
 - If a session expires while a report is being typed, the text is lost.
-- Tested in Chrome only. Sending a level-2 escalation was not tried in the browser (it needs 24 h after the first).
+- Tested in Chrome only.
+- The two-chances flow (D-028) was tested on the test database with the clocks moved. The owner's local database was
+  migrated without a reset, so step 10a of the demo script needs `start-demo.ps1 -Fresh` once.
 Open question for the owner: "Assign" lists the right trade first but still allows other staff. Should it refuse them?

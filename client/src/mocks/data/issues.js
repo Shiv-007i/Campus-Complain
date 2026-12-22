@@ -1,6 +1,7 @@
 import {
   CONFIRM_WINDOW_MS,
   DAY_MS,
+  ESCALATION_KIND as K,
   EVENT_TYPE as E,
   HOUR_MS,
   ISSUE_STATUS as S,
@@ -374,6 +375,7 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
   escalations.push({
     id: 'esc_1',
     issueId: a4.id,
+    kind: K.REMINDER,
     level: 1,
     reason: 'The fan is still missing and the lab gets very hot during afternoon practicals.',
     createdAt: a4.lastEscalatedAt,
@@ -626,6 +628,7 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
   let escalatedL1Created = 1 // a4 is already L1
   let escalatedL2Created = 0
   let reopenedCreated = 0
+  let requestCreated = false
   let dupRejectedCreated = 1 // a7 is already duplicate rejected
 
   remainingTemplates.forEach((tpl, idx) => {
@@ -680,8 +683,10 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
         verifiedAt = ago(windowMs + (6 + (idx % 4) * 10) * HOUR_MS)
         overdueCreated += 1
         if (escalatedL2Created < 2) {
+          // Both chances used: the first student has written to the admin, the second may do so.
           escalationLevel = 2
-          lastEscalatedAt = ago(4 * HOUR_MS)
+          lastEscalatedAt = ago((escalatedL2Created === 0 ? 4 : 50) * HOUR_MS)
+          verifiedAt = ago(windowMs + 6 * DAY_MS)
           escalatedL2Created += 1
         } else if (escalatedL1Created < 4) {
           escalationLevel = 1
@@ -725,6 +730,8 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
       }
       if (status === S.ASSIGNED && reopenedCreated < 3) {
         reopenCount = 1
+        escalationLevel += 1 // "not fixed" uses up a chance (D-028)
+        lastEscalatedAt ??= ago(8 * HOUR_MS)
         reopenedCreated += 1
       }
     }
@@ -817,50 +824,87 @@ export function buildIssuesData({ users, locations, now = new Date(), rng }) {
       }
     }
 
-    if (escalationLevel >= 1) {
-      const esc1Time =
-        escalationLevel === 2
-          ? new Date(new Date(lastEscalatedAt).getTime() - 28 * HOUR_MS).toISOString()
-          : lastEscalatedAt
-      const reason1 = 'Deadline has passed with no completion update. Please review urgently.'
+    // One reminder per used chance, except those used by "not fixed". 50 h apart.
+    const reminders = escalationLevel - reopenCount
+    const hasApplied = reminders === 2 && new Date(lastEscalatedAt) > new Date(ago(48 * HOUR_MS))
+    const lastReminderMs = new Date(lastEscalatedAt).getTime() - (hasApplied ? 50 * HOUR_MS : 0)
+    for (let n = 1; n <= reminders; n += 1) {
+      const sentAt = new Date(lastReminderMs - (reminders - n) * 50 * HOUR_MS)
+      const answered = n < reminders || hasApplied
+      const reason =
+        n === 1
+          ? 'The deadline has passed and nobody has told us when this will be fixed.'
+          : 'Two more days have passed and it is still the same. Please send someone.'
       escalations.push({
         id: `esc_${escalations.length + 1}`,
         issueId: issue.id,
-        level: 1,
-        reason: reason1,
-        createdAt: esc1Time,
-        ackById: escalationLevel === 2 ? coord.id : null,
-        ackNote: escalationLevel === 2 ? 'Acknowledged; following up with assigned staff.' : null,
-        ackAt:
-          escalationLevel === 2
-            ? new Date(new Date(esc1Time).getTime() + 2 * HOUR_MS).toISOString()
-            : null,
+        kind: K.REMINDER,
+        level: n,
+        reason,
+        createdAt: sentAt.toISOString(),
+        ackById: answered ? coord.id : null,
+        ackNote: answered ? 'Sorry for the wait. I am following up with the staff.' : null,
+        ackAt: answered ? new Date(sentAt.getTime() + 2 * HOUR_MS).toISOString() : null,
       })
-      addEvent(events, issue.id, E.ESCALATED, reporter, esc1Time, { note: reason1 })
-      if (escalationLevel === 2) {
-        const reason2 = 'Still unresolved after first escalation. Requesting admin attention.'
-        escalations.push({
-          id: `esc_${escalations.length + 1}`,
-          issueId: issue.id,
-          level: 2,
-          reason: reason2,
-          createdAt: lastEscalatedAt,
-          ackById: null,
-          ackNote: null,
-          ackAt: null,
-        })
-        addEvent(events, issue.id, E.ESCALATED, reporter, lastEscalatedAt, { note: reason2 })
-        addNotification(
-          notifications,
-          admin.id,
-          N.ESCALATED,
-          issue.id,
-          'Level-2 escalation requires review',
-          `${issue.code} was escalated to Admin.`,
-          lastEscalatedAt,
-          false,
-        )
-      }
+      addEvent(events, issue.id, E.ESCALATED, reporter, sentAt.toISOString(), { note: reason })
+    }
+    if (hasApplied) {
+      escalations.push({
+        id: `esc_${escalations.length + 1}`,
+        issueId: issue.id,
+        kind: K.STUDENT_APPLICATION,
+        level: 2,
+        reason: 'This has been broken for more than a week and it is not safe to use the room.',
+        tried: 'I reminded the coordinator twice. Both times I was told that someone would come.',
+        wanted: 'Please make sure that a person is sent this week, and tell us the day.',
+        createdAt: lastEscalatedAt,
+        ackById: null,
+        ackNote: null,
+        ackAt: null,
+      })
+      addEvent(events, issue.id, E.ADMIN_ASKED, reporter, lastEscalatedAt, {
+        note: 'The student wrote an application.',
+      })
+      addNotification(
+        notifications,
+        admin.id,
+        N.ESCALATED,
+        issue.id,
+        'A student wrote to you',
+        `${issue.code}: the coordinator's chances are used up. Read the application.`,
+        lastEscalatedAt,
+        false,
+      )
+    }
+    // One coordinator who needs money, so the admin's desk shows both kinds of message.
+    if (reminders === 1 && escalatedL1Created === 4 && !requestCreated) {
+      requestCreated = true
+      const askedAt = ago(3 * HOUR_MS)
+      escalations.push({
+        id: `esc_${escalations.length + 1}`,
+        issueId: issue.id,
+        kind: K.COORDINATOR_REQUEST,
+        level: 1,
+        need: 'MONEY',
+        reason: 'The part must be replaced and costs more than I am allowed to spend myself.',
+        createdAt: askedAt,
+        ackById: null,
+        ackNote: null,
+        ackAt: null,
+      })
+      addEvent(events, issue.id, E.ADMIN_ASKED, coord, askedAt, {
+        note: 'The coordinator asked for help: money.',
+      })
+      addNotification(
+        notifications,
+        admin.id,
+        N.ESCALATED,
+        issue.id,
+        'A coordinator needs your help',
+        `${issue.code}: Money.`,
+        askedAt,
+        false,
+      )
     }
 
     // Seed "Me too" counts so ≥ 5 issues have count ≥ 3.

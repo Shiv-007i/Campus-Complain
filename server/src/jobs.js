@@ -6,6 +6,7 @@ import {
   ROLE,
   TERMINAL_STATUSES,
 } from '@/domain/constants.js'
+import { getEscalationEligibility } from '@/domain/escalation.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from './db.js'
 import { closeStaleResolved } from './issues/autoClose.js'
@@ -23,6 +24,7 @@ const EVERY_MS = 5 * MINUTE_MS
 export async function sendDeadlineAlerts(now = new Date()) {
   const rows = await prisma.issue.findMany({
     where: { status: { notIn: [...TERMINAL_STATUSES, S.RESOLVED] } },
+    include: { escalations: { select: { kind: true, ackAt: true } } },
   })
   const sent = await prisma.notification.findMany({
     where: { type: NOTIFICATION_TYPE.DEADLINE, issueId: { in: rows.map((r) => r.id) } },
@@ -42,7 +44,26 @@ export async function sendDeadlineAlerts(now = new Date()) {
 
   const alerts = []
   for (const row of rows) {
-    const info = getDeadlineInfo(toDomainIssue(row), now)
+    const issue = toDomainIssue(row)
+    // The coordinator's 48 h are over: the student decides what comes next (D-028).
+    const student = { id: row.reporterId, role: ROLE.STUDENT }
+    const { eligible, canApply } = getEscalationEligibility(issue, student, now)
+    if (row.lastEscalatedAt && eligible) {
+      const title = 'The 48 hours are over'
+      const last = lastSent.get(sentKey(row.reporterId, row.id, title)) ?? 0
+      if (last < row.lastEscalatedAt.getTime()) {
+        const next = canApply ? ' or write to the admin' : ''
+        alerts.push({
+          userId: row.reporterId,
+          type: NOTIFICATION_TYPE.DEADLINE,
+          issueId: row.id,
+          title,
+          body: `${row.code} is still not solved. You can remind the coordinator again${next}.`,
+        })
+      }
+    }
+
+    const info = getDeadlineInfo(issue, now)
     const overdue = info?.state === DEADLINE_STATE.OVERDUE
     if (!overdue && info?.state !== DEADLINE_STATE.DUE_SOON) continue
 
@@ -60,7 +81,10 @@ export async function sendDeadlineAlerts(now = new Date()) {
     tell(coordinatorOf.get(row.categoryId), body)
     tell(row.assigneeId, body)
     if (overdue) {
-      tell(row.reporterId, `${row.code} has passed its ${work} deadline. You may escalate it.`)
+      tell(
+        row.reporterId,
+        `${row.code} has passed its ${work} deadline. You can remind the coordinator.`,
+      )
     }
   }
   if (alerts.length > 0) await prisma.notification.createMany({ data: alerts })

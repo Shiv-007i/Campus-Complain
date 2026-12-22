@@ -1,3 +1,4 @@
+import { visibleEscalation } from '@/domain/escalation.js'
 import { EVENT_TYPE as E, NOTIFICATION_TYPE as N, ROLE, SYSTEM_ROLE } from '@/domain/constants.js'
 import { canSeeReporterIdentity, isCategoryCoordinator } from '@/domain/actors.js'
 
@@ -44,7 +45,7 @@ export function decorateIssue(db, issue, viewer) {
     categoryName: category?.name ?? issue.categoryId,
     assignee: assignee ? { id: assignee.id, name: assignee.name, trade: assignee.trade } : null,
     duplicateOfCode: duplicateOf?.code ?? null,
-    escalations,
+    escalations: escalations.map((e) => visibleEscalation(e, issue, viewer)),
   }
 
   if (!showReporter) {

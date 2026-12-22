@@ -7,7 +7,7 @@ import {
   WORK_STATUSES,
   isTerminal,
 } from '@/domain/constants.js'
-import { getEscalationEligibility } from '@/domain/escalation.js'
+import { getEscalationEligibility, isForAdmin } from '@/domain/escalation.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { decorateIssue, isIssueInCoordinatorScope } from '@/mocks/handlers/helpers.js'
 import { fail, ok } from '@/mocks/httpResponse.js'
@@ -34,7 +34,7 @@ export function handleStudentDashboard(db, viewer, now = new Date()) {
     if (issue.status === S.RESOLVED) {
       attention.push({
         issue: decorateIssue(db, issue, viewer),
-        reason: 'Marked resolved — confirm the fix or reopen within 72 h.',
+        reason: 'Marked resolved — tell us if it is really fixed within 72 h.',
         kind: 'RESOLVED',
       })
       continue
@@ -44,7 +44,7 @@ export function handleStudentDashboard(db, viewer, now = new Date()) {
     if (eligible) {
       attention.push({
         issue: decorateIssue(db, issue, viewer),
-        reason: 'Deadline passed — eligible to escalate now.',
+        reason: 'Late. You can remind the coordinator now.',
         kind: 'ESCALATE',
       })
     } else if (!isTerminal(issue.status) && deadline?.state === DEADLINE_STATE.OVERDUE) {
@@ -103,7 +103,11 @@ export function handleCoordinatorDashboard(db, viewer, now = new Date()) {
     (i) => !isTerminal(i.status) && getDeadlineInfo(i, now)?.state === DEADLINE_STATE.OVERDUE,
   )
 
-  const unackedEscByIssue = new Set(db.escalations.filter((e) => !e.ackAt).map((e) => e.issueId))
+  const unackedEscByIssue = new Set(
+    db.escalations
+      .filter((e) => !e.ackAt && isForAdmin(e) === (viewer.role === ROLE.ADMIN))
+      .map((e) => e.issueId),
+  )
   const escalated = scoped
     .filter((i) => !isTerminal(i.status) && unackedEscByIssue.has(i.id))
     .sort(

@@ -151,10 +151,8 @@ export const DEADLINE_STATE = Object.freeze({
 })
 
 // ── Confirm, reopen and auto-close (§4.2, §4.3) ─────────────────────────────
-/** After RESOLVED, the reporter has 72 h to confirm or reopen; then it auto-closes. */
+/** After RESOLVED, the reporter has 72 h to confirm or say "not fixed"; then it auto-closes. */
 export const CONFIRM_WINDOW_MS = 72 * HOUR_MS
-
-export const REOPEN = Object.freeze({ MAX_COUNT: 2 })
 
 // ── Actions an actor can take on an issue (§3.1, §4.2, §13.1) ───────────────
 /** Returned by getAvailableActions(); the Actions panel shows only these. */
@@ -173,6 +171,8 @@ export const ACTION = Object.freeze({
   COMMENT: 'COMMENT',
   ME_TOO: 'ME_TOO',
   ESCALATE: 'ESCALATE',
+  APPLY_TO_ADMIN: 'APPLY_TO_ADMIN',
+  ASK_ADMIN: 'ASK_ADMIN',
   ACKNOWLEDGE_ESCALATION: 'ACKNOWLEDGE_ESCALATION',
   CHANGE_PRIORITY: 'CHANGE_PRIORITY',
 })
@@ -185,18 +185,41 @@ export const REJECT_REASON = Object.freeze({
 })
 
 // ── Escalation (§6) ─────────────────────────────────────────────────────────
+/** The coordinator's chances before the admin, and how long each one lasts (D-028). */
 export const ESCALATION = Object.freeze({
-  MAX_LEVEL: 2,
-  COOLDOWN_MS: 24 * HOUR_MS,
+  CHANCES: 2,
+  CHANCE_MS: 48 * HOUR_MS,
 })
+
+export const ESCALATION_KIND = Object.freeze({
+  REMINDER: 'REMINDER', // student to coordinator
+  STUDENT_APPLICATION: 'STUDENT_APPLICATION', // student to admin, private
+  COORDINATOR_REQUEST: 'COORDINATOR_REQUEST', // coordinator to admin
+})
+
+/** Why a coordinator needs the admin. */
+export const ADMIN_NEED_LABEL = Object.freeze({
+  MONEY: 'Money',
+  PERMISSION: 'Permission',
+  OTHER_DEPARTMENT: 'Another department',
+  OTHER: 'Something else',
+})
+
+/** The admin's answer to a coordinator. */
+export const ADMIN_DECISION_LABEL = Object.freeze({
+  APPROVED: 'Approved',
+  DECLINED: 'Declined',
+})
+
+/** The student's review of a fix, 1 (poor) to 5 (very good). */
+export const RATING_MAX = 5
 
 /** Why an issue cannot be escalated now; returned in `reasons[]` (§6.1, §6.4). */
 export const ESCALATION_BLOCK = Object.freeze({
   NOT_REPORTER: 'NOT_REPORTER',
   STATUS_NOT_OPEN: 'STATUS_NOT_OPEN',
   NO_TRIGGER: 'NO_TRIGGER',
-  MAX_LEVEL_REACHED: 'MAX_LEVEL_REACHED',
-  COOLDOWN: 'COOLDOWN',
+  CHANCE_RUNNING: 'CHANCE_RUNNING',
 })
 
 // ── Text, photo and report limits (§4.2, §6.3, §7, §12.1) ───────────────────
@@ -210,6 +233,8 @@ export const TEXT_LIMITS = Object.freeze({
   RESOLUTION_NOTE_MIN: 10,
   REOPEN_REASON_MIN: 20,
   ESCALATION_REASON_MIN: 20,
+  APPLICATION_MAX: 1000,
+  FEEDBACK_MAX: 300,
   ACK_NOTE_MIN: 10,
   PRIORITY_NOTE_MIN: 10,
   COMMENT_MIN: 1,
@@ -258,6 +283,8 @@ export const EVENT_TYPE = Object.freeze({
   ASSIGNED: 'ASSIGNED',
   ESCALATED: 'ESCALATED',
   ESCALATION_ACKNOWLEDGED: 'ESCALATION_ACKNOWLEDGED',
+  ADMIN_ASKED: 'ADMIN_ASKED',
+  ADMIN_ANSWERED: 'ADMIN_ANSWERED',
   COMMENTED: 'COMMENTED',
   REOPENED: 'REOPENED',
   AUTO_CLOSED: 'AUTO_CLOSED',

@@ -3,6 +3,7 @@ import {
   ERROR_CODE,
   ISSUE_STATUS as S,
   PRIORITY_LABEL,
+  RATING_MAX,
   NOTIFICATION_TYPE as N,
   REJECT_REASON,
   ROLE,
@@ -130,28 +131,47 @@ async function resolve({ issue, input, now, photoUrl }) {
         issue.reporterId,
         N.RESOLVED,
         'Please confirm the fix',
-        `${issue.code} was marked resolved. Confirm it is fixed or reopen within 72 h.`,
+        `${issue.code} was marked resolved. Tell us if it is really fixed within 72 h.`,
       ],
     ],
   }
 }
 
-async function confirmFix({ now }) {
-  return { data: { closedAt: now }, note: 'Confirmed fixed by the reporter.' }
+async function confirmFix({ tx, issue, input, now }) {
+  const { rating = null, feedback } = input
+  const review = rating && `Rated ${rating} of ${RATING_MAX}.`
+  return {
+    data: { closedAt: now, rating, feedback: feedback || null },
+    note: ['Confirmed fixed by the reporter.', review, feedback].filter(Boolean).join(' '),
+    // The people behind the fix see the review.
+    tell: review
+      ? [await categoryCoordinatorId(tx, issue.categoryId), issue.assigneeId].map((userId) => [
+          userId,
+          N.STATUS_CHANGED,
+          'The student reviewed the fix',
+          `${issue.code}: ${[review, feedback].filter(Boolean).join(' ')}`,
+        ])
+      : [],
+  }
 }
 
-async function reopen({ tx, issue, input, photoUrl }) {
-  // The same assignee keeps it (§4.2).
+async function reopen({ tx, issue, input, now, photoUrl }) {
+  // The same assignee keeps it (§4.2). A bad fix uses up a chance and starts the next 48 h (D-028).
   return {
-    data: { reopenCount: { increment: 1 }, resolvedAt: null },
+    data: {
+      reopenCount: { increment: 1 },
+      escalationLevel: { increment: 1 },
+      lastEscalatedAt: now,
+      resolvedAt: null,
+    },
     photo: photoUrl && { url: photoUrl, kind: 'REPORT' },
     eventType: E.REOPENED,
     note: input.note,
     tell: [await categoryCoordinatorId(tx, issue.categoryId), issue.assigneeId].map((userId) => [
       userId,
       N.STATUS_CHANGED,
-      'Complaint reopened',
-      `${issue.code} was reopened by the reporter.`,
+      'The student says it is not fixed',
+      `${issue.code} came back. It should be fixed properly within 48 h.`,
     ]),
   }
 }
