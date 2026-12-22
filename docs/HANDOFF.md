@@ -1,27 +1,25 @@
 # Handoff
 Updated: 2026-12-22 · Agent: Claude Code
 
-Working on: P2-10 Owner approves Phase 2 (waiting for the owner).
-Done so far: P2-01..P2-09. Express + Prisma server in server/, every README §12.1 endpoint,
-76 API tests (Vitest + Supertest) on the campusfix_test database. A reviewer subagent checked
-each item; a live tester walked the full §4.2 flow with curl against the dev database (all pass).
-Not done yet: owner approval (P2-10). Then Phase 3.
+Working on: nothing in progress. Phases 3 to 5 were built in one pass (D-023).
+Done so far: everything except the owner's approvals and going online.
+Not done yet:
+- P5-01: the setup is ready (`render.yaml`, `client/vercel.json`, Cloudinary storage). Creating the accounts and
+  deploying is for the owner: follow `docs/DEPLOYMENT.md`. Nothing has been tried on the real services yet.
+- P2-10, P3-04, P4-05, P5-04: the owner checks everything at the end.
 Uncommitted files: none.
-Checks last run: server lint ✓ test ✓ (76); client lint ✓ test ✓ (217).
-Next step: owner tests and approves Phase 2.
+Checks last run: client lint ✓ test ✓ (217) build ✓; server lint ✓ test ✓ (111).
+Lighthouse (production build, 7 pages): accessibility 100, best practices 100.
+Next step: the owner tests the site, then deploys it.
 
-How to run the server:
-- Docker Desktop running, then in server/: `npm run db:up`, `npm run db:migrate`, `npm run db:seed`, `npm run dev` (http://localhost:4000/api).
-- Postgres is container campusfix-db on port 5434 (5432/5433 belong to another project; do not touch).
-- server/.env holds a random JWT_SECRET; it is git-ignored. Copy .env.example and generate one if missing.
+How to run: see "Before you start" in `docs/DEMO_SCRIPT.md`.
+- PostgreSQL is the container campusfix-db on port 5434 (5432 and 5433 belong to another project; do not touch).
+- `server/.env` and `client/.env` are git-ignored; copy the `.env.example` files if they are missing.
 
-Watch out (for Phase 3, P3-01; fix in client services, not components):
-1. Login returns { user } and sets an httpOnly cookie; there is no token. useAuth gates /auth/me on a
-   localStorage token, so with VITE_USE_MOCK=false the user never counts as signed in.
-2. The axios instance needs `withCredentials: true` so the cookie crosses 5173 → 4000.
-3. Photo URLs are relative (/uploads/issues/...). Prefix the API origin in services/api/issues.js or proxy /uploads in Vite.
-4. There is no reset-demo endpoint; hide "Reset demo data" when the mock is off (use `npm run db:seed`).
-5. GET /issues?q= searches code, title, room code and room name (mock searched the location label).
-6. Auto-close runs lazily before issue/dashboard reads; P3-02 makes it a scheduled job.
-Open question for the owner: should "Assign" only list staff whose trade matches the issue's
-category? Today (mock and server) any staff member can be assigned.
+Watch out:
+- The local database holds issues made during testing. `npm run db:reset` in `server/` wipes it and puts fresh demo
+  data in. Prisma refuses to run it for an AI agent unless the owner agrees in that session.
+- Admin, analytics and password screens need the real server; the in-browser mock covers the Phase 1 screens only.
+- If a session expires while a report is being typed, the text is lost.
+Open question for the owner: should "Assign" list only staff whose trade matches the category? Today any staff member
+can be assigned.
