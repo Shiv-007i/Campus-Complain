@@ -1,17 +1,19 @@
 import { ArrowRight } from 'lucide-react'
-import { Link, Navigate, useLocation } from 'react-router'
-import { LOGIN_PATH, homePathForRole } from '@/app/routes.js'
+import { Link, useLocation } from 'react-router'
+import { LOGIN_PATH } from '@/app/routes.js'
 import InkUnderline from '@/components/motion/InkUnderline.jsx'
 import Reveal from '@/components/motion/Reveal.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
 import LoginDateline from '@/pages/auth/LoginDateline.jsx'
+import SignedInPanel from '@/pages/auth/SignedInPanel.jsx'
+import RouteLoading from '@/pages/system/RouteLoading.jsx'
 import { LOGIN_ROLES } from '@/pages/auth/loginRoles.js'
 
 /** Welcome page: people say who they are, then sign in on that role's own page. */
 export default function ChooseLoginPage() {
-  const { user } = useAuth()
+  const { user, isLoading } = useAuth()
   const location = useLocation()
-  if (user) return <Navigate to={homePathForRole(user.role)} replace />
+  if (isLoading) return <RouteLoading />
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-content flex-col justify-center px-6 py-10 sm:px-10">
@@ -21,7 +23,11 @@ export default function ChooseLoginPage() {
         <p className="mt-4 font-display text-xl leading-snug text-ink-2 sm:text-2xl">
           Report clearly. Resolve <InkUnderline active>quickly.</InkUnderline>
         </p>
-        <h2 className="mt-12 font-display text-2xl font-semibold text-ink">Who is signing in?</h2>
+        {user && <SignedInPanel user={user} />}
+        <h2 className="mt-12 font-display text-2xl font-semibold text-ink">
+          {user ? 'Use another account' : 'Who is signing in?'}
+        </h2>
+        {user && <p className="mt-1 text-ink-2">Choosing one signs you out first.</p>}
       </Reveal>
 
       <Reveal as="ul" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -29,7 +35,7 @@ export default function ChooseLoginPage() {
           <li key={role}>
             <Link
               to={LOGIN_PATH[role]}
-              state={location.state}
+              state={user ? { signOut: true } : location.state}
               // Every accent class inside the card, and its focus ring, takes this role's colour.
               style={{ '--color-accent': accent }}
               className="panel lift group flex h-full gap-4 p-5 lg:flex-col lg:p-6"

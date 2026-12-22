@@ -1,6 +1,5 @@
-import { createBrowserRouter } from 'react-router'
+import { Navigate, createBrowserRouter } from 'react-router'
 import RequireRole from '@/app/RequireRole.jsx'
-import RoleRedirect from '@/app/RoleRedirect.jsx'
 import { LOGIN_PATH, ROUTES } from '@/app/routes.js'
 import ConnectedAppShell from '@/components/layout/ConnectedAppShell.jsx'
 import { ROLE } from '@/domain/constants.js'
@@ -40,7 +39,7 @@ const devRoutes = import.meta.env.DEV
   : []
 
 const routes = [
-  { path: '/', Component: RoleRedirect },
+  { path: '/', element: <Navigate to={ROUTES.LOGIN} replace /> },
   { path: ROUTES.LOGIN, Component: ChooseLoginPage },
   ...loginRoutes,
   { path: ROUTES.FORBIDDEN, Component: ForbiddenPage },

@@ -27,12 +27,12 @@ export default function CrashPage() {
       </p>
       <h1 className="font-display text-3xl font-semibold text-ink">This page could not be shown</h1>
       <p className="mt-3 text-ink-2">
-        Try again. If it keeps happening, go back to your home page.
+        Try again. If it keeps happening, go back to the start page.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Button onClick={() => window.location.reload()}>Try again</Button>
         <Button variant="secondary" onClick={() => window.location.assign('/')}>
-          Go to home page
+          Go to start page
         </Button>
       </div>
     </main>

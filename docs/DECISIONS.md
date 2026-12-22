@@ -138,3 +138,8 @@ Decision (this replaces README §6 and the limit of two reopens in §4.2):
 - The student can review a fix from 1 to 5 when closing it.
 - Kept as before: the first deadline depends on the priority, a fix can be judged for 72 h before it closes by itself, and the admin may act on any issue.
 Requested by the owner.
+
+## D-029 · 2026-12-22 · The start page stays, even when signed in
+Context: the owner sent a video: opening the site went straight to the admin home, so it was the first page in that tab and Back left CampusFix for the browser's "New tab".
+Decision: `/` and `/login` always show the start page. Someone still signed in sees their name and a Continue button, so Back from the home page returns there. Choosing another role there signs out first. This replaces the redirect by role on `/`.
+Requested by the owner (Back must not leave the site).
