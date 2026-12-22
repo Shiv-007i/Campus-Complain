@@ -15,7 +15,7 @@ import { categoryCoordinatorId, notify, recordEvent } from './records.js'
  * What each legal transition (§4.2) changes. canTransition() in the shared
  * domain module has already said yes and named the action; this file only
  * writes the result. Each plan returns the issue fields to set, the timeline
- * event and who to notify.
+ * event and `tell`: one [userId, type, title, body] per person to notify.
  */
 
 async function verify({ issue, input, now }) {
@@ -27,10 +27,12 @@ async function verify({ issue, input, now }) {
     },
     note: input.note || `Verified. Final priority set to ${input.priority}.`,
     tell: [
-      issue.reporterId,
-      N.STATUS_CHANGED,
-      'Complaint verified',
-      `${issue.code} was verified with priority ${input.priority}.`,
+      [
+        issue.reporterId,
+        N.STATUS_CHANGED,
+        'Complaint verified',
+        `${issue.code} was verified with priority ${input.priority}.`,
+      ],
     ],
   }
 }
@@ -54,10 +56,12 @@ async function reject({ tx, issue, input }) {
     data: { rejectReason: input.rejectReason, duplicateOfId },
     note: input.note,
     tell: [
-      issue.reporterId,
-      N.STATUS_CHANGED,
-      'Complaint rejected',
-      `${issue.code} was rejected (${input.rejectReason}).`,
+      [
+        issue.reporterId,
+        N.STATUS_CHANGED,
+        'Complaint rejected',
+        `${issue.code} was rejected (${input.rejectReason}).`,
+      ],
     ],
   }
 }
@@ -67,7 +71,9 @@ async function withdraw({ input }) {
 }
 
 async function assign({ tx, issue, input, now }) {
-  const staff = await tx.user.findFirst({ where: { id: input.assigneeId, role: ROLE.STAFF } })
+  const staff = await tx.user.findFirst({
+    where: { id: input.assigneeId, role: ROLE.STAFF },
+  })
   if (!staff) {
     throw validationError({ assigneeId: 'Choose a valid staff member' }, 'Staff member not found.')
   }
@@ -82,11 +88,21 @@ async function assign({ tx, issue, input, now }) {
     eventType: E.ASSIGNED,
     note: input.note || `Assigned to ${staff.name} (${staff.trade}).`,
     tell: [
-      issue.reporterId,
-      N.ASSIGNED,
-      'Staff assigned',
-      `${issue.code} was assigned to ${staff.name} (${staff.trade}).`,
-    ],
+      [
+        issue.reporterId,
+        N.ASSIGNED,
+        'Staff assigned',
+        `${issue.code} was assigned to ${staff.name} (${staff.trade}).`,
+      ],
+      [staff.id, N.ASSIGNED, 'New work assigned to you', `${issue.code}: ${issue.title}`],
+      // On a reassignment the previous person should stop working on it.
+      issue.assigneeId && [
+        issue.assigneeId,
+        N.ASSIGNED,
+        'Work moved to someone else',
+        `${issue.code} is now with ${staff.name}. No action needed from you.`,
+      ],
+    ].filter(Boolean),
   }
 }
 
@@ -94,7 +110,9 @@ async function start({ issue, input, now }) {
   return {
     data: { startedAt: now },
     note: input.note || 'Work started.',
-    tell: [issue.reporterId, N.STATUS_CHANGED, 'Work started', `${issue.code} is now in progress.`],
+    tell: [
+      [issue.reporterId, N.STATUS_CHANGED, 'Work started', `${issue.code} is now in progress.`],
+    ],
   }
 }
 
@@ -104,10 +122,12 @@ async function resolve({ issue, input, now, photoUrl }) {
     photo: photoUrl && { url: photoUrl, kind: 'RESOLUTION' }, // the "after" photo (§4.2)
     note: input.note,
     tell: [
-      issue.reporterId,
-      N.RESOLVED,
-      'Please confirm the fix',
-      `${issue.code} was marked resolved. Confirm it is fixed or reopen within 72 h.`,
+      [
+        issue.reporterId,
+        N.RESOLVED,
+        'Please confirm the fix',
+        `${issue.code} was marked resolved. Confirm it is fixed or reopen within 72 h.`,
+      ],
     ],
   }
 }
@@ -123,12 +143,12 @@ async function reopen({ tx, issue, input, photoUrl }) {
     photo: photoUrl && { url: photoUrl, kind: 'REPORT' },
     eventType: E.REOPENED,
     note: input.note,
-    tell: [
-      await categoryCoordinatorId(tx, issue.categoryId),
+    tell: [await categoryCoordinatorId(tx, issue.categoryId), issue.assigneeId].map((userId) => [
+      userId,
       N.STATUS_CHANGED,
       'Complaint reopened',
       `${issue.code} was reopened by the reporter.`,
-    ],
+    ]),
   }
 }
 
@@ -169,5 +189,7 @@ export async function applyTransition(tx, { issue, to, action, input, viewer, no
     toStatus: to,
     note: plan.note,
   })
-  if (plan.tell) await notify(tx, plan.tell[0], plan.tell[1], issue.id, plan.tell[2], plan.tell[3])
+  for (const [userId, type, title, body] of plan.tell ?? []) {
+    await notify(tx, userId, type, issue.id, title, body)
+  }
 }

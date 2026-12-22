@@ -1115,8 +1115,8 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 
 ### Phase 3: Integration ← **current**
 
-- [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components.
-- [ ] P3-02 Auto-close job and deadline notifications.
+- [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components. (4236bab)
+- [x] P3-02 Auto-close job and deadline notifications.
 - [ ] P3-03 Full walkthrough against the real backend.
 - [ ] P3-04 Owner approves Phase 3.
 
