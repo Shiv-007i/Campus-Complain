@@ -34,7 +34,7 @@ export default function AroundCampus({ issues, now, onMeToo, pending }) {
                 </div>
                 <Link
                   to={studentComplaintPath(issue.code)}
-                  className="mt-1 block font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
+                  className="font-medium text-ink draw-line hover:text-accent"
                 >
                   {issue.title}
                 </Link>

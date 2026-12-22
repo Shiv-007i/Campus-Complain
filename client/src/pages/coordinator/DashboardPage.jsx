@@ -50,7 +50,7 @@ function QueueLink({ tab, children }) {
   return (
     <Link
       to={`${ROUTES.COORDINATOR_ISSUES}?tab=${tab}`}
-      className="-my-3 inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+      className="-my-3 inline-flex min-h-11 items-center text-sm text-accent draw-line"
     >
       {children}
     </Link>

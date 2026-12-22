@@ -1,4 +1,3 @@
-import Reveal from '@/components/motion/Reveal.jsx'
 import { clsx } from 'clsx'
 import {
   ArrowRight,
@@ -64,17 +63,17 @@ function upcomingSteps(status) {
 
 /**
  * Vertical history of an issue, oldest first (README §13.1).
- * Past events reveal in turn (180 ms, §14.7); future happy-path steps are hollow and muted.
+ * Steps slide into place as they scroll into view (D-033); future happy-path steps are hollow and muted.
  */
 export default function IssueTimeline({ events, status, now = new Date() }) {
   const future = upcomingSteps(status)
   return (
-    <Reveal as="ol" className="flex flex-col" stagger={0.08} y={10}>
+    <ol className="flex flex-col">
       {events.map((event, index) => {
         const Icon = EVENT_ICON[event.type]
         const isLast = index === events.length - 1 && future.length === 0
         return (
-          <li key={event.id} className="relative flex gap-3 pb-5">
+          <li key={event.id} className="slides-in relative flex gap-3 pb-5">
             {!isLast && (
               <span aria-hidden="true" className="absolute top-7 bottom-0 left-3 w-px bg-rule" />
             )}
@@ -91,7 +90,7 @@ export default function IssueTimeline({ events, status, now = new Date() }) {
         )
       })}
       {future.map((step, index) => (
-        <li key={step} className="relative flex gap-3 pb-5 last:pb-0">
+        <li key={step} className="slides-in relative flex gap-3 pb-5 last:pb-0">
           {index < future.length - 1 && (
             <span
               aria-hidden="true"
@@ -108,6 +107,6 @@ export default function IssueTimeline({ events, status, now = new Date() }) {
           </p>
         </li>
       ))}
-    </Reveal>
+    </ol>
   )
 }

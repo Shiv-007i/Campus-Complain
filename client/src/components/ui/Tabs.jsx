@@ -38,11 +38,11 @@ export default function Tabs({ label, tabs, value, onChange, children }) {
         ref={rowRef}
         role="tablist"
         aria-label={label}
-        className="relative flex w-fit max-w-full overflow-x-auto rounded-sm bg-surface-2 p-1"
+        className="relative flex w-fit max-w-full overflow-x-auto rounded-full bg-surface-2 p-1"
       >
         <span
           aria-hidden="true"
-          className="slide-marker inset-y-1 rounded-xs bg-surface shadow-card"
+          className="slide-marker inset-y-1 rounded-full bg-surface shadow-card"
         />
         {tabs.map((tab, index) => {
           const selected = tab.value === value
@@ -62,7 +62,7 @@ export default function Tabs({ label, tabs, value, onChange, children }) {
               onClick={() => onChange(tab.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={clsx(
-                'relative flex min-h-11 shrink-0 items-center gap-2 rounded-xs px-4 text-base font-medium',
+                'relative flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-base font-medium',
                 'transition-colors duration-200 focus-visible:-outline-offset-2',
                 selected ? 'text-accent' : 'text-ink-2 hover:text-ink',
               )}

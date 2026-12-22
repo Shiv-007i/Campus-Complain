@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import CountUp from '@/components/motion/CountUp.jsx'
 
-const TONES = { alert: 'text-danger', action: 'text-accent' }
+const TONES = { alert: 'text-danger', action: 'text-status-resolved' }
 
 /**
  * A row of headline numbers, each in its own round box.
@@ -22,7 +22,7 @@ export default function Figures({ items }) {
           <dt className="text-sm text-ink-2">{label}</dt>
           <dd
             className={clsx(
-              'mt-1 font-display text-4xl leading-none font-medium tracking-tight tabular-nums',
+              'mt-1 font-display text-4xl leading-none font-normal tracking-tight tabular-nums',
               text === undefined && value === 0 ? 'text-ink-3' : (TONES[tone] ?? 'text-ink'),
             )}
           >

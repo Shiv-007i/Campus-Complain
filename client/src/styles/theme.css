@@ -1,7 +1,7 @@
 /*
  * CampusFix design tokens (README §14).
- * Final values, approved by the owner at P1-08 (DECISIONS D-012, D-013). This is
- * the only file allowed to contain hex colour values (§14.6); components use
+ * "Dusk" palette (D-033): one warm family from espresso to cream, with a little ember.
+ * This is the only file allowed to contain hex colour values (§14.6); components use
  * these tokens through Tailwind classes such as bg-paper, text-2xl, max-w-content.
  */
 @import 'tailwindcss';
@@ -13,35 +13,43 @@
   /* Remove Tailwind's default palette so only project tokens can be used. */
   --color-*: initial;
 
-  --color-paper: #f7f5f0;
-  --color-surface: #ffffff;
-  --color-surface-2: #efebe3;
-  --color-rule: #dad4c8;
+  --color-paper: #f4f0ea;
+  --color-surface: #fdfbf9;
+  --color-surface-2: #e9e2d8;
+  --color-rule: #ddd2c4;
   /* Form-control borders need 3:1 against their background (WCAG 1.4.11); `rule` is for dividers only. */
-  --color-rule-strong: #8a857b;
-  --color-ink: #1c1b19;
-  --color-ink-2: #4a4740;
-  /* Darkened from §14.2's #7a766d (4.15:1 on paper) to pass AA on every background (P1-08). */
-  --color-ink-3: #6b675e;
-  --color-accent: #1e4d3b;
+  --color-rule-strong: #8a7661;
+  --color-ink: #281e15;
+  --color-ink-2: #52402f;
+  /* The lightest brown that still passes AA on every background. */
+  --color-ink-3: #71593f;
+  --color-accent: #a34a24;
   --color-accent-ink: #ffffff;
   /* One colour per role (D-026); `accent` takes the signed-in role's one. */
-  --color-role-student: #1e4d3b;
-  --color-role-coordinator: #2f3f7a;
-  --color-role-staff: #84431a;
-  --color-role-admin: #5c2b56;
-  --color-danger: #b3261e;
-  --color-warning: #9a5b00;
+  --color-role-student: #a34a24;
+  --color-role-coordinator: #3d5670;
+  --color-role-staff: #5a6126;
+  --color-role-admin: #7b3549;
+  /* The dark areas: sidebar, main buttons, start page. */
+  --color-night: #281e15;
+  --color-night-2: #3a2d21;
+  --color-night-rule: #46382b;
+  --color-night-ink: #faf8f6;
+  --color-night-ink-2: #d0c4b7;
+  /* Light on the horizon, only ever on night. */
+  --color-ember: #dc8a57;
+  --color-danger: #a8281b;
+  --color-warning: #8a5200;
 
   /* Status markers: small square plus text, never a filled block (§14.2). */
-  --color-status-reported: #5b6472;
-  --color-status-verified: #3f4e8c;
-  --color-status-assigned: #2f6f73;
-  --color-status-in-progress: #9a5b00;
-  --color-status-resolved: #4f7a28;
-  --color-status-closed: #7a766d;
-  --color-status-rejected: #7a766d;
-  --color-status-withdrawn: #7a766d;
+  --color-status-reported: #66605a;
+  --color-status-verified: #3d5670;
+  --color-status-assigned: #2f6a66;
+  --color-status-in-progress: #8a5200;
+  --color-status-resolved: #4b6b28;
+  --color-status-closed: #7a6b5b;
+  --color-status-rejected: #7a6b5b;
+  --color-status-withdrawn: #7a6b5b;
 
   /* Self-hosted from @fontsource packages, imported in main.jsx (§9.1). Fraunces
      headings were chosen over Newsreader at the P1-08 approval (D-013). */
@@ -65,17 +73,21 @@
   --text-xl--letter-spacing: -0.01em;
   --text-2xl: 1.75rem;
   --text-2xl--line-height: 1.15;
-  --text-2xl--letter-spacing: -0.01em;
+  --text-2xl--letter-spacing: -0.02em;
   --text-3xl: 2.25rem;
   --text-3xl--line-height: 1.15;
-  --text-3xl--letter-spacing: -0.01em;
+  --text-3xl--letter-spacing: -0.025em;
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.15;
-  --text-4xl--letter-spacing: -0.025em;
+  --text-4xl--letter-spacing: -0.035em;
   /* Display figures for the dashboard counts (D-017). */
   --text-5xl: 3.75rem;
   --text-5xl--line-height: 1;
-  --text-5xl--letter-spacing: -0.03em;
+  --text-5xl--letter-spacing: -0.04em;
+  /* The name on the start page: as wide as the screen allows (D-033). */
+  --text-6xl: clamp(4rem, 17vw, 13rem);
+  --text-6xl--line-height: 0.95;
+  --text-6xl--letter-spacing: -0.055em;
 
   /* Content column is at most 1200 px wide (§14.4); spacing uses Tailwind's 4 px base. */
   --container-content: 1200px;
@@ -89,12 +101,14 @@
 
   /* Soft, warm shadows: resting panels, things that rise on hover, floating layers. */
   --shadow-*: initial;
-  --shadow-card: 0 1px 2px rgb(28 27 25 / 0.04), 0 8px 24px -16px rgb(28 27 25 / 0.14);
-  --shadow-lift: 0 2px 4px rgb(28 27 25 / 0.05), 0 18px 36px -18px rgb(28 27 25 / 0.28);
-  --shadow-popover: 0 4px 12px rgb(28 27 25 / 0.08), 0 24px 48px -16px rgb(28 27 25 / 0.26);
+  --shadow-card: 0 1px 2px rgb(40 30 21 / 0.04), 0 8px 24px -16px rgb(40 30 21 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(40 30 21 / 0.05), 0 18px 36px -18px rgb(40 30 21 / 0.28);
+  --shadow-popover: 0 4px 12px rgb(40 30 21 / 0.08), 0 24px 48px -16px rgb(40 30 21 / 0.26);
 
   /* Motion (D-026). `soft` settles gently; `pop` goes a little past the end and back. */
   --ease-soft: cubic-bezier(0.25, 1, 0.5, 1);
+  /* `rise` starts at once and takes its time to arrive (D-033). */
+  --ease-rise: cubic-bezier(0.07, 0.36, 0.11, 0.99);
   --ease-pop: cubic-bezier(0.3, 1.35, 0.6, 1);
   --animate-page: page 260ms var(--ease-soft) both;
   --animate-enter: enter 280ms var(--ease-pop) both;
@@ -139,7 +153,7 @@
 /*
  * One colour per role (D-026). Everything else is shared, so the four areas look like
  * one website: only `accent` changes. useRoleTheme() sets data-role on <html>.
- * Student: forest green. Coordinator: indigo. Staff: copper. Admin: plum.
+ * Student: ember. Coordinator: dusk blue. Staff: moss. Admin: wine.
  */
 :root[data-role='COORDINATOR'] {
   --color-accent: var(--color-role-coordinator);
@@ -194,11 +208,45 @@
   }
 }
 
-/* Section labels and table headers: small caps with 0.04em tracking (§14.3). */
+/* Section labels and table headers: small, quiet and brown (D-033). */
 @utility label-caps {
-  font-size: var(--text-base);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  font-variant-caps: all-small-caps;
-  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-ink-3);
+}
+
+/*
+ * A dark area with the sun coming up along its lower edge (D-033). The light is its own
+ * layer behind the content, so it can rise once without moving anything else.
+ */
+@utility sunrise {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-night);
+  color: var(--color-night-ink);
+  --ink-color: var(--color-ember);
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto -20% 0;
+    height: var(--sunrise-height, 46%);
+    background: radial-gradient(
+      70% 100% at 50% 118%,
+      var(--color-paper) 0 52%,
+      color-mix(in srgb, var(--color-ember) 70%, var(--color-paper)) 62%,
+      color-mix(in srgb, var(--color-ember) 45%, var(--color-night)) 74%,
+      transparent 100%
+    );
+    animation: sunrise 1.6s var(--ease-rise) both;
+  }
+}
+
+@keyframes sunrise {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
 }

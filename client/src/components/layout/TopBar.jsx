@@ -48,7 +48,7 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-rule bg-paper px-4 sm:px-6">
-      <span className="font-display text-xl font-semibold text-ink sm:hidden">CampusFix</span>
+      <span className="font-display text-xl font-normal text-ink sm:hidden">CampusFix</span>
       <div className="ml-auto flex items-center gap-2">
         {notificationsPath && (
           <Link

@@ -1,4 +1,3 @@
-import InkUnderline from '@/components/motion/InkUnderline.jsx'
 import { clsx } from 'clsx'
 import { Link } from 'react-router'
 
@@ -12,10 +11,10 @@ export default function Sidebar({ items, currentPath, institution }) {
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col self-start border-r border-rule bg-surface-2 sm:flex lg:w-60"
+      className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col self-start bg-night sm:flex lg:w-60"
     >
-      <div className="flex h-16 items-center border-b border-rule px-4">
-        <span className="font-display text-xl font-semibold text-ink">
+      <div className="flex h-16 items-center px-5">
+        <span className="font-display text-xl font-normal text-night-ink">
           C<span className="hidden lg:inline">ampusFix</span>
         </span>
       </div>
@@ -24,7 +23,7 @@ export default function Sidebar({ items, currentPath, institution }) {
         {currentIndex >= 0 && (
           <li
             aria-hidden="true"
-            className="absolute inset-x-2 top-2 h-11 rounded-sm bg-accent shadow-card transition-transform duration-200 ease-soft"
+            className="absolute inset-x-2 top-2 h-11 rounded-full bg-paper transition-transform duration-300 ease-rise"
             style={{ transform: `translateY(${currentIndex * 48}px)` }}
           />
         )}
@@ -37,17 +36,22 @@ export default function Sidebar({ items, currentPath, institution }) {
                 aria-current={current ? 'page' : undefined}
                 title={label}
                 className={clsx(
-                  'group ink-trigger flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-base lg:justify-start',
+                  'group flex min-h-11 items-center justify-center gap-3 rounded-full px-3.5 text-base lg:justify-start',
                   'transition-colors duration-150',
-                  current ? 'font-medium text-accent-ink' : 'text-ink-2 hover:text-ink',
+                  current
+                    ? 'font-medium text-ink'
+                    : 'text-night-ink-2 hover:text-night-ink focus-visible:outline-ember',
                 )}
               >
                 <Icon
                   aria-hidden="true"
-                  className="size-5 shrink-0 transition-transform duration-300 ease-pop group-hover:scale-115"
+                  className={clsx(
+                    'size-5 shrink-0 transition-transform duration-300 ease-pop group-hover:scale-115',
+                    current && 'text-accent',
+                  )}
                 />
                 <span className="sr-only lg:not-sr-only">
-                  {current ? label : <InkUnderline>{label}</InkUnderline>}
+                  {current ? label : <span className="draw-line">{label}</span>}
                 </span>
               </Link>
             </li>
@@ -55,7 +59,7 @@ export default function Sidebar({ items, currentPath, institution }) {
         })}
       </ul>
       {institution && (
-        <p className="mt-auto hidden border-t border-rule p-4 text-xs text-ink-2 lg:block">
+        <p className="mt-auto hidden border-t border-night-rule p-5 text-xs text-night-ink-2 lg:block">
           {institution}
         </p>
       )}

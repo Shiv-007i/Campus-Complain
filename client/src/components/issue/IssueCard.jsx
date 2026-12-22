@@ -29,13 +29,9 @@ export default function IssueCard({
       </div>
 
       <div className="flex flex-col gap-1">
-        <h3 className="font-display text-lg font-semibold text-ink">
+        <h3 className="font-display text-lg font-medium text-ink">
           {to ? (
-            <Link
-              to={to}
-              state={linkState}
-              className="underline-offset-4 hover:text-accent hover:underline"
-            >
+            <Link to={to} state={linkState} className="draw-line hover:text-accent">
               {issue.title}
             </Link>
           ) : (

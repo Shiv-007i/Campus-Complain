@@ -40,7 +40,7 @@ export default function RecentActivity({ events, now }) {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <Link
                   to={studentComplaintPath(event.issueCode)}
-                  className="font-mono text-xs text-accent hover:underline"
+                  className="font-mono text-xs text-accent draw-line"
                 >
                   {event.issueCode}
                 </Link>

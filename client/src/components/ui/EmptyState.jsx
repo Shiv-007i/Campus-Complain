@@ -13,7 +13,7 @@ export default function EmptyState({ icon: Icon, title, children, action, classN
       )}
     >
       {Icon && <Icon aria-hidden="true" className="size-8 text-ink-3" />}
-      <p className="font-display text-xl font-semibold text-ink">{title}</p>
+      <p className="font-display text-xl font-normal text-ink">{title}</p>
       {children && <p className="max-w-prose text-ink-2">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

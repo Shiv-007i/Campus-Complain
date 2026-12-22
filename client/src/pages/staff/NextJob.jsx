@@ -16,7 +16,7 @@ export default function NextJob({ issue, to, now }) {
         <p className="label-caps">{started ? 'You are working on' : 'Go here next'}</p>
         <h2
           id="next-job-heading"
-          className="mt-2 flex items-start gap-2 font-display text-2xl font-semibold text-ink sm:text-3xl"
+          className="mt-2 flex items-start gap-2 font-display text-2xl font-normal text-ink sm:text-3xl"
         >
           <MapPin aria-hidden="true" className="mt-1 size-6 shrink-0 text-accent" />
           {issue.location.label}

@@ -22,11 +22,7 @@ export default function IssueRow({ issue, to, linkState, now = new Date(), showR
         className="px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5 font-mono text-xs font-normal whitespace-nowrap xl:text-sm text-ink"
       >
         {to ? (
-          <Link
-            to={to}
-            state={linkState}
-            className="text-accent underline-offset-4 hover:underline"
-          >
+          <Link to={to} state={linkState} className="text-accent draw-line">
             {issue.code}
           </Link>
         ) : (
@@ -36,12 +32,8 @@ export default function IssueRow({ issue, to, linkState, now = new Date(), showR
       <td className="min-w-36 xl:min-w-44 px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5 text-sm text-ink">
         <div className="flex flex-col gap-1">
           {to ? (
-            <Link
-              to={to}
-              state={linkState}
-              className="font-medium text-ink underline-offset-4 hover:underline"
-            >
-              {issue.title}
+            <Link to={to} state={linkState} className="font-medium text-ink">
+              <span className="draw-line">{issue.title}</span>
             </Link>
           ) : (
             <span className="font-medium">{issue.title}</span>
