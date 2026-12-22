@@ -25,10 +25,12 @@ export default function StudentResolutionDialogs({
   const [reason, setReason] = useState('')
   const [photos, setPhotos] = useState([])
   const [error, setError] = useState(null)
+  const [photoError, setPhotoError] = useState(null)
 
   const resetAndClose = () => {
     setReason('')
     setPhotos([])
+    setPhotoError(null)
     setError(null)
     onClose()
   }
@@ -57,7 +59,8 @@ export default function StudentResolutionDialogs({
     })
     if (!parsed.success) {
       const fields = toFieldErrors(parsed.error)
-      setError(fields.note ?? fields.photo ?? 'Please fix the form.')
+      setError(fields.note ?? null)
+      setPhotoError(fields.photo ?? null)
       return
     }
     setError(null)
@@ -77,6 +80,7 @@ export default function StudentResolutionDialogs({
         ? await downscaleImage(file)
         : file
     setPhotos([processed])
+    setPhotoError(null)
   }
 
   return (
@@ -146,7 +150,11 @@ export default function StudentResolutionDialogs({
             maxFiles={1}
             files={photos}
             onAdd={handleReopenAddPhotos}
-            onRemove={() => setPhotos([])}
+            onRemove={() => {
+              setPhotos([])
+              setPhotoError(null)
+            }}
+            error={photoError}
           />
           <div className="flex justify-end gap-3">
             <Button type="button" variant="secondary" onClick={resetAndClose}>

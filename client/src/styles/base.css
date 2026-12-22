@@ -8,6 +8,8 @@
 
   body {
     line-height: 1.55;
+    /* A long link or word breaks instead of making the page wider than the screen. */
+    overflow-wrap: anywhere;
   }
 
   /* Visible focus ring: 2 px accent outline with a 2 px offset (§14.8). */

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import Reveal from '@/components/motion/Reveal.jsx'
 import EmptyState from '@/components/ui/EmptyState.jsx'
@@ -17,13 +16,14 @@ import { useAuth } from '@/hooks/useAuth.js'
 import { useIssuePath } from '@/hooks/useIssuePath.js'
 import { useIssues } from '@/hooks/useIssues.js'
 import NextJob from '@/pages/staff/NextJob.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import WorkSection from '@/pages/staff/WorkSection.jsx'
 
 /** Maintenance staff home: their own assigned work, most urgent deadline first (P4-01). */
 export default function WorkListPage() {
   const { user } = useAuth()
   const pathFor = useIssuePath()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const active = useIssues({
     scope: 'queue',
     status: WORK_STATUSES.join(','),
@@ -43,7 +43,7 @@ export default function WorkListPage() {
   const queries = [active, done, incoming]
   // Work already started comes first; the list is sorted by deadline.
   const next = work.find((i) => i.status === S.IN_PROGRESS) ?? work[0]
-  const failed = queries.find((query) => query.isError)
+  const failed = queries.filter((query) => query.isError)
 
   return (
     <div className="flex flex-col gap-8">
@@ -60,11 +60,11 @@ export default function WorkListPage() {
         </SkeletonGroup>
       )}
 
-      {failed && (
+      {failed.length > 0 && (
         <LoadError
           title="Could not load your work list"
-          error={failed.error}
-          onRetry={() => failed.refetch()}
+          error={failed[0].error}
+          onRetry={() => failed.forEach((query) => query.refetch())}
         />
       )}
 

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import IssueList from '@/components/issue/IssueList.jsx'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import Button from '@/components/ui/Button.jsx'
@@ -14,6 +13,7 @@ import { useIssuePath } from '@/hooks/useIssuePath.js'
 import { useIssues } from '@/hooks/useIssues.js'
 import { useLocations } from '@/hooks/useMeta.js'
 import { useUrlFilters } from '@/hooks/useUrlFilters.js'
+import { useNow } from '@/hooks/useNow.js'
 import QueueFilters from '@/pages/coordinator/queue/QueueFilters.jsx'
 
 const PAGE_SIZE = 20
@@ -40,14 +40,15 @@ export default function IssueQueuePage() {
   const isAdmin = user.role === ROLE.ADMIN
   const pathFor = useIssuePath()
   const { params: url, page, update } = useUrlFilters()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const { data: locations = [] } = useLocations()
 
   const tab = TAB_QUERY[url.get('tab')] ? url.get('tab') : 'verify'
   const values = {
     q: url.get('q') ?? '',
     blockId: url.get('blockId') ?? '',
-    priority: url.get('priority') ?? '',
+    // New reports have no priority yet; the coordinator sets it when verifying.
+    priority: tab === 'verify' ? '' : (url.get('priority') ?? ''),
     sort: url.get('sort') ?? 'deadline',
   }
 
@@ -90,7 +91,13 @@ export default function IssueQueuePage() {
         onChange={(nextTab) => update({ tab: nextTab })}
       >
         <div className="flex flex-col gap-4">
-          <QueueFilters values={values} locations={locations} total={total} onChange={update} />
+          <QueueFilters
+            showPriority={tab !== 'verify'}
+            values={values}
+            locations={locations}
+            total={total}
+            onChange={update}
+          />
 
           {isLoading && (
             <SkeletonGroup className="flex flex-col gap-3">

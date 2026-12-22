@@ -61,7 +61,6 @@ const findUser = async (id) => {
 const linkCategories = (ids) => ids?.map((id) => ({ id }))
 
 adminRouter.get('/users', async (req, res) => {
-  const page = readPage(req.query.page)
   const q = readSearch(req.query.q)
   const contains = { contains: q, mode: 'insensitive' }
   const where = {
@@ -76,16 +75,16 @@ adminRouter.get('/users', async (req, res) => {
       ],
     }),
   }
-  const [users, total] = await Promise.all([
-    prisma.user.findMany({
-      where,
-      include: USER_INCLUDE,
-      orderBy: { identifier: 'asc' },
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
-    prisma.user.count({ where }),
-  ])
+  const total = await prisma.user.count({ where })
+  // A page past the end shows the last one, as the issue lists do.
+  const page = Math.min(Math.max(1, Math.ceil(total / PAGE_SIZE)), readPage(req.query.page))
+  const users = await prisma.user.findMany({
+    where,
+    include: USER_INCLUDE,
+    orderBy: { identifier: 'asc' },
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+  })
   res.json({ data: users.map(presentUser), meta: { page, pageSize: PAGE_SIZE, total } })
 })
 

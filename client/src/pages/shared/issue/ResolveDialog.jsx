@@ -2,13 +2,14 @@ import { useState } from 'react'
 import Dialog from '@/components/ui/Dialog.jsx'
 import FileDrop from '@/components/ui/FileDrop.jsx'
 import { ACTION, ISSUE_STATUS as S, PHOTO_LIMITS, TEXT_LIMITS } from '@/domain/constants.js'
-import { TRANSITION_SCHEMAS } from '@/domain/schemas.js'
+import { TRANSITION_SCHEMAS, toFieldErrors } from '@/domain/schemas.js'
 import ActionForm from '@/pages/shared/issue/ActionForm.jsx'
 import { throwFirstError } from '@/pages/shared/issue/parseOrThrow.js'
 import { downscaleImage } from '@/utils/downscaleImage.js'
 
 function ResolveForm({ onClose, onTransition, pending }) {
   const [photos, setPhotos] = useState([])
+  const [photoError, setPhotoError] = useState(null)
 
   // Same downscaling as report photos (§7.2); an invalid file is kept so zod explains why.
   const addPhoto = async ([file]) => {
@@ -25,9 +26,11 @@ function ResolveForm({ onClose, onTransition, pending }) {
       pending={pending}
       onCancel={onClose}
       onSubmit={async (note) => {
-        const data = throwFirstError(
-          TRANSITION_SCHEMAS[ACTION.RESOLVE].safeParse({ note, photo: photos[0] }),
-        )
+        const checked = TRANSITION_SCHEMAS[ACTION.RESOLVE].safeParse({ note, photo: photos[0] })
+        const { photo, ...others } = toFieldErrors(checked.error)
+        setPhotoError(photo ?? null)
+        if (photo && Object.keys(others).length === 0) return
+        const data = throwFirstError(checked)
         await onTransition({ to: S.RESOLVED, note: data.note, photo: data.photo })
         onClose()
       }}
@@ -39,7 +42,11 @@ function ResolveForm({ onClose, onTransition, pending }) {
           maxFiles={1}
           files={photos}
           onAdd={addPhoto}
-          onRemove={() => setPhotos([])}
+          onRemove={() => {
+            setPhotos([])
+            setPhotoError(null)
+          }}
+          error={photoError}
         />
       }
     />

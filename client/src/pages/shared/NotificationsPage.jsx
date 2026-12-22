@@ -1,6 +1,5 @@
 import { formatInTimeZone } from 'date-fns-tz'
 import { CheckCheck } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { issuePathForRole } from '@/app/routes.js'
 import Timestamp from '@/components/issue/Timestamp.jsx'
@@ -13,6 +12,7 @@ import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
 import { TIMEZONE } from '@/domain/constants.js'
+import { useNow } from '@/hooks/useNow.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import {
   useMarkAllNotificationsRead,
@@ -33,11 +33,11 @@ function groupByDay(items) {
 /** One notifications page for every role; links open that role's issue page (§13.1). */
 export default function NotificationsPage() {
   const { user } = useAuth()
-  const { data: response, isLoading, isError, error, refetch } = useNotifications()
+  const { data: response, isLoading, isSuccess, isError, error, refetch } = useNotifications()
   const markRead = useMarkNotificationRead()
   const markAllRead = useMarkAllNotificationsRead()
   const showToast = useToast()
-  const [now] = useState(() => new Date())
+  const now = useNow()
 
   const items = response?.data ?? []
   const unreadCount = response?.meta?.unreadCount ?? 0
@@ -57,9 +57,11 @@ export default function NotificationsPage() {
       <PageHeader
         title="Notifications"
         subtitle={
-          unreadCount > 0
-            ? `${unreadCount} unread ${unreadCount === 1 ? 'update' : 'updates'}.`
-            : 'You are caught up on every update.'
+          !isSuccess
+            ? undefined
+            : unreadCount > 0
+              ? `${unreadCount} unread ${unreadCount === 1 ? 'update' : 'updates'}.`
+              : 'You are caught up on every update.'
         }
         actions={
           unreadCount > 0 && (
@@ -115,7 +117,7 @@ export default function NotificationsPage() {
                           <Link
                             to={issuePathForRole(user.role, item.issueCode)}
                             onClick={() => !item.read && markRead.mutate(item.id)}
-                            className="font-mono text-xs text-accent underline-offset-4 hover:underline"
+                            className="-my-3 inline-flex min-h-11 items-center font-mono text-xs text-accent underline-offset-4 hover:underline"
                           >
                             {item.issueCode}
                           </Link>
@@ -130,8 +132,8 @@ export default function NotificationsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="-ml-3 self-start sm:ml-0"
-                        disabled={markRead.isPending}
+                        className="-ml-3 min-h-11 self-start sm:ml-0"
+                        loading={markRead.isPending && markRead.variables === item.id}
                         onClick={() => markRead.mutate(item.id)}
                       >
                         Mark read

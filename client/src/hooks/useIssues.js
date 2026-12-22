@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { OPEN_PAGE_REFRESH_MS } from '@/hooks/refresh.js'
 import { queryKeys } from '@/hooks/queryKeys.js'
 import {
   ackEscalation,
@@ -30,6 +31,7 @@ export function useIssues(params = {}, options = {}) {
   return useQuery({
     queryKey: queryKeys.issues(params),
     queryFn: () => listIssues(params),
+    refetchInterval: OPEN_PAGE_REFRESH_MS,
     ...options,
   })
 }
@@ -46,6 +48,7 @@ export function useIssue(codeOrId) {
   return useQuery({
     queryKey: queryKeys.issue(codeOrId),
     queryFn: () => getIssue(codeOrId),
+    refetchInterval: OPEN_PAGE_REFRESH_MS,
     enabled: Boolean(codeOrId),
   })
 }
@@ -78,7 +81,8 @@ export function useTransitionIssue(codeOrId) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload) => transitionIssue(codeOrId, payload),
-    onSuccess: () => invalidateIssueViews(queryClient, codeOrId),
+    // After a refusal too: someone else may have changed the issue a moment before.
+    onSettled: () => invalidateIssueViews(queryClient, codeOrId),
   })
 }
 

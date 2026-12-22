@@ -95,6 +95,12 @@ function EditForm({ issue, onCancel, onSave, pending }) {
         files={photos}
         error={fields.photos}
         onAdd={async (added) => {
+          const room = PHOTO_LIMITS.MAX - photos.length
+          setFields({
+            ...fields,
+            photos:
+              added.length > room ? `Only ${PHOTO_LIMITS.MAX} photos are allowed.` : undefined,
+          })
           const prepared = await preparePhotos(added.slice(0, PHOTO_LIMITS.MAX - photos.length))
           setPhotos((current) => [...current, ...prepared])
         }}

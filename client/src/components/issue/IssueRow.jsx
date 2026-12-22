@@ -11,7 +11,7 @@ import { formatDateTime, formatRelative } from '@/domain/format.js'
  * Code sits in the row header cell so screen readers announce the row by its code.
  * Deadline state is derived by DeadlineMeter via domain/sla.js.
  */
-export default function IssueRow({ issue, to, now = new Date(), showReporter = false }) {
+export default function IssueRow({ issue, to, linkState, now = new Date(), showReporter = false }) {
   const updatedAt = issue.updatedAt ?? issue.reportedAt
   const level = issue.escalationLevel ?? 0
 
@@ -22,7 +22,11 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
         className="px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5 font-mono text-xs font-normal whitespace-nowrap xl:text-sm text-ink"
       >
         {to ? (
-          <Link to={to} className="text-accent underline-offset-4 hover:underline">
+          <Link
+            to={to}
+            state={linkState}
+            className="text-accent underline-offset-4 hover:underline"
+          >
             {issue.code}
           </Link>
         ) : (
@@ -32,7 +36,11 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
       <td className="min-w-36 xl:min-w-44 px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5 text-sm text-ink">
         <div className="flex flex-col gap-1">
           {to ? (
-            <Link to={to} className="font-medium text-ink underline-offset-4 hover:underline">
+            <Link
+              to={to}
+              state={linkState}
+              className="font-medium text-ink underline-offset-4 hover:underline"
+            >
               {issue.title}
             </Link>
           ) : (

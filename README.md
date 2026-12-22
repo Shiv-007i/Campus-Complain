@@ -251,7 +251,7 @@ There is no background job in Phase 1. The mock layer applies auto-close **lazil
 | `MEDIUM` | 3 days | Tube light not working, broken chair |
 | `LOW` | 7 days | Peeling paint, loose notice board |
 
-`resolutionDeadline = verifiedAt + window(priority)`. Changing the priority later recomputes the deadline from `verifiedAt` and logs an event.
+`resolutionDeadline = verifiedAt + window(priority)`. Changing the priority later recomputes the deadline from `verifiedAt` and logs an event. A job that came back as "not fixed" is due when its current 48 h chance ends (§6.1).
 
 Students choose an **urgency** when reporting (same four levels). This is only a suggestion. The coordinator sets the final priority.
 

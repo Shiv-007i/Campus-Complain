@@ -1,9 +1,9 @@
 import { ThumbsUp } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { studentComplaintPath } from '@/app/routes.js'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
 import Button from '@/components/ui/Button.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import { formatRelative } from '@/domain/format.js'
 
 /**
@@ -11,7 +11,7 @@ import { formatRelative } from '@/domain/format.js'
  * in the same category and room within the last 14 days (README §7.5).
  */
 export default function DuplicateWarning({ issues, categoryName, roomLabel, onMeToo, pending }) {
-  const [now] = useState(() => new Date())
+  const now = useNow()
   if (!issues || issues.length === 0) return null
 
   return (

@@ -43,8 +43,8 @@ export default function AroundCampus({ issues, now, onMeToo, pending }) {
               <Button
                 variant={issue.viewerAffected ? 'primary' : 'secondary'}
                 size="sm"
-                onClick={() => onMeToo(issue)}
-                disabled={pending}
+                onClick={() => !pending && onMeToo(issue)}
+                aria-disabled={pending || undefined}
                 aria-pressed={issue.viewerAffected}
               >
                 <ThumbsUp aria-hidden="true" className="size-4" />

@@ -93,7 +93,7 @@ export default function PeoplePage() {
           <Button
             variant="ghost"
             size="sm"
-            className="-my-2"
+            className="min-h-11 sm:-my-2"
             aria-label={`Edit ${p.name}`}
             onClick={() => setEditing(p)}
           >
@@ -102,7 +102,7 @@ export default function PeoplePage() {
           <Button
             variant="ghost"
             size="sm"
-            className="-my-2"
+            className="min-h-11 sm:-my-2"
             aria-label={`Access for ${p.name}`}
             onClick={() => setAccess(p)}
           >

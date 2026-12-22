@@ -176,3 +176,18 @@ describe('formatDuration (README §5.2 labels)', () => {
     expect(formatDuration(ms)).toBe(expected)
   })
 })
+
+describe('a job that came back as "not fixed" (D-028)', () => {
+  it('is due 48 h after it came back, whatever the first deadline was', () => {
+    const issue = {
+      status: S.ASSIGNED,
+      priority: P.HIGH,
+      verifiedAt: '2026-12-10T10:00:00.000Z',
+      reopenCount: 1,
+      lastEscalatedAt: '2026-12-20T10:00:00.000Z',
+    }
+    const info = getDeadlineInfo(issue, new Date('2026-12-20T12:00:00.000Z'))
+    expect(info.deadline.toISOString()).toBe('2026-12-22T10:00:00.000Z')
+    expect(info.state).toBe(D.ON_TRACK)
+  })
+})

@@ -7,6 +7,7 @@ import PageHeader from '@/components/layout/PageHeader.jsx'
 import Card from '@/components/ui/Card.jsx'
 import FileDrop from '@/components/ui/FileDrop.jsx'
 import FormField from '@/components/ui/FormField.jsx'
+import LoadError from '@/components/ui/LoadError.jsx'
 import Select from '@/components/ui/Select.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
 import { ISSUE_STATUS, MAX_OPEN_REPORTS, PHOTO_LIMITS } from '@/domain/constants.js'
@@ -31,7 +32,11 @@ import { preparePhotos } from '@/utils/preparePhotos.js'
 export default function ReportIssuePage() {
   const navigate = useNavigate()
   const showToast = useToast()
-  const { data: categories = [] } = useCategories()
+  const {
+    data: categories = [],
+    isError: noCategories,
+    refetch: reloadCategories,
+  } = useCategories()
   const { data: locations = [] } = useLocations()
   const { data: openReportsRes } = useIssues({
     scope: 'mine',
@@ -122,13 +127,8 @@ export default function ReportIssuePage() {
         </div>
       )}
 
-      {submitError && (
-        <div
-          role="alert"
-          className="rounded-md border border-danger bg-surface px-4 py-3 text-sm font-medium text-danger"
-        >
-          {submitError}
-        </div>
+      {noCategories && (
+        <LoadError title="Could not load the categories" onRetry={reloadCategories} />
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-3xl flex-col gap-6">
@@ -191,6 +191,15 @@ export default function ReportIssuePage() {
           submit={{ disabled: atLimit || processingPhotos, loading: createMutation.isPending }}
           onCancel={() => navigate(ROUTES.STUDENT_HOME)}
         />
+        {/* Right below the button that was pressed. */}
+        {submitError && (
+          <div
+            role="alert"
+            className="rounded-md border border-danger bg-surface px-4 py-3 text-sm font-medium text-danger"
+          >
+            {submitError}
+          </div>
+        )}
       </form>
 
       <LeaveDialog blocker={blocker} />

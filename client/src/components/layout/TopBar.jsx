@@ -21,6 +21,7 @@ export default function TopBar({
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
+  const menuButtonRef = useRef(null)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -30,7 +31,9 @@ export default function TopBar({
       }
     }
     const handleEsc = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
     }
     document.addEventListener('mousedown', handleOutside)
     document.addEventListener('keydown', handleEsc)
@@ -70,8 +73,17 @@ export default function TopBar({
           </Link>
         )}
 
-        <div ref={menuRef} className="relative">
+        <div
+          ref={menuRef}
+          className="relative"
+          // Tabbing past the last entry closes the menu.
+          onBlur={(event) => {
+            const next = event.relatedTarget
+            if (next && !event.currentTarget.contains(next)) setMenuOpen(false)
+          }}
+        >
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
@@ -121,6 +133,8 @@ export default function TopBar({
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false)
+                    // The dialog returns the focus to where it was when it opened.
+                    menuButtonRef.current?.focus()
                     onChangePassword()
                   }}
                   className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm text-ink hover:bg-surface-2"

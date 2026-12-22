@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Search } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { useNavigationType } from 'react-router'
 import Input from '@/components/ui/Input.jsx'
 
 /**
@@ -10,10 +11,12 @@ import Input from '@/components/ui/Input.jsx'
  */
 export default function SearchField({ id, label, className, value, ...props }) {
   const inputRef = useRef(null)
+  const isBack = useNavigationType() === 'POP'
   useEffect(() => {
     const input = inputRef.current
-    if (input !== document.activeElement) input.value = value
-  }, [value])
+    // After Back or Forward the box follows the address, even while it has the focus.
+    if ((isBack || input !== document.activeElement) && input.value !== value) input.value = value
+  }, [value, isBack])
   return (
     <div className={clsx('relative', className)}>
       <label htmlFor={id} className="sr-only">

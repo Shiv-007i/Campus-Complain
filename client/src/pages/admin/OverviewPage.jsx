@@ -1,5 +1,4 @@
 import { ListFilter } from 'lucide-react'
-import { useState } from 'react'
 import { ROUTES } from '@/app/routes.js'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import Reveal from '@/components/motion/Reveal.jsx'
@@ -19,6 +18,7 @@ import HomeSkeleton from '@/pages/coordinator/dashboard/HomeSkeleton.jsx'
 import IssuePanel from '@/pages/coordinator/dashboard/IssuePanel.jsx'
 import PanelError from '@/pages/coordinator/dashboard/PanelError.jsx'
 import PlacesChart from '@/pages/shared/analytics/PlacesChart.jsx'
+import { useNow } from '@/hooks/useNow.js'
 import { formatHours } from '@/utils/formatHours.js'
 
 const DAYS = '30'
@@ -49,7 +49,7 @@ const waitsForAdmin = (issue) => issue.escalations.some((e) => isForAdmin(e) && 
 /** Admin home: is the system working, and which desk is falling behind? */
 export default function OverviewPage() {
   const { user } = useAuth()
-  const [now] = useState(() => new Date())
+  const now = useNow()
   const analytics = useAnalytics(DAYS)
   const dashboard = useCoordinatorDashboard()
   const categories = useAdminCategories()
