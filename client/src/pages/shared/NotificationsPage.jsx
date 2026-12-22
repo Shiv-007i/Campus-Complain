@@ -2,7 +2,7 @@ import { formatInTimeZone } from 'date-fns-tz'
 import { CheckCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { studentComplaintPath } from '@/app/routes.js'
+import { issuePathForRole } from '@/app/routes.js'
 import Timestamp from '@/components/issue/Timestamp.jsx'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import Button from '@/components/ui/Button.jsx'
@@ -12,6 +12,7 @@ import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
 import { TIMEZONE } from '@/domain/constants.js'
+import { useAuth } from '@/hooks/useAuth.js'
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -28,7 +29,9 @@ function groupByDay(items) {
   return Array.from(groups.entries())
 }
 
+/** One notifications page for every role; links open that role's issue page (§13.1). */
 export default function NotificationsPage() {
+  const { user } = useAuth()
   const { data: response, isLoading, isError, error, refetch } = useNotifications()
   const markRead = useMarkNotificationRead()
   const markAllRead = useMarkAllNotificationsRead()
@@ -56,7 +59,7 @@ export default function NotificationsPage() {
         subtitle={
           unreadCount > 0
             ? `${unreadCount} unread ${unreadCount === 1 ? 'update' : 'updates'}.`
-            : 'You are caught up on every complaint update.'
+            : 'You are caught up on every update.'
         }
         actions={
           unreadCount > 0 && (
@@ -119,7 +122,7 @@ export default function NotificationsPage() {
                         <p className="text-sm font-medium text-ink">{item.title}</p>
                         {item.issueCode && (
                           <Link
-                            to={studentComplaintPath(item.issueCode)}
+                            to={issuePathForRole(user.role, item.issueCode)}
                             className="font-mono text-xs text-accent underline-offset-4 hover:underline"
                           >
                             {item.issueCode}

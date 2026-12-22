@@ -13,20 +13,27 @@ export async function getIssue(codeOrId) {
   return unwrapData(await http.get(`/issues/${encodeURIComponent(codeOrId)}`))
 }
 
+/**
+ * Fields as multipart/form-data. A File inside a JSON body would arrive as `{}`,
+ * so everything that carries a photo is sent this way (README §11 rule 3).
+ */
+function toFormData(payload) {
+  const fd = new FormData()
+  Object.entries(payload).forEach(([key, value]) => {
+    if (key === 'photos' && Array.isArray(value)) {
+      value.forEach((file) => fd.append('photos[]', file))
+    } else if (value instanceof File) {
+      fd.append(key, value)
+    } else if (value !== undefined && value !== null) {
+      fd.append(key, String(value))
+    }
+  })
+  return fd
+}
+
 /** Accepts a plain object or FormData (multipart/form-data with photos[]). */
 export async function createIssue(payload) {
-  let body = payload
-  if (!(payload instanceof FormData)) {
-    const fd = new FormData()
-    Object.entries(payload).forEach(([key, value]) => {
-      if (key === 'photos' && Array.isArray(value)) {
-        value.forEach((file) => fd.append('photos[]', file))
-      } else if (value !== undefined && value !== null) {
-        fd.append(key, String(value))
-      }
-    })
-    body = fd
-  }
+  const body = payload instanceof FormData ? payload : toFormData(payload)
   return unwrapData(await http.post('/issues', body))
 }
 
@@ -35,7 +42,8 @@ export async function editIssue(codeOrId, patch) {
 }
 
 export async function transitionIssue(codeOrId, payload) {
-  return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/transitions`, payload))
+  const body = payload.photo ? toFormData(payload) : payload
+  return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/transitions`, body))
 }
 
 export async function getEscalationEligibility(codeOrId) {

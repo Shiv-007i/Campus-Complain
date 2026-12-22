@@ -2,7 +2,8 @@ import { clearToken, http, setToken, unwrapData } from '@/services/http.js'
 
 export async function login(credentials) {
   const result = unwrapData(await http.post('/auth/login', credentials))
-  if (result?.token) setToken(result.token)
+  // The server keeps its token in an httpOnly cookie and sends none here (README §11 rule 5).
+  setToken(result.token ?? 'cookie-session')
   return result
 }
 

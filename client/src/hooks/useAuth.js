@@ -5,7 +5,9 @@ import { clearToken, getToken, resetMockDemoData } from '@/services/http.js'
 
 export function useAuth() {
   const queryClient = useQueryClient()
-  const hasToken = Boolean(getToken())
+  // Set at login and removed at logout. With the real server it is only a marker that a
+  // session may exist; the httpOnly cookie, which JavaScript cannot read, is the proof.
+  const mayHaveSession = Boolean(getToken())
 
   const meQuery = useQuery({
     queryKey: queryKeys.me,
@@ -13,11 +15,12 @@ export function useAuth() {
       try {
         return await fetchMe()
       } catch (err) {
-        if (err?.status === 401) clearToken()
-        throw err
+        if (err?.status !== 401) throw err
+        clearToken()
+        return null // signed out: an answer, not an error
       }
     },
-    enabled: hasToken,
+    enabled: mayHaveSession,
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -34,6 +37,7 @@ export function useAuth() {
     mutationFn: logoutApi,
     onSuccess: () => {
       queryClient.clear()
+      queryClient.setQueryData(queryKeys.me, null)
     },
   })
 
@@ -44,9 +48,9 @@ export function useAuth() {
   }
 
   return {
-    user: hasToken ? (meQuery.data ?? null) : null,
-    isLoading: hasToken && meQuery.isLoading,
-    isAuthenticated: Boolean(hasToken && meQuery.data),
+    user: mayHaveSession ? (meQuery.data ?? null) : null,
+    isLoading: mayHaveSession && meQuery.isLoading,
+    isAuthenticated: Boolean(mayHaveSession && meQuery.data),
     login: loginMutation.mutateAsync,
     isLoggingIn: loginMutation.isPending,
     logout: logoutMutation.mutateAsync,

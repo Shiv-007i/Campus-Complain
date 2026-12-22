@@ -10,7 +10,7 @@
 | **Owner** | Suryansh Dixit (roll no. 2500321540200), CSE (Data Science), Section A |
 | **Course** | FSD Mini Project, course code 25VA351, Department of CSE (Data Science) |
 | **Type** | Full-stack web application (React + Express + PostgreSQL) |
-| **Current phase** | **Phase 2: Backend (Express + PostgreSQL)** |
+| **Current phase** | **Phases 3 to 5, in one pass (D-023)** |
 | **Agents** | Any AI coding agent (for example Claude Code, Gemini CLI, Codex or Cursor). Each reads its own pointer file (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`), and all of them point here. Agents may switch at any time, for example when one hits its usage limit; see [§18](#18-working-rules-for-any-agent). |
 
 ---
@@ -1098,7 +1098,7 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 - [x] P1-27a Browser walkthrough of P1-27 by hand (reason: P1-27 was ticked from an automated test only; see docs/reviews/2026-12-22-review-p1-11-to-p1-27.md). (b1fe4d7)
 - [x] P1-27b Review fixes after the agent switch: phone and tablet overflow, empty-state text, queue table, search history, wording, Prettier. (968c557)
 
-### Phase 2: Backend ← **current**
+### Phase 2: Backend
 
 Run as one continuous pass (D-020): items in order, one commit each, a reviewer and tester subagent after each item.
 
@@ -1110,12 +1110,12 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P2-06 Transitions endpoint using the shared lifecycle rules. (ea35244)
 - [x] P2-07 Escalations, comments, "Me too". (377f9f6)
 - [x] P2-08 Notifications and dashboards. (3f050f4)
-- [x] P2-09 API tests with Vitest + Supertest.
-- [ ] 🔄 P2-10 Owner approves Phase 2.
+- [x] P2-09 API tests with Vitest + Supertest. (54c9d1c)
+- [ ] P2-10 Owner approves Phase 2. (the owner checks everything at the end, D-023)
 
-### Phase 3: Integration
+### Phase 3: Integration ← **current**
 
-- [ ] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components.
+- [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components.
 - [ ] P3-02 Auto-close job and deadline notifications.
 - [ ] P3-03 Full walkthrough against the real backend.
 - [ ] P3-04 Owner approves Phase 3.
