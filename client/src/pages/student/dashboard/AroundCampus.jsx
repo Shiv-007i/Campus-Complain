@@ -4,6 +4,7 @@ import { studentComplaintPath } from '@/app/routes.js'
 import DeadlineMeter from '@/components/issue/DeadlineMeter.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
 import Button from '@/components/ui/Button.jsx'
+import SectionHead from '@/components/ui/SectionHead.jsx'
 
 /**
  * Recent public issues in the student's usual blocks, with "Me too" (README §13.1).
@@ -12,17 +13,14 @@ import Button from '@/components/ui/Button.jsx'
 export default function AroundCampus({ issues, now, onMeToo, pending }) {
   return (
     <section aria-labelledby="campus-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
-        <h2 id="campus-heading" className="font-display text-xl font-semibold text-ink">
-          Around campus
-        </h2>
-        <span className="text-xs text-ink-2">Reporter identities are hidden for privacy</span>
-      </div>
+      <SectionHead id="campus-heading" title="Around campus">
+        <span className="text-sm text-ink-2">Reporters stay anonymous</span>
+      </SectionHead>
 
       {issues.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-2">No open public issues in your usual blocks.</p>
+        <p className="text-ink-2">No open public issues in your usual blocks.</p>
       ) : (
-        <ul className="divide-y divide-rule border-b border-rule">
+        <ul className="divide-y divide-rule border-y border-rule">
           {issues.map((issue) => (
             <li
               key={issue.id}

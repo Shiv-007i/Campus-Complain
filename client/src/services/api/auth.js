@@ -18,3 +18,7 @@ export async function logout() {
     clearToken()
   }
 }
+
+export async function changePassword(body) {
+  return unwrapData(await http.post('/auth/password', body))
+}

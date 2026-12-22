@@ -1,6 +1,6 @@
 import { CheckCircle2 } from 'lucide-react'
-import { Link } from 'react-router'
 import { ROUTES, studentComplaintPath } from '@/app/routes.js'
+import ButtonLink from '@/components/ui/ButtonLink.jsx'
 import Card from '@/components/ui/Card.jsx'
 
 /** Shown after a report is accepted: its code and the next step (README §13.1). */
@@ -25,18 +25,10 @@ export default function SuccessScreen({ issue }) {
           </div>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            to={studentComplaintPath(issue.code)}
-            className="inline-flex min-h-11 items-center rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink hover:bg-accent/90"
-          >
-            View complaint
-          </Link>
-          <Link
-            to={ROUTES.STUDENT_COMPLAINTS}
-            className="inline-flex min-h-11 items-center rounded-sm border border-rule-strong bg-surface px-4 font-medium text-ink hover:bg-surface-2"
-          >
+          <ButtonLink to={studentComplaintPath(issue.code)}>View complaint</ButtonLink>
+          <ButtonLink to={ROUTES.STUDENT_COMPLAINTS} variant="secondary">
             My complaints
-          </Link>
+          </ButtonLink>
         </div>
       </Card>
     </div>

@@ -16,6 +16,7 @@ const ACTION_BUTTON = {
   [ACTION.REASSIGN]: { label: 'Reassign', variant: 'secondary' },
   [ACTION.START]: { label: 'Start work', variant: 'primary' },
   [ACTION.RESOLVE]: { label: 'Mark resolved', variant: 'primary' },
+  [ACTION.CHANGE_PRIORITY]: { label: 'Change priority', variant: 'secondary' },
   [ACTION.ACKNOWLEDGE_ESCALATION]: { label: 'Acknowledge escalation', variant: 'secondary' },
   [ACTION.ME_TOO]: { label: 'Me too', variant: 'secondary' },
 }
@@ -48,7 +49,7 @@ export default function ActionsPanel({ issue, viewer, now = new Date(), onAction
           Nothing needs your action right now. You will be notified when the status changes.
         </p>
       )}
-      <div className="mt-4 border-t border-rule pt-4">
+      <div className="mt-4 border-t border-rule pt-4 has-[>:empty]:hidden">
         <EscalationPanel
           issue={issue}
           viewer={viewer}

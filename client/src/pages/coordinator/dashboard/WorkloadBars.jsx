@@ -1,11 +1,10 @@
 /**
- * Open issues per category as plain CSS bars (README §13.1: no chart library
- * until Phase 4). Bars are scaled to the busiest category.
+ * Open issues per category as plain CSS bars (README §13.1). Bars are scaled to the busiest category.
  */
 export default function WorkloadBars({ rows }) {
   const max = Math.max(1, ...rows.map((row) => row.open))
   return (
-    <ul className="mt-4 flex flex-col gap-4">
+    <ul className="mt-1 flex flex-col gap-4">
       {rows.map((row) => {
         const pct = Math.round((row.open / max) * 100)
         return (
@@ -17,10 +16,10 @@ export default function WorkloadBars({ rows }) {
                 {row.overdue > 0 ? ` · ${row.overdue} overdue` : ''}
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-sm bg-surface-2">
+            <div className="h-1.5 w-full bg-surface-2">
               {/* A thin sliver keeps a non-zero category visible next to a busy one. */}
               <div
-                className={`h-full rounded-sm ${row.overdue > 0 ? 'bg-danger' : 'bg-accent'}`}
+                className={`h-full ${row.overdue > 0 ? 'bg-danger' : 'bg-accent'}`}
                 style={{ width: `${row.open > 0 ? Math.max(4, pct) : 0}%` }}
               />
             </div>

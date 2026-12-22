@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROUTES, studentComplaintPath } from '@/app/routes.js'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
-import EmptyState from '@/components/ui/EmptyState.jsx'
+import SectionHead from '@/components/ui/SectionHead.jsx'
 
 /**
  * "Needs your attention" (README §13.1): overdue, escalation-eligible and
@@ -12,23 +12,16 @@ import EmptyState from '@/components/ui/EmptyState.jsx'
 export default function AttentionList({ items }) {
   return (
     <section aria-labelledby="attention-heading" className="min-w-0 lg:col-span-7">
-      <div className="flex items-baseline justify-between gap-2 border-b border-rule pb-2">
-        <h2 id="attention-heading" className="font-display text-xl font-semibold text-ink">
-          Needs your attention
-        </h2>
+      <SectionHead id="attention-heading" title="Needs your attention">
         <Link to={ROUTES.STUDENT_COMPLAINTS} className="ink-trigger text-sm text-accent">
           <InkUnderline>View all</InkUnderline>
         </Link>
-      </div>
+      </SectionHead>
 
       {items.length === 0 ? (
-        <div className="mt-4">
-          <EmptyState title="Nothing urgent right now">
-            All of your active complaints are on track.
-          </EmptyState>
-        </div>
+        <p className="text-ink-2">Nothing urgent. All of your active complaints are on track.</p>
       ) : (
-        <ul className="divide-y divide-rule border-b border-rule">
+        <ul className="divide-y divide-rule border-y border-rule">
           {items.map(({ issue, reason }) => (
             <li key={issue.id} className="py-4">
               <div className="flex flex-wrap items-start justify-between gap-2">

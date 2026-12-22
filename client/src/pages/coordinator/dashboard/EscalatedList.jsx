@@ -1,38 +1,35 @@
 import { ArrowRight, Flag } from 'lucide-react'
 import { Link } from 'react-router'
-import { ROUTES, coordinatorIssuePath } from '@/app/routes.js'
+import { ISSUES_PATH } from '@/app/routes.js'
 import DeadlineMeter from '@/components/issue/DeadlineMeter.jsx'
 import PriorityMark from '@/components/issue/PriorityMark.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
-import EmptyState from '@/components/ui/EmptyState.jsx'
+import SectionHead from '@/components/ui/SectionHead.jsx'
+import { useAuth } from '@/hooks/useAuth.js'
+import { useIssuePath } from '@/hooks/useIssuePath.js'
 
 /**
  * Unacknowledged escalations (README §13.1). The mock already sorts level 2
  * first, so this list keeps the order it is given.
  */
 export default function EscalatedList({ issues, now }) {
+  const { user } = useAuth()
+  const pathFor = useIssuePath()
   return (
     <section aria-labelledby="escalated-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
-        <h2 id="escalated-heading" className="font-display text-xl font-semibold text-ink">
-          Escalated issues
-        </h2>
+      <SectionHead id="escalated-heading" title="Escalated issues">
         <Link
-          to={`${ROUTES.COORDINATOR_ISSUES}?tab=escalated`}
+          to={`${ISSUES_PATH[user.role]}?tab=escalated`}
           className="text-sm text-accent hover:underline"
         >
           View escalated queue
         </Link>
-      </div>
+      </SectionHead>
 
       {issues.length === 0 ? (
-        <div className="mt-4">
-          <EmptyState title="No unacknowledged escalations">
-            Every escalation in your categories has been acknowledged.
-          </EmptyState>
-        </div>
+        <p className="text-ink-2">Every escalation has been acknowledged.</p>
       ) : (
-        <ul className="divide-y divide-rule border-b border-rule">
+        <ul className="divide-y divide-rule border-y border-rule">
           {issues.map((issue) => (
             <li
               key={issue.id}
@@ -50,7 +47,7 @@ export default function EscalatedList({ issues, now }) {
                   <DeadlineMeter issue={issue} now={now} />
                 </div>
                 <Link
-                  to={coordinatorIssuePath(issue.code)}
+                  to={pathFor(issue.code)}
                   className="mt-1 block font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
                 >
                   {issue.title}
@@ -58,7 +55,7 @@ export default function EscalatedList({ issues, now }) {
                 <p className="text-sm text-ink-2">{issue.location.label}</p>
               </div>
               <Link
-                to={coordinatorIssuePath(issue.code)}
+                to={pathFor(issue.code)}
                 aria-label={`Review ${issue.code}`}
                 className="inline-flex min-h-11 items-center gap-1 text-sm text-accent hover:underline"
               >

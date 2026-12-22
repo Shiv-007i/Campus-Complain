@@ -17,17 +17,20 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-
       role="region"
       aria-label={caption}
       tabIndex={0}
-      className="relative overflow-x-auto rounded-md border border-rule bg-surface"
+      className="relative overflow-x-auto border-y border-rule"
     >
       <table className={clsx('w-full border-collapse', minWidth)}>
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-rule bg-surface-2">
+          <tr className="border-b border-rule-strong">
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
-                className={clsx('label-caps px-4 py-2', ALIGN[column.align ?? 'left'])}
+                className={clsx(
+                  'label-caps px-3 py-2 first:pl-0 last:pr-0',
+                  ALIGN[column.align ?? 'left'],
+                )}
               >
                 {column.header}
               </th>
@@ -36,7 +39,7 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-
         </thead>
         <tbody className="divide-y divide-rule">
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="hover:bg-paper">
+            <tr key={rowKey(row)} className="hover:bg-surface-2/50">
               {columns.map((column, index) => {
                 const Cell = index === 0 ? 'th' : 'td'
                 return (
@@ -44,7 +47,7 @@ export default function Table({ caption, columns, rows, rowKey, minWidth = 'min-
                     key={column.key}
                     scope={index === 0 ? 'row' : undefined}
                     className={clsx(
-                      'px-4 py-3 align-top text-sm font-normal text-ink',
+                      'px-3 py-3 first:pl-0 last:pr-0 align-top text-sm font-normal text-ink',
                       ALIGN[column.align ?? 'left'],
                       column.className,
                     )}

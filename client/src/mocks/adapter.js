@@ -6,6 +6,7 @@ import { handleCoordinatorDashboard, handleStudentDashboard } from '@/mocks/hand
 import {
   handleAckEscalation,
   handleAddComment,
+  handleChangePriority,
   handleCreateIssue,
   handleEditIssue,
   handleEscalate,
@@ -126,6 +127,9 @@ async function routeRequest({ method, path, params, body, token, now }) {
   }
   if ((m = /^\/issues\/([^/]+)\/escalations$/.exec(path)) && method === 'POST') {
     return handleEscalate(db, viewer, decodeURIComponent(m[1]), body, now)
+  }
+  if ((m = /^\/issues\/([^/]+)\/priority$/.exec(path)) && method === 'POST') {
+    return handleChangePriority(db, viewer, decodeURIComponent(m[1]), body, now)
   }
   if ((m = /^\/issues\/([^/]+)\/comments$/.exec(path)) && method === 'POST') {
     return handleAddComment(db, viewer, decodeURIComponent(m[1]), body, now)

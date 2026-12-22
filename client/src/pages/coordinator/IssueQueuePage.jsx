@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { coordinatorIssuePath } from '@/app/routes.js'
 import IssueList from '@/components/issue/IssueList.jsx'
 import PageHeader from '@/components/layout/PageHeader.jsx'
 import Button from '@/components/ui/Button.jsx'
@@ -9,7 +8,9 @@ import Pagination from '@/components/ui/Pagination.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import Tabs from '@/components/ui/Tabs.jsx'
-import { ISSUE_STATUS as S } from '@/domain/constants.js'
+import { ISSUE_STATUS as S, ROLE } from '@/domain/constants.js'
+import { useAuth } from '@/hooks/useAuth.js'
+import { useIssuePath } from '@/hooks/useIssuePath.js'
 import { useIssues } from '@/hooks/useIssues.js'
 import { useLocations } from '@/hooks/useMeta.js'
 import { useUrlFilters } from '@/hooks/useUrlFilters.js'
@@ -35,6 +36,9 @@ const TABS = [
 
 /** Coordinator issue queue for their own categories (README §13.1). */
 export default function IssueQueuePage() {
+  const { user } = useAuth()
+  const isAdmin = user.role === ROLE.ADMIN
+  const pathFor = useIssuePath()
   const { params: url, page, update } = useUrlFilters()
   const [now] = useState(() => new Date())
   const { data: locations = [] } = useLocations()
@@ -74,9 +78,9 @@ export default function IssueQueuePage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="Coordinator queue"
+        eyebrow={isAdmin ? 'All categories' : 'Your categories'}
         title="Issue queue"
-        subtitle="Showing complaints within your assigned categories."
+        subtitle="Verify new reports, assign the work and answer escalations."
       />
 
       <Tabs
@@ -116,7 +120,7 @@ export default function IssueQueuePage() {
               <IssueList
                 issues={items}
                 caption="Coordinator issue queue"
-                linkFor={(issue) => coordinatorIssuePath(issue.code)}
+                linkFor={(issue) => pathFor(issue.code)}
                 now={now}
                 showReporter
               />

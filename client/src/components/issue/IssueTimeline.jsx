@@ -70,11 +70,7 @@ export default function IssueTimeline({ events, status, now = new Date() }) {
         const Icon = EVENT_ICON[event.type]
         const isLast = index === events.length - 1 && future.length === 0
         return (
-          <li
-            key={event.id}
-            className="relative flex animate-reveal gap-3 pb-5"
-            style={{ animationDelay: `${index * 60}ms` }}
-          >
+          <li key={event.id} className="relative flex gap-3 pb-5">
             {!isLast && (
               <span aria-hidden="true" className="absolute top-7 bottom-0 left-3 w-px bg-rule" />
             )}

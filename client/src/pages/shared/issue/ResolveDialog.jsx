@@ -3,8 +3,8 @@ import Dialog from '@/components/ui/Dialog.jsx'
 import FileDrop from '@/components/ui/FileDrop.jsx'
 import { ACTION, ISSUE_STATUS as S, PHOTO_LIMITS, TEXT_LIMITS } from '@/domain/constants.js'
 import { TRANSITION_SCHEMAS } from '@/domain/schemas.js'
-import ActionForm from '@/pages/coordinator/issue/ActionForm.jsx'
-import { throwFirstError } from '@/pages/coordinator/issue/parseOrThrow.js'
+import ActionForm from '@/pages/shared/issue/ActionForm.jsx'
+import { throwFirstError } from '@/pages/shared/issue/parseOrThrow.js'
 import { downscaleImage } from '@/utils/downscaleImage.js'
 
 function ResolveForm({ onClose, onTransition, pending }) {

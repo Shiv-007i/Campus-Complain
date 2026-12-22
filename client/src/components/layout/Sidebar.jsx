@@ -29,9 +29,7 @@ export default function Sidebar({ items, currentPath, institution }) {
                 title={label}
                 className={clsx(
                   'ink-trigger flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-base lg:justify-start',
-                  current
-                    ? 'border border-rule bg-surface font-medium text-accent'
-                    : 'text-ink-2 hover:bg-surface hover:text-ink',
+                  current ? 'font-medium text-accent' : 'text-ink-2 hover:text-ink',
                 )}
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" />

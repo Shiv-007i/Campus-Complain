@@ -35,7 +35,12 @@ export default defineConfig({
               name: 'data',
               test: /node_modules[\\/](zod|@tanstack|axios|react-hook-form|@hookform)[\\/]/,
             },
-            { name: 'vendor', test: /node_modules[\\/].*\.m?js$/ },
+            // Everything else, minus the chart library: only the analytics page needs that,
+            // so it stays out of what every student downloads.
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](clsx|date-fns|date-fns-tz|gsap|@gsap|lucide-react)[\\/]/,
+            },
           ],
         },
       },

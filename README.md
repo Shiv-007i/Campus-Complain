@@ -1113,20 +1113,20 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P2-09 API tests with Vitest + Supertest. (54c9d1c)
 - [ ] P2-10 Owner approves Phase 2. (the owner checks everything at the end, D-023)
 
-### Phase 3: Integration ← **current**
+### Phase 3: Integration
 
 - [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components. (4236bab)
 - [x] P3-02 Auto-close job and deadline notifications. (57eb088)
-- [x] P3-03 Full walkthrough against the real backend.
-- [ ] P3-04 Owner approves Phase 3.
+- [x] P3-03 Full walkthrough against the real backend. (c6efe2b)
+- [ ] P3-04 Owner approves Phase 3. (checked at the end, D-023)
 
-### Phase 4: Staff, admin and analytics
+### Phase 4: Staff, admin and analytics ← **current**
 
-- [ ] P4-01 Staff work list and status updates.
-- [ ] P4-02 Admin: users, categories, locations.
-- [ ] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance.
-- [ ] P4-04 CSV export.
-- [ ] P4-05 Owner approves Phase 4.
+- [x] P4-01 Staff work list and status updates.
+- [x] P4-02 Admin: users, categories, locations.
+- [x] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance.
+- [x] P4-04 CSV export.
+- [ ] P4-05 Owner approves Phase 4. (checked at the end, D-023)
 
 ### Phase 5: Deployment and polish
 

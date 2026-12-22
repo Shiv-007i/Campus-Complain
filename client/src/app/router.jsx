@@ -7,7 +7,6 @@ import { ROLE } from '@/domain/constants.js'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
 import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
-import ComingSoon from '@/pages/system/ComingSoon.jsx'
 import RouteLoading from '@/pages/system/RouteLoading.jsx'
 
 /**
@@ -21,6 +20,9 @@ function lazyPage(path, load) {
     lazy: async () => ({ Component: (await load()).default }),
   }
 }
+
+const staffIssuePage = () => import('@/pages/shared/StaffIssuePage.jsx')
+const analyticsPage = () => import('@/pages/shared/AnalyticsPage.jsx')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -61,23 +63,45 @@ export const router = createBrowserRouter([
         index: true,
       },
       lazyPage('issues', () => import('@/pages/coordinator/IssueQueuePage.jsx')),
-      lazyPage('issues/:code', () => import('@/pages/coordinator/IssueDetailPage.jsx')),
+      lazyPage('issues/:code', staffIssuePage),
+      lazyPage('analytics', analyticsPage),
       lazyPage('notifications', () => import('@/pages/shared/NotificationsPage.jsx')),
     ],
   },
-  // Staff and admin stay out of /coordinator (D-015); their screens come in Phase 4.
-  ...[
-    [ROUTES.STAFF_HOME, ROLE.STAFF],
-    [ROUTES.ADMIN_HOME, ROLE.ADMIN],
-  ].map(([path, role]) => ({
-    path,
+  // Staff and admin have their own areas and stay out of /coordinator (D-015).
+  {
+    path: ROUTES.STAFF_HOME,
     element: (
-      <RequireRole allowedRoles={[role]}>
+      <RequireRole allowedRoles={[ROLE.STAFF]}>
         <ConnectedAppShell />
       </RequireRole>
     ),
-    children: [{ index: true, Component: ComingSoon }],
-  })),
+    children: [
+      { ...lazyPage(undefined, () => import('@/pages/staff/WorkListPage.jsx')), index: true },
+      lazyPage('issues/:code', staffIssuePage),
+      lazyPage('notifications', () => import('@/pages/shared/NotificationsPage.jsx')),
+    ],
+  },
+  {
+    path: ROUTES.ADMIN_HOME,
+    element: (
+      <RequireRole allowedRoles={[ROLE.ADMIN]}>
+        <ConnectedAppShell />
+      </RequireRole>
+    ),
+    children: [
+      {
+        ...lazyPage(undefined, () => import('@/pages/coordinator/DashboardPage.jsx')),
+        index: true,
+      },
+      lazyPage('issues', () => import('@/pages/coordinator/IssueQueuePage.jsx')),
+      lazyPage('issues/:code', staffIssuePage),
+      lazyPage('analytics', analyticsPage),
+      lazyPage('people', () => import('@/pages/admin/PeoplePage.jsx')),
+      lazyPage('campus', () => import('@/pages/admin/CampusPage.jsx')),
+      lazyPage('notifications', () => import('@/pages/shared/NotificationsPage.jsx')),
+    ],
+  },
   ...devRoutes,
   { path: '*', Component: NotFoundPage },
 ])
