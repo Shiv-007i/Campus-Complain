@@ -80,6 +80,8 @@ model User {
   trade        String? // staff only
   // Raised on logout; a JWT carrying an older number is refused (§12 /auth/logout).
   tokenVersion Int      @default(0)
+  // Accounts are switched off, never deleted, so issue history keeps its names.
+  active       Boolean  @default(true)
   createdAt    DateTime @default(now())
 
   // Categories a coordinator handles (§3.2) or a staff member works on.

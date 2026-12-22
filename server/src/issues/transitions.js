@@ -72,7 +72,7 @@ async function withdraw({ input }) {
 
 async function assign({ tx, issue, input, now }) {
   const staff = await tx.user.findFirst({
-    where: { id: input.assigneeId, role: ROLE.STAFF },
+    where: { id: input.assigneeId, role: ROLE.STAFF, active: true },
   })
   if (!staff) {
     throw validationError({ assigneeId: 'Choose a valid staff member' }, 'Staff member not found.')

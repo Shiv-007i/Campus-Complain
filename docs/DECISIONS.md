@@ -97,3 +97,14 @@ Decision: work goes on past P2-10 without waiting for each phase's approval. Ite
 ## D-024 · 2026-12-22 · The website reaches the API through its own address
 Context: P3-01.
 Decision: Vite forwards `/api` and `/uploads` to the Express server, so the login cookie and photo links work without CORS; hosting does the same with a rewrite. Coordinators get `/coordinator/notifications`, because the server already sends them notifications and they had no page to read them. Covered by D-023.
+
+## D-025 · 2026-12-22 · Phase 4 screens and rules
+Context: P4-01 to P4-04, built under D-023. §13 has no page specification for these, so these are the choices made.
+Decision:
+- Staff get `/staff` (work list, closest deadline first), `/staff/issues/:code` and `/staff/notifications`. Admin gets `/admin`, `/admin/issues`, `/admin/analytics`, `/admin/people` and `/admin/campus`. They share the coordinator's queue and issue pages; the shared rules decide which buttons each person sees.
+- Accounts are switched off, never deleted, so the history stays complete (`User.active`). An account with open work, or a coordinator who still has a category, cannot be switched off. Everyone can change their own password; an admin can reset one.
+- Each category has exactly one coordinator. A room that has issues in its history can be renamed but not removed.
+- The final priority can be changed after verification with a reason; the deadline is recomputed from `verifiedAt` (§5.1).
+- Analytics and the CSV export are open to coordinators for their own categories, and to the admin for all.
+- Look: ink rules above sections, large plain figures, tables without boxes. No new colours, fonts or motion.
+Covered by D-023; the owner reviews it at the end.

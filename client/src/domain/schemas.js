@@ -6,7 +6,6 @@
 import { z } from 'zod'
 import {
   ACTION,
-  CATEGORIES,
   IDENTIFIER_PATTERN,
   PHOTO_LIMITS,
   PRIORITIES,
@@ -17,7 +16,7 @@ import {
 
 // ── Reusable field builders ─────────────────────────────────────────────────
 /** A trimmed string with README length limits and plain error messages (§14.9). */
-const text = (min, max) => {
+export const text = (min, max) => {
   let schema = z.string({ error: 'Required' }).trim()
   // A one-character minimum just means "not empty", so say that plainly.
   if (min) schema = schema.min(min, min === 1 ? 'Required' : `At least ${min} characters`)
@@ -26,7 +25,7 @@ const text = (min, max) => {
 }
 
 /** A required choice from a select list. */
-const choice = (message) => z.string({ error: message }).trim().min(1, message)
+export const choice = (message) => z.string({ error: message }).trim().min(1, message)
 
 const priorityField = z.enum(PRIORITIES, { error: 'Choose a priority' })
 
@@ -77,10 +76,8 @@ const editableFields = {
 }
 
 export const reportIssueSchema = z.object({
-  categoryId: z.enum(
-    CATEGORIES.map((category) => category.id),
-    { error: 'Choose a category' },
-  ),
+  // The API also checks that it exists: an admin can add categories.
+  categoryId: choice('Choose a category'),
   blockId: choice('Choose a block'),
   floorId: choice('Choose a floor'),
   roomId: choice('Choose a room or area'),
@@ -140,6 +137,12 @@ export const TRANSITION_SCHEMAS = Object.freeze({
 export const escalationSchema = z.object({ reason: text(T.ESCALATION_REASON_MIN) })
 
 export const ackSchema = z.object({ note: text(T.ACK_NOTE_MIN) })
+
+/** Changing the final priority after verification (§5.1). */
+export const changePrioritySchema = z.object({
+  priority: priorityField,
+  note: text(T.PRIORITY_NOTE_MIN),
+})
 
 export const commentSchema = z.object({ body: text(T.COMMENT_MIN, T.COMMENT_MAX) })
 

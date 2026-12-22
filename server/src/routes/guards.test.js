@@ -31,6 +31,11 @@ const PROTECTED = [
   ['get', '/api/dashboard/student'],
   ['get', '/api/dashboard/coordinator'],
   ['get', '/api/users/staff'],
+  ['post', '/api/auth/password'],
+  ['post', '/api/issues/CF-2026-0105/priority'],
+  ['get', '/api/admin/users'],
+  ['get', '/api/analytics'],
+  ['get', '/api/analytics/issues.csv'],
 ]
 
 describe('every endpoint needs a session (P2-09)', () => {

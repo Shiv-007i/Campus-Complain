@@ -272,6 +272,7 @@ describe('getAvailableActions (README §3.1, §13.1)', () => {
     expect(getAvailableActions(issue, electricalCoordinator)).toEqual([
       ACTION.REASSIGN,
       ACTION.START,
+      ACTION.CHANGE_PRIORITY,
       ACTION.ACKNOWLEDGE_ESCALATION,
       ACTION.COMMENT,
     ])

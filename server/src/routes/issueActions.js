@@ -4,14 +4,21 @@ import {
   ERROR_CODE,
   EVENT_TYPE as E,
   NOTIFICATION_TYPE as N,
+  PRIORITY_LABEL,
   ROLE,
   isTerminal,
 } from '@/domain/constants.js'
 import { canAcknowledgeEscalation, getEscalationEligibility } from '@/domain/escalation.js'
 import { getAvailableActions } from '@/domain/lifecycle.js'
-import { ackSchema, commentSchema, escalationSchema } from '@/domain/schemas.js'
+import {
+  ackSchema,
+  changePrioritySchema,
+  commentSchema,
+  escalationSchema,
+} from '@/domain/schemas.js'
+import { getResolutionDeadline } from '@/domain/sla.js'
 import { prisma } from '../db.js'
-import { conflict, forbidden, notFound } from '../http/errors.js'
+import { conflict, forbidden, notFound, validationError } from '../http/errors.js'
 import { parseOrThrow } from '../http/validate.js'
 import { categoryCoordinatorId, findIssueOr404, notify, recordEvent } from '../issues/records.js'
 import { ISSUE_INCLUDE, presentIssueDetail, toDomainIssue } from '../issues/view.js'
@@ -62,7 +69,7 @@ issueActionsRouter.post('/:idOrCode/escalations', async (req, res) => {
         ? [await categoryCoordinatorId(tx, issue.categoryId)]
         : (
             await tx.user.findMany({
-              where: { role: ROLE.ADMIN },
+              where: { role: ROLE.ADMIN, active: true },
               select: { id: true },
             })
           ).map((admin) => admin.id)
@@ -112,6 +119,45 @@ issueActionsRouter.post('/:idOrCode/escalations/:escId/ack', async (req, res) =>
       'Escalation acknowledged',
       `${viewer.name} acknowledged your escalation on ${issue.code}.`,
     )
+  })
+  await sendDetail(res, issue.id, viewer)
+})
+
+/** Changes the final priority; the deadline is recomputed from verifiedAt (§5.1). */
+issueActionsRouter.post('/:idOrCode/priority', async (req, res) => {
+  const viewer = req.viewer
+  const { issue } = await loadIssue(req.params.idOrCode)
+  if (!getAvailableActions(issue, viewer, new Date()).includes(ACTION.CHANGE_PRIORITY)) {
+    throw forbidden('You cannot change the priority of this issue now.')
+  }
+  const { priority, note } = parseOrThrow(changePrioritySchema, req.body)
+  if (priority === issue.priority) {
+    throw validationError({ priority: 'Choose a different priority' })
+  }
+  const change = `${PRIORITY_LABEL[issue.priority]} to ${PRIORITY_LABEL[priority]}`
+
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.issue.updateMany({
+      where: { id: issue.id, status: issue.status, priority: issue.priority },
+      data: { priority, resolutionDeadline: getResolutionDeadline(issue.verifiedAt, priority) },
+    })
+    if (count === 0) {
+      throw conflict(
+        ERROR_CODE.INVALID_TRANSITION,
+        'This issue was changed by someone else. Reload it and try again.',
+      )
+    }
+    await recordEvent(tx, issue.id, E.PRIORITY_CHANGED, viewer, { note: `${change}. ${note}` })
+    for (const userId of [issue.reporterId, issue.assigneeId]) {
+      await notify(
+        tx,
+        userId,
+        N.STATUS_CHANGED,
+        issue.id,
+        'Priority changed',
+        `${issue.code} went from ${change}, so its deadline changed.`,
+      )
+    }
   })
   await sendDetail(res, issue.id, viewer)
 })

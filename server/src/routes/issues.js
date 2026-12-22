@@ -86,6 +86,10 @@ issuesRouter.post('/', requireRole(ROLE.STUDENT), acceptPhotos, async (req, res)
     )
   }
 
+  if (!(await prisma.category.findUnique({ where: { id: data.categoryId } }))) {
+    throw validationError({ categoryId: 'Choose a category' })
+  }
+
   const urls = await savePhotos(data.photos)
   const now = new Date()
   const created = await prisma
