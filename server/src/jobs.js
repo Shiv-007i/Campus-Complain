@@ -3,12 +3,12 @@ import {
   ISSUE_STATUS as S,
   MINUTE_MS,
   NOTIFICATION_TYPE,
+  ROLE,
   TERMINAL_STATUSES,
 } from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from './db.js'
 import { closeStaleResolved } from './issues/autoClose.js'
-import { categoryCoordinatorId } from './issues/records.js'
 import { toDomainIssue } from './issues/view.js'
 
 const EVERY_MS = 5 * MINUTE_MS
@@ -27,7 +27,18 @@ export async function sendDeadlineAlerts(now = new Date()) {
   const sent = await prisma.notification.findMany({
     where: { type: NOTIFICATION_TYPE.DEADLINE, issueId: { in: rows.map((r) => r.id) } },
     select: { userId: true, issueId: true, title: true, createdAt: true },
+    orderBy: { createdAt: 'asc' },
   })
+  const sentKey = (userId, issueId, title) => `${userId} ${issueId} ${title}`
+  // Oldest first, so each key ends up with the time of its latest alert.
+  const lastSent = new Map(
+    sent.map((n) => [sentKey(n.userId, n.issueId, n.title), n.createdAt.getTime()]),
+  )
+  const coordinators = await prisma.user.findMany({
+    where: { role: ROLE.COORDINATOR },
+    select: { id: true, categories: { select: { id: true } } },
+  })
+  const coordinatorOf = new Map(coordinators.flatMap((c) => c.categories.map((k) => [k.id, c.id])))
 
   const alerts = []
   for (const row of rows) {
@@ -40,19 +51,13 @@ export async function sendDeadlineAlerts(now = new Date()) {
     // Verifying starts a new clock, so an alert from the previous one does not count.
     const clockStart = info.deadline.getTime() - info.windowMs
     const tell = (userId, body) => {
-      const already = sent.some(
-        (n) =>
-          n.userId === userId &&
-          n.issueId === row.id &&
-          n.title === title &&
-          n.createdAt.getTime() >= clockStart,
-      )
+      const already = lastSent.get(sentKey(userId, row.id, title)) >= clockStart
       if (!userId || already) return
       alerts.push({ userId, type: NOTIFICATION_TYPE.DEADLINE, issueId: row.id, title, body })
     }
     const label = info.label.charAt(0).toLowerCase() + info.label.slice(1)
     const body = `${row.code} ${work} is ${label}: ${row.title}`
-    tell(await categoryCoordinatorId(prisma, row.categoryId), body)
+    tell(coordinatorOf.get(row.categoryId), body)
     tell(row.assigneeId, body)
     if (overdue) {
       tell(row.reporterId, `${row.code} has passed its ${work} deadline. You may escalate it.`)

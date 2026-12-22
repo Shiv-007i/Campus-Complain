@@ -5,6 +5,9 @@ import { notFound } from '../http/errors.js'
 /** The signed-in user's own notifications (§12.1). Nobody can read or mark anyone else's. */
 export const notificationsRouter = Router()
 
+// The page shows the latest ones; older unread ones still count in unreadCount.
+const MAX_LISTED = 100
+
 const present = (n) => ({
   id: n.id,
   userId: n.userId,
@@ -18,15 +21,17 @@ const present = (n) => ({
 })
 
 notificationsRouter.get('/', async (req, res) => {
-  const items = await prisma.notification.findMany({
-    where: { userId: req.viewer.id },
-    orderBy: { createdAt: 'desc' },
-    include: { issue: { select: { code: true } } },
-  })
-  res.json({
-    data: items.map(present),
-    meta: { unreadCount: items.filter((n) => !n.read).length },
-  })
+  const where = { userId: req.viewer.id }
+  const [items, unreadCount] = await Promise.all([
+    prisma.notification.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: MAX_LISTED,
+      include: { issue: { select: { code: true } } },
+    }),
+    prisma.notification.count({ where: { ...where, read: false } }),
+  ])
+  res.json({ data: items.map(present), meta: { unreadCount } })
 })
 
 // Registered before '/:id/read' so "read-all" is never taken for an id.

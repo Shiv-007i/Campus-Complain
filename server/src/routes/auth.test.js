@@ -31,7 +31,7 @@ describe('auth (P2-03)', () => {
       .send({ identifier: '2599900000999', password: 'Student@123' })
     expect(wrong.status).toBe(401)
     expect(unknown.status).toBe(401)
-    expect(wrong.body.error.message).toBe('Roll number or password is incorrect.')
+    expect(wrong.body.error.message).toBe('ID or password is incorrect.')
     expect(unknown.body.error.message).toBe(wrong.body.error.message)
   })
 

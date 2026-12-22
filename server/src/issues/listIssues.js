@@ -4,7 +4,6 @@ import {
   PRIORITIES,
   ROLE,
   TERMINAL_STATUSES,
-  isTerminal,
 } from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { prisma } from '../db.js'
@@ -26,6 +25,14 @@ function buildWhere(viewer, query) {
     and.push({ categoryId: { in: viewer.categoryIds } }) // their categories only (§3.2)
   }
   if (scope === 'queue' && viewer.role === ROLE.STAFF) and.push({ assigneeId: viewer.id })
+  // Issues in the person's trade that nobody has been given yet (D-026).
+  if (scope === 'trade') {
+    and.push({
+      categoryId: { in: viewer.categoryIds },
+      assigneeId: null,
+      status: { in: [S.REPORTED, S.VERIFIED] },
+    })
+  }
   if (scope === 'public') and.push({ status: { notIn: [S.WITHDRAWN, S.REJECTED] } })
 
   const asked = String(query.status ?? '')
@@ -68,43 +75,75 @@ const SORTS = {
     b.reportedAt.localeCompare(a.reportedAt),
 }
 
+// Orders the database can do itself; the id keeps equal times in one order across pages.
+const DB_ORDER = {
+  newest: [{ updatedAt: 'desc' }, { id: 'asc' }],
+  oldest: [{ reportedAt: 'asc' }, { id: 'asc' }],
+}
+
+// All the sorts above and domain/sla.js need, so long descriptions stay in the database.
+const SORT_FIELDS = {
+  id: true,
+  status: true,
+  priority: true,
+  urgency: true,
+  reportedAt: true,
+  verifiedAt: true,
+  resolvedAt: true,
+  updatedAt: true,
+}
+
 /**
- * GET /issues. The database filters; deadline state and deadline order come
- * from domain/sla.js (never stored, §12.2), so they are applied here on the
- * matching rows' plain fields. Only the requested page is loaded in full.
- * shortcut: scans every matching issue's scalar columns; fine for one campus
+ * GET /issues. The database filters, and sorts and pages the plain lists. Deadline
+ * state and deadline order come from domain/sla.js (never stored, §12.2), and priority
+ * order mixes two columns, so those are applied here on the matching rows' few fields.
+ * Only the requested page is loaded in full.
+ * shortcut: those sorts read every matching issue; fine for one campus
  * (thousands of issues). Store deadline state if it ever gets slow.
  */
 export async function listIssues(viewer, query, now = new Date()) {
-  const rows = await prisma.issue.findMany({ where: buildWhere(viewer, query) })
-  let items = rows.map(toDomainIssue)
-
+  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(Number(query.pageSize)) || 20))
+  const pageMeta = (total) => {
+    const lastPage = Math.max(1, Math.ceil(total / pageSize))
+    return { page: Math.min(lastPage, readPage(query.page)), pageSize, total }
+  }
   const wanted = { overdue: DEADLINE_STATE.OVERDUE, due_soon: DEADLINE_STATE.DUE_SOON }[
     query.deadline
   ]
-  if (wanted) {
-    items = items.filter((i) => !isTerminal(i.status) && getDeadlineInfo(i, now)?.state === wanted)
+  const where = buildWhere(viewer, query)
+  if (wanted) where.AND.push({ status: { notIn: [...TERMINAL_STATUSES] } })
+  const inMemorySort = query.sort === 'deadline' || query.sort === 'priority'
+  if (!wanted && !inMemorySort) {
+    const meta = pageMeta(await prisma.issue.count({ where }))
+    const rows = await prisma.issue.findMany({
+      where,
+      include: ISSUE_INCLUDE,
+      orderBy: query.sort === 'oldest' ? DB_ORDER.oldest : DB_ORDER.newest,
+      skip: (meta.page - 1) * pageSize,
+      take: pageSize,
+    })
+    return { data: rows.map((row) => presentIssue(row, viewer)), meta }
   }
+
+  let items = (await prisma.issue.findMany({ where, select: SORT_FIELDS })).map(toDomainIssue)
+  if (wanted) items = items.filter((i) => getDeadlineInfo(i, now)?.state === wanted)
+  // Worked out once per issue, not once per comparison.
+  const dueAt = new Map(items.map((i) => [i.id, deadlineTime(i, now)]))
   const sort =
     query.sort === 'deadline'
-      ? (a, b) => deadlineTime(a, now) - deadlineTime(b, now)
+      ? (a, b) => dueAt.get(a.id) - dueAt.get(b.id)
       : Object.hasOwn(SORTS, query.sort)
         ? SORTS[query.sort]
         : SORTS.newest
   items.sort(sort)
 
-  const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(Number(query.pageSize)) || 20))
-  const lastPage = Math.max(1, Math.ceil(items.length / pageSize))
-  const page = Math.min(lastPage, readPage(query.page))
-  const pageIds = items.slice((page - 1) * pageSize, page * pageSize).map((i) => i.id)
+  const meta = pageMeta(items.length)
+  const pageIds = items.slice((meta.page - 1) * pageSize, meta.page * pageSize).map((i) => i.id)
 
   const full = await prisma.issue.findMany({
     where: { id: { in: pageIds } },
     include: ISSUE_INCLUDE,
   })
   const byId = new Map(full.map((row) => [row.id, row]))
-  return {
-    data: pageIds.map((id) => presentIssue(byId.get(id), viewer)),
-    meta: { page, pageSize, total: items.length },
-  }
+  return { data: pageIds.map((id) => presentIssue(byId.get(id), viewer)), meta }
 }

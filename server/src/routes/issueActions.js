@@ -53,13 +53,14 @@ issueActionsRouter.post('/:idOrCode/escalations', async (req, res) => {
   const level = issue.escalationLevel + 1
 
   await prisma.$transaction(async (tx) => {
-    // Escalation never changes the status (§6.2). The level guard stops a double submit.
+    // Escalation never changes the status (§6.2). The guard stops a double submit,
+    // and an escalation of an issue that was resolved or verified a moment ago.
     const { count } = await tx.issue.updateMany({
-      where: { id: issue.id, escalationLevel: issue.escalationLevel },
+      where: { id: issue.id, status: issue.status, escalationLevel: issue.escalationLevel },
       data: { escalationLevel: level, lastEscalatedAt: now },
     })
     if (count === 0) {
-      throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was escalated a moment ago.')
+      throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was changed a moment ago. Reload it.')
     }
     await tx.escalation.create({ data: { issueId: issue.id, level, reason, createdAt: now } })
     await recordEvent(tx, issue.id, E.ESCALATED, viewer, { note: reason })

@@ -37,6 +37,26 @@ export async function categoryCoordinatorId(tx, categoryId) {
   return coordinator?.id ?? null
 }
 
+/** The active maintenance staff whose trade covers a category, e.g. the electricians for Electrical. */
+export async function categoryStaffIds(tx, categoryId) {
+  const staff = await tx.user.findMany({
+    where: { role: ROLE.STAFF, active: true, categories: { some: { id: categoryId } } },
+    select: { id: true },
+  })
+  return staff.map((member) => member.id)
+}
+
+/**
+ * Marks what staff were told about an issue as read, once it is out of date: the report
+ * was rejected or withdrawn, or the work now belongs to one person.
+ */
+export function clearStaffAlerts(tx, issueId) {
+  return tx.notification.updateMany({
+    where: { issueId, read: false, user: { role: ROLE.STAFF } },
+    data: { read: true },
+  })
+}
+
 /** Loads an issue for its page by internal id or human code (URLs use the code, §13). */
 export async function findIssueOr404(tx, idOrCode, include = ISSUE_DETAIL_INCLUDE) {
   const row = await tx.issue.findFirst({

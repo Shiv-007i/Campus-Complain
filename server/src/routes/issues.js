@@ -23,7 +23,13 @@ import { requireRole } from '../middleware/auth.js'
 import { autoCloseFirst } from '../issues/autoClose.js'
 import { listIssues } from '../issues/listIssues.js'
 import { acceptPhotos, deletePhotoFiles, readBody, savePhotos } from '../issues/photos.js'
-import { categoryCoordinatorId, findIssueOr404, notify, recordEvent } from '../issues/records.js'
+import {
+  categoryCoordinatorId,
+  categoryStaffIds,
+  findIssueOr404,
+  notify,
+  recordEvent,
+} from '../issues/records.js'
 import { applyTransition } from '../issues/transitions.js'
 import { ISSUE_INCLUDE, presentIssue, presentIssueDetail, toDomainIssue } from '../issues/view.js'
 
@@ -86,7 +92,8 @@ issuesRouter.post('/', requireRole(ROLE.STUDENT), acceptPhotos, async (req, res)
     )
   }
 
-  if (!(await prisma.category.findUnique({ where: { id: data.categoryId } }))) {
+  const category = await prisma.category.findUnique({ where: { id: data.categoryId } })
+  if (!category) {
     throw validationError({ categoryId: 'Choose a category' })
   }
 
@@ -134,6 +141,17 @@ issuesRouter.post('/', requireRole(ROLE.STUDENT), acceptPhotos, async (req, res)
         'New complaint awaiting verification',
         `${code}: ${issue.title}`,
       )
+      // The matching trade hears about it at once (D-026); the coordinator still assigns it.
+      for (const staffId of await categoryStaffIds(tx, issue.categoryId)) {
+        await notify(
+          tx,
+          staffId,
+          N.STATUS_CHANGED,
+          issue.id,
+          `New ${category.name} issue`,
+          `${room.code} · ${room.name}: ${issue.title}. You will be told if it is assigned to you.`,
+        )
+      }
       return issue
     })
     .catch(async (err) => {
@@ -161,8 +179,9 @@ issuesRouter.patch('/:idOrCode', acceptPhotos, async (req, res) => {
   const oldReportPhotos = row.photos.filter((p) => p.kind === 'REPORT')
   await prisma
     .$transaction(async (tx) => {
-      await tx.issue.update({
-        where: { id: row.id },
+      // A coordinator may have verified it since it was read above.
+      const { count } = await tx.issue.updateMany({
+        where: { id: row.id, status: S.REPORTED },
         data: {
           title: patch.title,
           description: patch.description,
@@ -170,6 +189,12 @@ issuesRouter.patch('/:idOrCode', acceptPhotos, async (req, res) => {
           urgency: patch.urgency,
         },
       })
+      if (count === 0) {
+        throw conflict(
+          ERROR_CODE.INVALID_TRANSITION,
+          'A complaint can only be edited while it is still Reported.',
+        )
+      }
       if (newUrls) {
         await tx.issuePhoto.deleteMany({ where: { id: { in: oldReportPhotos.map((p) => p.id) } } })
         await tx.issuePhoto.createMany({

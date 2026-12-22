@@ -116,7 +116,17 @@ dashboardRouter.get('/coordinator', requireRole(ROLE.COORDINATOR, ROLE.ADMIN), a
   // Coordinators see their own categories only (§3.2); the admin sees all.
   const scope = isAdmin ? {} : { categoryId: { in: viewer.categoryIds } }
 
-  const rows = await prisma.issue.findMany({ where: scope, include: ISSUE_INCLUDE })
+  // Every figure below is about open issues or the last day's fixes, so the history stays unread.
+  const rows = await prisma.issue.findMany({
+    where: {
+      ...scope,
+      OR: [
+        { status: { notIn: [...TERMINAL_STATUSES] } },
+        { resolvedAt: { gte: new Date(now.getTime() - DAY_MS) } },
+      ],
+    },
+    include: ISSUE_INCLUDE,
+  })
   const scoped = rows.map((row) => ({ row, issue: toDomainIssue(row) }))
   const awaiting = scoped.filter(({ issue }) => issue.status === S.REPORTED)
 

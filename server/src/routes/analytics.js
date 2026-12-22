@@ -7,6 +7,7 @@ import {
   PRIORITY_LABEL,
   ROLE,
   STATUS_LABEL,
+  TERMINAL_STATUSES,
   TIMEZONE,
   isTerminal,
 } from '@/domain/constants.js'
@@ -67,30 +68,46 @@ const countBy = (rows, keyOf) => {
   return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
 }
 
+/** How many of the dates fall on each day (IST); empty dates are skipped. */
+const countDays = (dates) => {
+  const counts = new Map()
+  for (const day of dates.filter(Boolean).map(dayKey)) counts.set(day, (counts.get(day) ?? 0) + 1)
+  return counts
+}
+
 /**
  * GET /analytics?days=30|90|180.
- * shortcut: reads every issue in scope and counts in JavaScript, so the SLA rule
- * stays the shared one; move the counts to SQL beyond some tens of thousands of issues.
+ * shortcut: reads every issue of the period and the one before and counts in JavaScript,
+ * so the SLA rule stays the shared one; move the counts to SQL beyond some tens of thousands of issues.
  */
 analyticsRouter.get('/', async (req, res) => {
   const now = new Date()
   const days = periodDays(req.query)
   const from = new Date(now.getTime() - days * DAY_MS)
-  const rows = await loadIssues(req.viewer)
+  const previousFrom = new Date(from.getTime() - days * DAY_MS)
+  const rows = await loadIssues(req.viewer, {
+    OR: [
+      { reportedAt: { gte: previousFrom } },
+      { resolvedAt: { gte: previousFrom } },
+      { status: { notIn: [...TERMINAL_STATUSES] } }, // open now, however old
+    ],
+  })
   const reported = rows.filter((r) => r.reportedAt >= from)
 
   // One point per day for a month, one per week for longer periods.
   const step = days === 30 ? 1 : 7
+  const reportedOn = countDays(rows.map((r) => r.reportedAt))
+  const resolvedOn = countDays(rows.map((r) => r.resolvedAt))
   const trend = []
   for (let end = now.getTime(); end > from.getTime(); end -= step * DAY_MS) {
     const keys = new Set()
     for (let d = 0; d < step; d += 1) keys.add(dayKey(new Date(end - d * DAY_MS)))
-    const within = (date) => date && keys.has(dayKey(date))
+    const total = (counts) => [...keys].reduce((sum, key) => sum + (counts.get(key) ?? 0), 0)
     trend.unshift({
       from: [...keys].at(-1),
       to: dayKey(new Date(end)),
-      reported: rows.filter((r) => within(r.reportedAt)).length,
-      resolved: rows.filter((r) => within(r.resolvedAt)).length,
+      reported: total(reportedOn),
+      resolved: total(resolvedOn),
     })
   }
 
@@ -102,7 +119,7 @@ analyticsRouter.get('/', async (req, res) => {
     data: {
       days,
       current: summarise(rows, from, now, now),
-      previous: summarise(rows, new Date(from.getTime() - days * DAY_MS), from, now),
+      previous: summarise(rows, previousFrom, from, now),
       openNow: rows.filter((r) => !isTerminal(r.status)).length,
       overdueNow: rows.filter(
         (r) => !isTerminal(r.status) && deadlineOf(r, now)?.state === DEADLINE_STATE.OVERDUE,
