@@ -41,6 +41,9 @@ if ($Stop) {
     exit
 }
 
+# A running server locks files that loading fresh data has to replace.
+if ($Fresh) { Stop-Started }
+
 Invoke-Step 'Starting the database (Docker Desktop must be running)...' {
     docker compose -f "$root\docker-compose.yml" up -d --wait
 }
