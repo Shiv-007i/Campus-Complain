@@ -8,6 +8,9 @@ export const queryKeys = {
   issue: (codeOrId) => ['issues', 'detail', codeOrId],
   escalationEligibility: (codeOrId) => ['issues', 'escalation-eligibility', codeOrId],
   notifications: ['notifications'],
+  users: (params) => ['admin', 'users', params],
+  adminCategories: ['admin', 'categories'],
+  analytics: (days) => ['analytics', days],
   studentDashboard: ['dashboard', 'student'],
   coordinatorDashboard: ['dashboard', 'coordinator'],
 }

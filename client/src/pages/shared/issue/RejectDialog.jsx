@@ -4,8 +4,8 @@ import FormField from '@/components/ui/FormField.jsx'
 import Select from '@/components/ui/Select.jsx'
 import { ACTION, ISSUE_STATUS as S, REJECT_REASON, TEXT_LIMITS } from '@/domain/constants.js'
 import { TRANSITION_SCHEMAS } from '@/domain/schemas.js'
-import ActionForm from '@/pages/coordinator/issue/ActionForm.jsx'
-import { throwFirstError } from '@/pages/coordinator/issue/parseOrThrow.js'
+import ActionForm from '@/pages/shared/issue/ActionForm.jsx'
+import { throwFirstError } from '@/pages/shared/issue/parseOrThrow.js'
 
 const REJECT_OPTIONS = [
   { value: REJECT_REASON.DUPLICATE, label: 'Duplicate of an existing issue' },

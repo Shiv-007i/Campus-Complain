@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { studentComplaintPath } from '@/app/routes.js'
 import Timestamp from '@/components/issue/Timestamp.jsx'
+import SectionHead from '@/components/ui/SectionHead.jsx'
 import { EVENT_TYPE, STATUS_LABEL } from '@/domain/constants.js'
 
 const EVENT_LABEL = {
@@ -27,16 +28,11 @@ function eventLabel(event) {
 export default function RecentActivity({ events, now }) {
   return (
     <section aria-labelledby="activity-heading" className="min-w-0 lg:col-span-5">
-      <h2
-        id="activity-heading"
-        className="border-b border-rule pb-2 font-display text-xl font-semibold text-ink"
-      >
-        Recent activity
-      </h2>
+      <SectionHead id="activity-heading" title="Recent activity" />
       {events.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-2">No recent updates on your complaints yet.</p>
+        <p className="text-ink-2">No recent updates on your complaints yet.</p>
       ) : (
-        <ol className="divide-y divide-rule border-b border-rule">
+        <ol className="divide-y divide-rule border-y border-rule">
           {events.map((event) => (
             <li key={event.id} className="py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

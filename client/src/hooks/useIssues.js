@@ -3,6 +3,7 @@ import { queryKeys } from '@/hooks/queryKeys.js'
 import {
   ackEscalation,
   addComment,
+  changePriority,
   createIssue,
   editIssue,
   escalateIssue,
@@ -77,6 +78,14 @@ export function useTransitionIssue(codeOrId) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload) => transitionIssue(codeOrId, payload),
+    onSuccess: () => invalidateIssueViews(queryClient, codeOrId),
+  })
+}
+
+export function useChangePriority(codeOrId) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload) => changePriority(codeOrId, payload),
     onSuccess: () => invalidateIssueViews(queryClient, codeOrId),
   })
 }

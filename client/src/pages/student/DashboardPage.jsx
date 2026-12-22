@@ -1,15 +1,12 @@
-import TraceOutline from '@/components/motion/TraceOutline.jsx'
-import RollText from '@/components/motion/RollText.jsx'
 import Reveal from '@/components/motion/Reveal.jsx'
-import CountUp from '@/components/motion/CountUp.jsx'
 import { formatInTimeZone } from 'date-fns-tz'
 import { FilePlus2 } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { ROUTES } from '@/app/routes.js'
 import PageHeader from '@/components/layout/PageHeader.jsx'
-import Button from '@/components/ui/Button.jsx'
-import Card from '@/components/ui/Card.jsx'
+import ButtonLink from '@/components/ui/ButtonLink.jsx'
+import Figures from '@/components/ui/Figures.jsx'
+import LoadError from '@/components/ui/LoadError.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
@@ -37,27 +34,17 @@ function DashboardSkeleton() {
   )
 }
 
-/** The four counts from README §13.1; a number turns accent or danger only when it needs action. */
+/** The four counts from README §13.1; a number is coloured only when it needs action. */
 function Counts({ counts }) {
-  const items = [
-    ['Open', counts.open, 'text-ink'],
-    ['Needs your action', counts.needsAction, counts.needsAction > 0 ? 'text-accent' : 'text-ink'],
-    ['Overdue', counts.overdue, counts.overdue > 0 ? 'text-danger' : 'text-ink'],
-    ['Closed this month', counts.closedThisMonth, 'text-ink'],
-  ]
   return (
-    <dl className="grid grid-cols-2 divide-y divide-rule border-y border-rule sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-      {items.map(([label, value, tone]) => (
-        <div key={label} className="px-4 py-4 sm:px-5">
-          <dt className="label-caps">{label}</dt>
-          <dd
-            className={`mt-1 font-display text-4xl leading-none font-medium tracking-tight ${tone}`}
-          >
-            <CountUp value={value} />
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <Figures
+      items={[
+        { label: 'Open', value: counts.open },
+        { label: 'Needs your action', value: counts.needsAction, tone: 'action' },
+        { label: 'Overdue', value: counts.overdue, tone: 'alert' },
+        { label: 'Closed this month', value: counts.closedThisMonth },
+      ]}
+    />
   )
 }
 
@@ -86,7 +73,7 @@ export default function StudentDashboardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <PageHeader
         eyebrow={todayLabel}
         title={`Good day, ${firstName}`}
@@ -96,32 +83,20 @@ export default function StudentDashboardPage() {
             : (user?.section ?? 'Track your complaints and campus updates.')
         }
         actions={
-          <Link
-            to={ROUTES.STUDENT_REPORT}
-            className="trace-trigger roll-trigger inline-flex min-h-11 items-center gap-2 rounded-sm border border-accent bg-accent px-4 font-medium text-accent-ink transition-transform hover:bg-accent/90 active:scale-[0.97]"
-          >
-            <FilePlus2 aria-hidden="true" className="size-4" />
-            <RollText>Report an issue</RollText>
-            <TraceOutline />
-          </Link>
+          <ButtonLink to={ROUTES.STUDENT_REPORT} Icon={FilePlus2}>
+            Report an issue
+          </ButtonLink>
         }
       />
 
       {isLoading && <DashboardSkeleton />}
 
       {isError && (
-        <Card title="Could not load dashboard">
-          <p className="text-sm text-ink-2">
-            {error?.message ?? 'Something went wrong while loading your summary.'}
-          </p>
-          <Button variant="secondary" size="sm" className="mt-4" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </Card>
+        <LoadError title="Could not load the dashboard" error={error} onRetry={refetch} />
       )}
 
       {data && (
-        <Reveal className="flex flex-col gap-8">
+        <Reveal className="flex flex-col gap-10">
           <Counts counts={data.counts} />
           <div className="grid gap-8 lg:grid-cols-12">
             <AttentionList items={data.attention} />

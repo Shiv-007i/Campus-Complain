@@ -13,8 +13,16 @@ export const ROUTES = Object.freeze({
   COORDINATOR_HOME: '/coordinator',
   COORDINATOR_ISSUES: '/coordinator/issues',
   COORDINATOR_NOTIFICATIONS: '/coordinator/notifications',
+  COORDINATOR_ANALYTICS: '/coordinator/analytics',
   STAFF_HOME: '/staff',
+  STAFF_ISSUES: '/staff/issues',
+  STAFF_NOTIFICATIONS: '/staff/notifications',
   ADMIN_HOME: '/admin',
+  ADMIN_ISSUES: '/admin/issues',
+  ADMIN_ANALYTICS: '/admin/analytics',
+  ADMIN_PEOPLE: '/admin/people',
+  ADMIN_CAMPUS: '/admin/campus',
+  ADMIN_NOTIFICATIONS: '/admin/notifications',
   DESIGN: '/_design',
   DESIGN_ISSUE: '/_design/issue',
 })
@@ -22,19 +30,22 @@ export const ROUTES = Object.freeze({
 /** Student complaint detail, by human code (§13). */
 export const studentComplaintPath = (code) => `${ROUTES.STUDENT_COMPLAINTS}/${code}`
 
-/** Coordinator issue detail, by human code (§13). */
-export const coordinatorIssuePath = (code) => `${ROUTES.COORDINATOR_ISSUES}/${code}`
-
 /** Issue page and notifications page for each role that has them. */
-export function issuePathForRole(role, code) {
-  return role === ROLE.STUDENT ? studentComplaintPath(code) : coordinatorIssuePath(code)
-}
+export const ISSUES_PATH = Object.freeze({
+  [ROLE.STUDENT]: ROUTES.STUDENT_COMPLAINTS,
+  [ROLE.COORDINATOR]: ROUTES.COORDINATOR_ISSUES,
+  [ROLE.STAFF]: ROUTES.STAFF_ISSUES,
+  [ROLE.ADMIN]: ROUTES.ADMIN_ISSUES,
+})
+export const issuePathForRole = (role, code) => `${ISSUES_PATH[role]}/${code}`
 export const NOTIFICATIONS_PATH = Object.freeze({
   [ROLE.STUDENT]: ROUTES.STUDENT_NOTIFICATIONS,
   [ROLE.COORDINATOR]: ROUTES.COORDINATOR_NOTIFICATIONS,
+  [ROLE.STAFF]: ROUTES.STAFF_NOTIFICATIONS,
+  [ROLE.ADMIN]: ROUTES.ADMIN_NOTIFICATIONS,
 })
 
-/** Default home route per role (§3, §13). Staff and admin get their own placeholder home (D-015). */
+/** Default home route per role (§3, §13). */
 export function homePathForRole(role) {
   if (role === ROLE.STUDENT) return ROUTES.STUDENT_HOME
   if (role === ROLE.STAFF) return ROUTES.STAFF_HOME

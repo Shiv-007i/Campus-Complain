@@ -4,7 +4,6 @@ import CategoryIcon from '@/components/issue/CategoryIcon.jsx'
 import DeadlineMeter from '@/components/issue/DeadlineMeter.jsx'
 import PriorityMark from '@/components/issue/PriorityMark.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
-import { CATEGORIES } from '@/domain/constants.js'
 import { formatRelative } from '@/domain/format.js'
 
 /**
@@ -12,7 +11,6 @@ import { formatRelative } from '@/domain/format.js'
  * Uses hairline rules and the same domain-derived marks as IssueRow.
  */
 export default function IssueCard({ issue, to, now = new Date(), showReporter = false }) {
-  const category = CATEGORIES.find((c) => c.id === issue.categoryId)
   const updatedAt = issue.updatedAt ?? issue.reportedAt
   const level = issue.escalationLevel ?? 0
   const affectedCount = issue.affectedCount ?? 0
@@ -37,8 +35,8 @@ export default function IssueCard({ issue, to, now = new Date(), showReporter = 
         <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
           <CategoryIcon categoryId={issue.categoryId} className="size-4 shrink-0" />
           <span>{issue.location.label}</span>
-          {category && <span aria-hidden="true">·</span>}
-          {category && <span>{category.name}</span>}
+          {issue.categoryName && <span aria-hidden="true">·</span>}
+          {issue.categoryName && <span>{issue.categoryName}</span>}
         </p>
         {showReporter && issue.reporterName && (
           <p className="text-xs text-ink-2">

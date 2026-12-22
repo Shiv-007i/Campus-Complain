@@ -1,4 +1,5 @@
 import {
+  ACTION,
   DEADLINE_STATE,
   DUPLICATE_LOOKBACK_MS,
   ERROR_CODE,
@@ -7,6 +8,7 @@ import {
   MAX_OPEN_REPORTS,
   NOTIFICATION_TYPE as N,
   PRIORITIES,
+  PRIORITY_LABEL,
   REJECT_REASON,
   ROLE,
   isTerminal,
@@ -17,6 +19,7 @@ import { canTransition, getAvailableActions } from '@/domain/lifecycle.js'
 import {
   TRANSITION_SCHEMAS,
   ackSchema,
+  changePrioritySchema,
   commentSchema,
   editIssueSchema,
   escalationSchema,
@@ -583,6 +586,33 @@ export function handleAckEscalation(db, viewer, idOrCode, escId, body, now = new
     `${viewer.name} acknowledged your escalation on ${issue.code}.`,
     nowIso,
   )
+  saveDb(db)
+  return ok(decorateIssueDetail(db, issue, viewer))
+}
+
+export function handleChangePriority(db, viewer, idOrCode, body, now = new Date()) {
+  const issue = findIssue(db, idOrCode)
+  if (!issue) return fail(404, ERROR_CODE.NOT_FOUND, 'Issue not found.')
+  const actions = getAvailableActions(decorateIssue(db, issue, viewer), viewer, now)
+  if (!actions.includes(ACTION.CHANGE_PRIORITY)) {
+    return fail(403, ERROR_CODE.FORBIDDEN, 'You cannot change the priority of this issue now.')
+  }
+  const parsed = changePrioritySchema.safeParse(body)
+  if (!parsed.success) {
+    return fail(
+      422,
+      ERROR_CODE.VALIDATION_ERROR,
+      'Please fix the highlighted fields.',
+      toFieldErrors(parsed.error),
+    )
+  }
+  const { priority, note } = parsed.data
+  const change = `${PRIORITY_LABEL[issue.priority]} to ${PRIORITY_LABEL[priority]}`
+  const nowIso = now.toISOString()
+  issue.priority = priority
+  issue.resolutionDeadline = getResolutionDeadline(issue.verifiedAt, priority).toISOString()
+  issue.updatedAt = nowIso
+  pushEvent(db, issue.id, E.PRIORITY_CHANGED, viewer, nowIso, { note: `${change}. ${note}` })
   saveDb(db)
   return ok(decorateIssueDetail(db, issue, viewer))
 }

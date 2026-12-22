@@ -18,7 +18,7 @@ export default function ComplaintFilters({ values, categories, locations, total,
   const { q, categoryId, blockId, sort, status } = values
   const filtered = Boolean(categoryId || blockId || status || q)
   return (
-    <div className="grid gap-3 rounded-md border border-rule bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <SearchField
         id="search-complaints"
         label="Search by title or code"

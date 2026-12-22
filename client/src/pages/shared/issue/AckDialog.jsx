@@ -1,8 +1,8 @@
 import Dialog from '@/components/ui/Dialog.jsx'
 import { TEXT_LIMITS } from '@/domain/constants.js'
 import { ackSchema } from '@/domain/schemas.js'
-import ActionForm from '@/pages/coordinator/issue/ActionForm.jsx'
-import { throwFirstError } from '@/pages/coordinator/issue/parseOrThrow.js'
+import ActionForm from '@/pages/shared/issue/ActionForm.jsx'
+import { throwFirstError } from '@/pages/shared/issue/parseOrThrow.js'
 
 // The highest open escalation is the one to answer first.
 function pendingEscalation(issue) {

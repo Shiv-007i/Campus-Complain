@@ -1,14 +1,18 @@
+import { Suspense, lazy, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { NOTIFICATIONS_PATH, ROUTES } from '@/app/routes.js'
 import AppShell from '@/components/layout/AppShell.jsx'
 import { COORDINATOR_NAV } from '@/components/layout/coordinatorNav.js'
-import { ADMIN_NAV, STAFF_NAV } from '@/components/layout/phaseFourNav.js'
+import { ADMIN_NAV, STAFF_NAV } from '@/components/layout/staffAdminNav.js'
 import { STUDENT_NAV } from '@/components/layout/studentNav.js'
 import { useToast } from '@/components/ui/toastContext.js'
 import { ROLE } from '@/domain/constants.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import { useNotifications } from '@/hooks/useNotifications.js'
 import { USE_MOCK } from '@/services/http.js'
+
+// Loaded when opened, so its form code is not part of every page.
+const PasswordDialog = lazy(() => import('@/components/layout/PasswordDialog.jsx'))
 
 const NAV_BY_ROLE = {
   [ROLE.STUDENT]: STUDENT_NAV,
@@ -23,8 +27,8 @@ function activeNavMatch(navItems, pathname) {
   const exact = navItems.find((item) => item.to === pathname)
   if (exact) return exact.to
   const prefix = navItems
-    .filter((item) => item.to !== ROUTES.STUDENT_HOME && item.to !== ROUTES.COORDINATOR_HOME)
-    .find((item) => pathname.startsWith(`${item.to}/`))
+    .filter((item) => pathname.startsWith(`${item.to}/`))
+    .sort((a, b) => b.to.length - a.to.length)[0] // the closest match, not the role's home
   return prefix?.to ?? pathname
 }
 
@@ -37,6 +41,7 @@ export default function ConnectedAppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const showToast = useToast()
+  const [passwordOpen, setPasswordOpen] = useState(false)
 
   const navItems = NAV_BY_ROLE[user?.role] ?? []
   const currentPath = activeNavMatch(navItems, location.pathname)
@@ -63,10 +68,16 @@ export default function ConnectedAppShell() {
       unreadCount={unreadCount}
       notificationsPath={NOTIFICATIONS_PATH[user?.role]}
       onLogout={handleLogout}
+      onChangePassword={USE_MOCK ? undefined : () => setPasswordOpen(true)}
       // The server's demo data is reset with `npm run db:reset`, never from a browser.
       onResetDemo={USE_MOCK ? handleResetDemo : undefined}
     >
       <Outlet />
+      {passwordOpen && (
+        <Suspense>
+          <PasswordDialog onClose={() => setPasswordOpen(false)} />
+        </Suspense>
+      )}
     </AppShell>
   )
 }

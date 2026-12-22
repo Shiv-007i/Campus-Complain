@@ -24,14 +24,18 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
         role="region"
         aria-label={caption}
         tabIndex={0}
-        className="relative hidden overflow-x-auto rounded-md border border-rule bg-surface md:block"
+        className="relative hidden overflow-x-auto border-y border-rule md:block"
       >
         <table className="w-full min-w-[56rem] border-collapse">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-rule bg-surface-2">
+            <tr className="border-b border-rule-strong">
               {headers.map((header) => (
-                <th key={header} scope="col" className="label-caps px-3 py-2 text-left">
+                <th
+                  key={header}
+                  scope="col"
+                  className="label-caps px-3 py-2 text-left first:pl-0 last:pr-0"
+                >
                   {header}
                 </th>
               ))}

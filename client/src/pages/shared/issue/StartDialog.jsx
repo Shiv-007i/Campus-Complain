@@ -1,6 +1,6 @@
 import Dialog from '@/components/ui/Dialog.jsx'
 import { ISSUE_STATUS as S } from '@/domain/constants.js'
-import ActionForm from '@/pages/coordinator/issue/ActionForm.jsx'
+import ActionForm from '@/pages/shared/issue/ActionForm.jsx'
 
 /** Mark an ASSIGNED issue IN_PROGRESS, acting for staff in the demo (§4.2, §22.4). */
 export default function StartDialog({ open, onClose, onTransition, pending }) {

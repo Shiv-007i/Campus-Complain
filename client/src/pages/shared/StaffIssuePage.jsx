@@ -2,7 +2,7 @@ import Reveal from '@/components/motion/Reveal.jsx'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ROUTES } from '@/app/routes.js'
+import { ISSUES_PATH, ROUTES } from '@/app/routes.js'
 import ActionsPanel from '@/components/issue/ActionsPanel.jsx'
 import CommentsThread from '@/components/issue/CommentsThread.jsx'
 import IssueTimeline from '@/components/issue/IssueTimeline.jsx'
@@ -11,47 +11,59 @@ import Card from '@/components/ui/Card.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
 import { useToast } from '@/components/ui/toastContext.js'
-import { ACTION } from '@/domain/constants.js'
+import { ACTION, ROLE, STATUS_LABEL } from '@/domain/constants.js'
 import { getAvailableActions } from '@/domain/lifecycle.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import {
   useAckEscalation,
   useAddComment,
+  useChangePriority,
   useIssue,
   useIssues,
   useTransitionIssue,
 } from '@/hooks/useIssues.js'
 import { useStaff } from '@/hooks/useMeta.js'
-import AckDialog from '@/pages/coordinator/issue/AckDialog.jsx'
-import AssignDialog from '@/pages/coordinator/issue/AssignDialog.jsx'
-import IssueFacts from '@/pages/coordinator/issue/IssueFacts.jsx'
-import IssueHeader from '@/pages/coordinator/issue/IssueHeader.jsx'
-import RejectDialog from '@/pages/coordinator/issue/RejectDialog.jsx'
-import ResolveDialog from '@/pages/coordinator/issue/ResolveDialog.jsx'
-import StartDialog from '@/pages/coordinator/issue/StartDialog.jsx'
-import VerifyDialog from '@/pages/coordinator/issue/VerifyDialog.jsx'
+import AckDialog from '@/pages/shared/issue/AckDialog.jsx'
+import PriorityDialog from '@/pages/shared/issue/PriorityDialog.jsx'
+import AssignDialog from '@/pages/shared/issue/AssignDialog.jsx'
+import IssueFacts from '@/pages/shared/issue/IssueFacts.jsx'
+import IssueHeader from '@/pages/shared/issue/IssueHeader.jsx'
+import RejectDialog from '@/pages/shared/issue/RejectDialog.jsx'
+import ResolveDialog from '@/pages/shared/issue/ResolveDialog.jsx'
+import StartDialog from '@/pages/shared/issue/StartDialog.jsx'
+import VerifyDialog from '@/pages/shared/issue/VerifyDialog.jsx'
 
-function BackLink() {
+function BackLink({ role }) {
+  const isStaff = role === ROLE.STAFF
   return (
     <Link
-      to={ROUTES.COORDINATOR_ISSUES}
+      to={isStaff ? ROUTES.STAFF_HOME : ISSUES_PATH[role]}
       className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent hover:underline"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
-      Issue queue
+      {isStaff ? 'Work list' : 'Issue queue'}
     </Link>
   )
 }
 
-/** Coordinator view of one issue, with the §4.2 action forms (README §13.1). */
-export default function CoordinatorIssueDetailPage() {
+/**
+ * One issue for the people handling it: coordinators, maintenance staff and admins.
+ * The actions panel offers only what the shared rules allow that person (§3.1, §4.2).
+ */
+export default function StaffIssuePage() {
   const { code } = useParams()
   const { user } = useAuth()
   const { data: issue, isLoading, isError, error, refetch } = useIssue(code)
-  const { data: staffList = [] } = useStaff(true)
-  const { data: openIssuesRes } = useIssues({ scope: 'public', pageSize: 50 })
+  // Only the people who assign and reject need these lists; the API refuses staff.
+  const manages = user.role !== ROLE.STAFF
+  const { data: staffList = [] } = useStaff(manages)
+  const { data: openIssuesRes } = useIssues(
+    { scope: 'public', pageSize: 100 },
+    { enabled: manages },
+  )
   const transitionMutation = useTransitionIssue(code)
   const ackMutation = useAckEscalation(code)
+  const priorityMutation = useChangePriority(code)
   const commentMutation = useAddComment(code)
   const showToast = useToast()
   const [now] = useState(() => new Date())
@@ -73,7 +85,7 @@ export default function CoordinatorIssueDetailPage() {
   if (isError || !issue) {
     return (
       <div className="flex flex-col gap-4">
-        <BackLink />
+        <BackLink role={user.role} />
         <Card title="Could not load issue">
           <p className="text-sm text-ink-2">{error?.message ?? 'Issue not found.'}</p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={() => refetch()}>
@@ -92,13 +104,13 @@ export default function CoordinatorIssueDetailPage() {
     pending: transitionMutation.isPending || ackMutation.isPending,
     onTransition: async (payload) => {
       await transitionMutation.mutateAsync(payload)
-      showToast(`Updated ${issue.code} to ${payload.to}.`)
+      showToast(`${issue.code} is now ${STATUS_LABEL[payload.to]}.`)
     },
   }
 
   return (
     <div>
-      <BackLink />
+      <BackLink role={user.role} />
       <IssueHeader issue={issue} now={now} />
 
       <Reveal className="mt-8 grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]" stagger={0.1}>
@@ -144,6 +156,16 @@ export default function CoordinatorIssueDetailPage() {
       />
       <StartDialog open={activeDialog === ACTION.START} {...dialogProps} />
       <ResolveDialog open={activeDialog === ACTION.RESOLVE} {...dialogProps} />
+      <PriorityDialog
+        open={activeDialog === ACTION.CHANGE_PRIORITY}
+        issue={issue}
+        onClose={closeDialog}
+        pending={priorityMutation.isPending}
+        onChangePriority={async (payload) => {
+          await priorityMutation.mutateAsync(payload)
+          showToast('Priority and deadline changed.')
+        }}
+      />
       <AckDialog
         open={activeDialog === ACTION.ACKNOWLEDGE_ESCALATION}
         {...dialogProps}

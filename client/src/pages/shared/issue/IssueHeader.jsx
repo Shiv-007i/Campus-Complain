@@ -1,12 +1,13 @@
 import { Flag } from 'lucide-react'
 import { Link } from 'react-router'
-import { coordinatorIssuePath } from '@/app/routes.js'
 import DeadlineMeter from '@/components/issue/DeadlineMeter.jsx'
 import PriorityMark from '@/components/issue/PriorityMark.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
+import { useIssuePath } from '@/hooks/useIssuePath.js'
 
 /** Coordinator issue header: adds the unacknowledged-escalation flag (README §6.2). */
 export default function IssueHeader({ issue, now }) {
+  const pathFor = useIssuePath()
   const unacked = (issue.escalations ?? []).some((e) => !e.ackAt)
   return (
     <header className="mt-2 border-b border-rule pb-6">
@@ -32,10 +33,7 @@ export default function IssueHeader({ issue, now }) {
       {issue.duplicateOfCode && (
         <p className="mt-3 text-sm text-ink-2">
           Duplicate of{' '}
-          <Link
-            to={coordinatorIssuePath(issue.duplicateOfCode)}
-            className="font-mono text-accent underline"
-          >
+          <Link to={pathFor(issue.duplicateOfCode)} className="font-mono text-accent underline">
             {issue.duplicateOfCode}
           </Link>
           .

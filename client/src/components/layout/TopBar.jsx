@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, LogOut, RotateCcw } from 'lucide-react'
+import { Bell, ChevronDown, KeyRound, LogOut, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Avatar from '@/components/ui/Avatar.jsx'
@@ -16,6 +16,7 @@ export default function TopBar({
   notificationsPath,
   onLogout,
   onResetDemo,
+  onChangePassword,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
@@ -55,7 +56,7 @@ export default function TopBar({
             {unreadCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute top-1.5 right-1.5 min-w-4 rounded-sm bg-danger px-1 text-center font-mono text-xs leading-4 text-accent-ink"
+                className="absolute top-1 left-6 min-w-4 rounded-sm bg-danger px-1 text-center font-mono text-xs leading-4 text-accent-ink"
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
@@ -98,6 +99,20 @@ export default function TopBar({
                 >
                   <RotateCcw aria-hidden="true" className="size-4 text-ink-2" />
                   Reset demo data
+                </button>
+              )}
+              {onChangePassword && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    onChangePassword()
+                  }}
+                  className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-sm text-ink hover:bg-surface-2"
+                >
+                  <KeyRound aria-hidden="true" className="size-4 text-ink-2" />
+                  Change password
                 </button>
               )}
               {onLogout && (

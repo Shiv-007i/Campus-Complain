@@ -46,6 +46,10 @@ export async function transitionIssue(codeOrId, payload) {
   return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/transitions`, body))
 }
 
+export async function changePriority(codeOrId, payload) {
+  return unwrapData(await http.post(`/issues/${encodeURIComponent(codeOrId)}/priority`, payload))
+}
+
 export async function getEscalationEligibility(codeOrId) {
   return unwrapData(
     await http.get(`/issues/${encodeURIComponent(codeOrId)}/escalation-eligibility`),

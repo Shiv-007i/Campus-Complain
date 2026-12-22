@@ -18,7 +18,7 @@ export default function EscalationPanel({ issue, viewer, now = new Date(), onEsc
   const level = issue.escalationLevel ?? 0
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 empty:hidden">
       {level > 0 && (
         <p className="inline-flex items-center gap-1.5 text-sm text-ink">
           <Flag aria-hidden="true" className="size-4 text-danger" />

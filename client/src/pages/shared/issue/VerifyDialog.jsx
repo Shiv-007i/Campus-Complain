@@ -11,8 +11,8 @@ import {
 import { formatDateTime } from '@/domain/format.js'
 import { TRANSITION_SCHEMAS } from '@/domain/schemas.js'
 import { getResolutionDeadline } from '@/domain/sla.js'
-import ActionForm from '@/pages/coordinator/issue/ActionForm.jsx'
-import { throwFirstError } from '@/pages/coordinator/issue/parseOrThrow.js'
+import ActionForm from '@/pages/shared/issue/ActionForm.jsx'
+import { throwFirstError } from '@/pages/shared/issue/parseOrThrow.js'
 
 const PRIORITY_OPTIONS = PRIORITIES.map((value) => ({ value, label: PRIORITY_LABEL[value] }))
 
