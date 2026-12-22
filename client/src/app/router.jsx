@@ -6,6 +6,7 @@ import ConnectedAppShell from '@/components/layout/ConnectedAppShell.jsx'
 import { ROLE } from '@/domain/constants.js'
 import ChooseLoginPage from '@/pages/auth/ChooseLoginPage.jsx'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
+import CrashPage from '@/pages/system/CrashPage.jsx'
 import ForbiddenPage from '@/pages/system/ForbiddenPage.jsx'
 import NotFoundPage from '@/pages/system/NotFoundPage.jsx'
 import RouteLoading from '@/pages/system/RouteLoading.jsx'
@@ -38,7 +39,7 @@ const devRoutes = import.meta.env.DEV
     ]
   : []
 
-export const router = createBrowserRouter([
+const routes = [
   { path: '/', Component: RoleRedirect },
   { path: ROUTES.LOGIN, Component: ChooseLoginPage },
   ...loginRoutes,
@@ -112,4 +113,7 @@ export const router = createBrowserRouter([
   },
   ...devRoutes,
   { path: '*', Component: NotFoundPage },
-])
+]
+
+// One parent for every page, so a page that breaks never leaves an empty screen.
+export const router = createBrowserRouter([{ ErrorBoundary: CrashPage, children: routes }])
