@@ -171,6 +171,7 @@ export const ACTION = Object.freeze({
   ME_TOO: 'ME_TOO',
   ESCALATE: 'ESCALATE',
   ACKNOWLEDGE_ESCALATION: 'ACKNOWLEDGE_ESCALATION',
+  CHANGE_PRIORITY: 'CHANGE_PRIORITY',
 })
 
 // ── Rejection (§4.2) ────────────────────────────────────────────────────────
@@ -207,6 +208,7 @@ export const TEXT_LIMITS = Object.freeze({
   REOPEN_REASON_MIN: 20,
   ESCALATION_REASON_MIN: 20,
   ACK_NOTE_MIN: 10,
+  PRIORITY_NOTE_MIN: 10,
   COMMENT_MIN: 1,
   COMMENT_MAX: 500,
 })

@@ -13,7 +13,7 @@ export async function requireAuth(req, _res, next) {
   if (!session) throw unauthenticated()
 
   const user = await prisma.user.findUnique({ where: { id: session.sub }, include: VIEWER_INCLUDE })
-  if (!user || user.tokenVersion !== session.ver) throw unauthenticated()
+  if (!user || !user.active || user.tokenVersion !== session.ver) throw unauthenticated()
 
   req.viewer = toViewer(user)
   next()

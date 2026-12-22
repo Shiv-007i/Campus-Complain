@@ -148,6 +148,7 @@ dashboardRouter.get('/coordinator', requireRole(ROLE.COORDINATOR, ROLE.ADMIN), a
   const staff = await prisma.user.findMany({
     where: {
       role: ROLE.STAFF,
+      active: true,
       ...(isAdmin ? {} : { categories: { some: { id: { in: viewer.categoryIds } } } }),
     },
     orderBy: { identifier: 'asc' },

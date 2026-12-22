@@ -124,6 +124,10 @@ export function assertTransition(issue, to, actor, now = new Date()) {
 const canComment = (issue, actor) =>
   isReporter(issue, actor) || isCategoryManager(issue, actor) || isAssignee(issue, actor)
 
+/** After verification the priority can still change; the deadline is recomputed (§5.1). */
+const canChangePriority = (issue, actor) =>
+  [S.VERIFIED, S.ASSIGNED, S.IN_PROGRESS].includes(issue.status) && isCategoryManager(issue, actor)
+
 const canEdit = (issue, actor) => issue.status === S.REPORTED && isReporter(issue, actor)
 
 /** Another student saying "this affects me too", only while the issue is open (§7.5). */
@@ -146,6 +150,7 @@ export function getAvailableActions(issue, actor, now = new Date()) {
   ).map((row) => row.action)
 
   if (canEdit(issue, actor)) actions.push(ACTION.EDIT)
+  if (canChangePriority(issue, actor)) actions.push(ACTION.CHANGE_PRIORITY)
   if (getEscalationEligibility(issue, actor, now).eligible) actions.push(ACTION.ESCALATE)
   if (canAcknowledgeEscalation(issue, actor)) actions.push(ACTION.ACKNOWLEDGE_ESCALATION)
   if (canComment(issue, actor)) actions.push(ACTION.COMMENT)

@@ -65,7 +65,7 @@ describe('reportIssueSchema (README §7.1)', () => {
   })
 
   it.each([
-    ['categoryId', 'NOPE'],
+    ['categoryId', ''],
     ['blockId', ''],
     ['floorId', ''],
     ['roomId', ''],

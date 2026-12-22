@@ -1,12 +1,19 @@
 import bcrypt from 'bcrypt'
 import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
+import { changePasswordSchema } from '@/domain/adminSchemas.js'
 import { loginSchema } from '@/domain/schemas.js'
 import { clearSessionCookie, setSessionCookie, signSession } from '../auth/session.js'
 import { VIEWER_INCLUDE, toViewer } from '../auth/userView.js'
 import { config } from '../config.js'
 import { prisma } from '../db.js'
-import { ApiError, SERVER_ERROR_CODE, unauthenticated } from '../http/errors.js'
+import {
+  ApiError,
+  SERVER_ERROR_CODE,
+  forbidden,
+  unauthenticated,
+  validationError,
+} from '../http/errors.js'
 import { parseOrThrow } from '../http/validate.js'
 import { requireAuth } from '../middleware/auth.js'
 
@@ -40,6 +47,8 @@ authRouter.post('/login', loginLimiter, async (req, res) => {
   const user = await prisma.user.findUnique({ where: { identifier }, include: VIEWER_INCLUDE })
   const matches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH)
   if (!user || !matches) throw unauthenticated(WRONG_LOGIN)
+  // Said only after a correct password, so it gives nothing away to a stranger.
+  if (!user.active) throw forbidden('This account is switched off. Contact the admin office.')
 
   setSessionCookie(res, signSession(user))
   // The token stays in the cookie only; the body carries the user (README §11 rule 5).
@@ -48,6 +57,21 @@ authRouter.post('/login', loginLimiter, async (req, res) => {
 
 authRouter.get('/me', requireAuth, (req, res) => {
   res.json({ data: req.viewer })
+})
+
+/** Anyone may change their own password; every other device is signed out. */
+authRouter.post('/password', loginLimiter, requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, req.body)
+  const user = await prisma.user.findUnique({ where: { id: req.viewer.id } })
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw validationError({ currentPassword: 'This is not your current password' })
+  }
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: await bcrypt.hash(newPassword, 10), tokenVersion: { increment: 1 } },
+  })
+  setSessionCookie(res, signSession(updated)) // this device stays signed in
+  res.json({ data: { changed: true } })
 })
 
 authRouter.post('/logout', requireAuth, async (req, res) => {

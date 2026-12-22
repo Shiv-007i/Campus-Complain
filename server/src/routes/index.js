@@ -1,5 +1,7 @@
 import { Router } from 'express'
 import { requireAuth } from '../middleware/auth.js'
+import { adminRouter } from './admin.js'
+import { analyticsRouter } from './analytics.js'
 import { authRouter } from './auth.js'
 import { issueActionsRouter } from './issueActions.js'
 import { issuesRouter } from './issues.js'
@@ -21,3 +23,5 @@ apiRouter.use(referenceRouter)
 apiRouter.use('/issues', issuesRouter, issueActionsRouter)
 apiRouter.use('/notifications', notificationsRouter)
 apiRouter.use('/dashboard', dashboardRouter)
+apiRouter.use('/analytics', analyticsRouter)
+apiRouter.use('/admin', adminRouter)

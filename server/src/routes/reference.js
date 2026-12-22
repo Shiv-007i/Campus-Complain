@@ -47,7 +47,7 @@ referenceRouter.get(
   async (_req, res) => {
     const [staff, open] = await Promise.all([
       prisma.user.findMany({
-        where: { role: ROLE.STAFF },
+        where: { role: ROLE.STAFF, active: true },
         include: { categories: { select: { id: true } } },
         orderBy: { identifier: 'asc' },
       }),
