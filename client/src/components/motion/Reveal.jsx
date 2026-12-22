@@ -1,6 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
+import { useIsReturning } from '@/hooks/useIsReturning.js'
 
 gsap.registerPlugin(useGSAP)
 
@@ -8,7 +9,7 @@ gsap.registerPlugin(useGSAP)
  * Children rise and fade in one after another when this mounts (D-017).
  * Mount it where content appears (after data loads), so it plays once and never
  * on refetch. `items` picks what to stagger; by default its direct children.
- * With reduced motion nothing moves.
+ * With reduced motion, or after Back and Forward, nothing moves.
  */
 export default function Reveal({
   as: Tag = 'div',
@@ -19,9 +20,11 @@ export default function Reveal({
   children,
 }) {
   const ref = useRef(null)
+  const returning = useIsReturning()
 
   useGSAP(
     () => {
+      if (returning) return
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const targets = ref.current.querySelectorAll(items)

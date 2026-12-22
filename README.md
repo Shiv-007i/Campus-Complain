@@ -695,8 +695,8 @@ Derived fields such as `deadlineState` are computed **on the client** from `doma
 
 | Route | Role | Page |
 |---|---|---|
-| `/login` | public | Start page: choose who you are, or continue if still signed in (D-027, D-029) |
-| `/login/student`, `/login/coordinator`, `/login/staff`, `/login/admin` | public | Login page for one role |
+| `/login` | public | Start page: choose who you are. Ends the session of whoever arrives (D-027, D-031) |
+| `/login/student`, `/login/coordinator`, `/login/staff`, `/login/admin` | public | Login page for one role. Ends the session of whoever arrives (D-031) |
 | `/` | any | Goes to the start page `/login` |
 | `/student` | student | Student dashboard |
 | `/student/report` | student | Report an issue |

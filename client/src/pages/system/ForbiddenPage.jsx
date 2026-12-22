@@ -10,9 +10,8 @@ export default function ForbiddenPage() {
   const navigate = useNavigate()
   useRoleTheme(user?.role)
 
-  // Signed-in people are sent home from any login page, so end the session first.
-  const switchAccount = () =>
-    user ? navigate(LOGIN_PATH[user.role], { state: { signOut: true } }) : navigate(ROUTES.LOGIN)
+  // A login page ends the session of whoever arrives there (useEndSession).
+  const switchAccount = () => navigate(user ? LOGIN_PATH[user.role] : ROUTES.LOGIN)
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-12">

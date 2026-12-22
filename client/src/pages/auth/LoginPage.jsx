@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { LOGIN_PATH, ROUTES, homePathForRole } from '@/app/routes.js'
 import Reveal from '@/components/motion/Reveal.jsx'
 import Button from '@/components/ui/Button.jsx'
 import FormField from '@/components/ui/FormField.jsx'
 import Input from '@/components/ui/Input.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
+import { useEndSession } from '@/hooks/useEndSession.js'
 import { useRoleTheme } from '@/hooks/useRoleTheme.js'
 import DemoAccounts from '@/pages/auth/DemoAccounts.jsx'
 import LoginMasthead from '@/pages/auth/LoginMasthead.jsx'
@@ -23,8 +24,7 @@ const DEMO_MODE = String(import.meta.env.VITE_DEMO_MODE ?? 'true') === 'true'
  */
 export default function LoginPage({ role }) {
   const page = LOGIN_ROLES[role]
-  const { user, login, logout, isLoggingIn } = useAuth()
-  const navigate = useNavigate()
+  const { user, login, isLoggingIn } = useAuth()
   const location = useLocation()
   const [formError, setFormError] = useState(null)
   useRoleTheme(role)
@@ -41,17 +41,11 @@ export default function LoginPage({ role }) {
   })
   const typedRole = roleOfIdentifier(useWatch({ control, name: 'identifier' }))
 
-  // "Sign out" leads here (ConnectedAppShell).
-  const signingOut = Boolean(user && location.state?.signOut)
-  useEffect(() => {
-    if (!signingOut) return
-    logout()
-      .then(() => navigate(LOGIN_PATH[role], { replace: true }))
-      .catch(() => navigate(homePathForRole(user.role), { replace: true }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per sign out
-  }, [signingOut])
+  // Whoever is already signed in when they arrive is signed out; "Sign out" leads here too.
+  const [isSigningIn, setIsSigningIn] = useState(false)
+  const notReady = useEndSession(!isSigningIn)
 
-  if (signingOut) return <RouteLoading />
+  if (notReady) return <RouteLoading />
   if (user) {
     // Back to the page they asked for, if this person may open it. A successful sign-in
     // lands here too: the user appears before onSubmit continues, so only this redirects.
@@ -63,9 +57,11 @@ export default function LoginPage({ role }) {
 
   const onSubmit = async (values) => {
     setFormError(null)
+    setIsSigningIn(true)
     try {
       await login(values)
     } catch (err) {
+      setIsSigningIn(false)
       setFormError(err?.message ?? 'ID or password is incorrect.')
     }
   }
