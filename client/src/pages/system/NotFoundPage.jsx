@@ -1,9 +1,11 @@
+import { ROUTES, homePathForRole } from '@/app/routes.js'
 import ButtonLink from '@/components/ui/ButtonLink.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
 import { useRoleTheme } from '@/hooks/useRoleTheme.js'
 
 export default function NotFoundPage() {
-  useRoleTheme(useAuth().user?.role)
+  const { user } = useAuth()
+  useRoleTheme(user?.role)
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-12">
       <p className="mb-8 border-b border-ink pb-3 font-display text-xl font-semibold text-ink">
@@ -16,7 +18,7 @@ export default function NotFoundPage() {
         your dashboard.
       </p>
       <div className="mt-6">
-        <ButtonLink to="/">Return home</ButtonLink>
+        <ButtonLink to={user ? homePathForRole(user.role) : ROUTES.LOGIN}>Return home</ButtonLink>
       </div>
     </main>
   )

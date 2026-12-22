@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { LOGIN_PATH, ROUTES } from '@/app/routes.js'
+import { LOGIN_PATH, ROUTES, homePathForRole } from '@/app/routes.js'
 import Button from '@/components/ui/Button.jsx'
 import ButtonLink from '@/components/ui/ButtonLink.jsx'
 import { useAuth } from '@/hooks/useAuth.js'
@@ -26,7 +26,9 @@ export default function ForbiddenPage() {
         out to use a different account.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <ButtonLink to="/">Go to dashboard</ButtonLink>
+        <ButtonLink to={user ? homePathForRole(user.role) : ROUTES.LOGIN}>
+          Go to dashboard
+        </ButtonLink>
         <Button variant="secondary" onClick={switchAccount}>
           {user ? 'Sign out' : 'Sign in'}
         </Button>
