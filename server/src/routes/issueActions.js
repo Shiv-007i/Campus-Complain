@@ -57,18 +57,25 @@ issueActionsRouter.post('/:idOrCode/escalations', async (req, res) => {
     await tx.escalation.create({ data: { issueId: issue.id, level, reason, createdAt: now } })
     await recordEvent(tx, issue.id, E.ESCALATED, viewer, { note: reason })
     // Level 1 goes to the category's coordinator, level 2 to the admin (§6.2).
-    const recipient =
+    const recipients =
       level === 1
-        ? await categoryCoordinatorId(tx, issue.categoryId)
-        : (await tx.user.findFirst({ where: { role: ROLE.ADMIN }, select: { id: true } }))?.id
-    await notify(
-      tx,
-      recipient,
-      N.ESCALATED,
-      issue.id,
-      `Level-${level} escalation`,
-      `${issue.code} was escalated by the reporter.`,
-    )
+        ? [await categoryCoordinatorId(tx, issue.categoryId)]
+        : (
+            await tx.user.findMany({
+              where: { role: ROLE.ADMIN },
+              select: { id: true },
+            })
+          ).map((admin) => admin.id)
+    for (const recipient of recipients) {
+      await notify(
+        tx,
+        recipient,
+        N.ESCALATED,
+        issue.id,
+        `Level-${level} escalation`,
+        `${issue.code} was escalated by the reporter.`,
+      )
+    }
   })
   await sendDetail(res, issue.id, viewer, 201)
 })
@@ -125,19 +132,21 @@ issueActionsRouter.post('/:idOrCode/comments', async (req, res) => {
     })
     await tx.issue.update({ where: { id: issue.id }, data: { updatedAt: created.createdAt } })
     await recordEvent(tx, issue.id, E.COMMENTED, viewer, { note: body })
-    // The reporter's comment goes to the coordinator; anyone else's goes to the reporter.
-    const target =
+    // The reporter's comment goes to the people handling it; anyone else's to the reporter.
+    const targets =
       viewer.id === issue.reporterId
-        ? await categoryCoordinatorId(tx, issue.categoryId)
-        : issue.reporterId
-    await notify(
-      tx,
-      target,
-      N.COMMENT,
-      issue.id,
-      'New comment',
-      `${viewer.name} commented on ${issue.code}.`,
-    )
+        ? [await categoryCoordinatorId(tx, issue.categoryId), issue.assigneeId]
+        : [issue.reporterId]
+    for (const target of targets) {
+      await notify(
+        tx,
+        target,
+        N.COMMENT,
+        issue.id,
+        'New comment',
+        `${viewer.name} commented on ${issue.code}.`,
+      )
+    }
     return created
   })
   res.status(201).json({

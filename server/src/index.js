@@ -1,5 +1,6 @@
 import { createApp } from './app.js'
 import { config } from './config.js'
+import { startJobs } from './jobs.js'
 
 // Refuse to start with a weak or missing secret: anyone could forge logins.
 if (config.jwtSecret.length < 32) {
@@ -9,4 +10,5 @@ if (config.jwtSecret.length < 32) {
 
 createApp().listen(config.port, () => {
   console.info(`CampusFix API listening on http://localhost:${config.port}/api`)
+  startJobs()
 })

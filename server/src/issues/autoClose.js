@@ -12,8 +12,8 @@ import { toDomainIssue } from './view.js'
 
 /**
  * Auto-close (§4.3): a RESOLVED issue with no reporter answer for 72 h becomes
- * CLOSED. For now it runs lazily before issues are read, exactly like the
- * Phase 1 mock; P3-02 moves it to a scheduled job with the same outcome.
+ * CLOSED. jobs.js runs it on a timer; the middleware below also runs it before
+ * issues are read, so nobody ever sees a stale status between two runs.
  */
 export async function closeStaleResolved(now = new Date()) {
   const stale = await prisma.issue.findMany({
