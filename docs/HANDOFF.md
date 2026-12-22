@@ -20,6 +20,6 @@ Watch out:
 - Admin, analytics and password screens need the real server; the in-browser mock covers the Phase 1 screens only.
 - If a session expires while a report is being typed, the text is lost.
 - Tested in Chrome only.
-- The two-chances flow (D-028) was tested on the test database with the clocks moved. The owner's local database was
-  migrated without a reset, so step 10a of the demo script needs `start-demo.ps1 -Fresh` once.
+- The two-chances flow (D-028) was tested on the test database with the clocks moved. The owner's local
+  database was reset afterwards and holds the matching examples.
 Open question for the owner: "Assign" lists the right trade first but still allows other staff. Should it refuse them?
