@@ -153,3 +153,7 @@ Requested by the owner.
 Context: owner: "I went back to the home page, and if I try to come forward again, then I'm able to go in the administrator page again without logging in … the login step has been completely bypassed."
 Decision: the start page and the login pages end the session of whoever arrives there, by Back, by a link or by typing the address. Forward then leads to the login page. This replaces the Continue button of D-029; `/` still opens the start page. One browser holds one login, so opening the start page in a new tab signs out the other tabs too.
 Requested by the owner.
+
+## D-032 · 2026-12-22 · Phases 2 to 5 approved
+Context: owner: "quite happy with the stuff , push it to the git". Asked whether to tick the four approval boxes, the owner answered: "do what need to be done".
+Decision: P2-10, P3-04, P4-05 and P5-04 are ticked. P5-01 (going online) stays open and is not needed for the demo (D-026). Approved by owner.

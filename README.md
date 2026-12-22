@@ -10,7 +10,7 @@
 | **Owner** | Suryansh Dixit (roll no. 2500321540200), CSE (Data Science), Section A |
 | **Course** | FSD Mini Project, course code 25VA351, Department of CSE (Data Science) |
 | **Type** | Full-stack web application (React + Express + PostgreSQL) |
-| **Current phase** | **Phases 3 to 5, in one pass (D-023)** |
+| **Current phase** | **Finished and approved (D-032). Only going online (P5-01) is open, and not needed for the demo.** |
 | **Agents** | Any AI coding agent (for example Claude Code, Gemini CLI, Codex or Cursor). Each reads its own pointer file (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`), and all of them point here. Agents may switch at any time, for example when one hits its usage limit; see [§18](#18-working-rules-for-any-agent). |
 
 ---
@@ -1132,14 +1132,14 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P2-07 Escalations, comments, "Me too". (377f9f6)
 - [x] P2-08 Notifications and dashboards. (3f050f4)
 - [x] P2-09 API tests with Vitest + Supertest. (54c9d1c)
-- [ ] P2-10 Owner approves Phase 2. (the owner checks everything at the end, D-023)
+- [x] P2-10 Owner approves Phase 2. (D-032)
 
 ### Phase 3: Integration
 
 - [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components. (4236bab)
 - [x] P3-02 Auto-close job and deadline notifications. (57eb088)
 - [x] P3-03 Full walkthrough against the real backend. (c6efe2b)
-- [ ] P3-04 Owner approves Phase 3. (checked at the end, D-023)
+- [x] P3-04 Owner approves Phase 3. (D-032)
 
 ### Phase 4: Staff, admin and analytics
 
@@ -1147,14 +1147,14 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 - [x] P4-02 Admin: users, categories, locations. (1e5a1f0)
 - [x] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance. (1e5a1f0)
 - [x] P4-04 CSV export. (d797170)
-- [ ] P4-05 Owner approves Phase 4. (checked at the end, D-023)
+- [x] P4-05 Owner approves Phase 4. (D-032)
 
 ### Phase 5: Deployment and polish ← **current**
 
 - [ ] ⛔ P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos). (not needed now: the demo runs locally, D-026; setup is ready in docs/DEPLOYMENT.md)
 - [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices. (dab5327)
 - [x] P5-03 Demo script and final screenshots for the report. (dab5327)
-- [ ] P5-04 Owner approves the final version.
+- [x] P5-04 Owner approves the final version. (D-032)
 
 **Added during work**
 
