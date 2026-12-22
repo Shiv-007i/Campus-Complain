@@ -76,7 +76,9 @@ export default function PeoplePage() {
         <>
           <span className="font-medium">{p.name}</span>
           {!p.active && <span className="ml-2 text-xs text-danger">Switched off</span>}
-          <span className="block text-xs break-all text-ink-2">{p.email}</span>
+          <span className="hidden text-xs break-words text-ink-2 sm:block xl:whitespace-nowrap">
+            {p.email}
+          </span>
         </>
       ),
     },
@@ -155,7 +157,7 @@ export default function PeoplePage() {
                 columns={columns}
                 rows={people}
                 rowKey={(person) => person.id}
-                minWidth="sm:min-w-[46rem]"
+                minWidth="xl:min-w-[46rem]"
               />
               <Pagination
                 page={page}

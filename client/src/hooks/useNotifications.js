@@ -22,15 +22,17 @@ export function useNotifications(enabled = true) {
 /** Announces an alert that arrives while the page is open, and refreshes the lists behind it. */
 export function useLiveAlerts(items, announce) {
   const queryClient = useQueryClient()
-  const newestSeen = useRef(null)
+  const seenUntil = useRef(null)
   useEffect(() => {
     if (!items) return
-    const newest = items[0]
-    const isNew = newestSeen.current !== null && newest && newest.id !== newestSeen.current
-    newestSeen.current = newest?.id ?? 'none'
-    if (!isNew || newest.read) return
-    announce(`${newest.title}. ${newest.body}`, { tone: 'info' })
-    queryClient.invalidateQueries({ queryKey: ['issues', 'list'] })
+    const since = seenUntil.current
+    seenUntil.current = items[0]?.createdAt ?? ''
+    if (since === null) return // the first load is not news
+    const fresh = items.filter((item) => !item.read && item.createdAt > since)
+    if (fresh.length === 0) return
+    for (const item of fresh.reverse()) announce(`${item.title}. ${item.body}`, { tone: 'info' })
+    // Lists and the open issue page: its status and buttons may have changed.
+    queryClient.invalidateQueries({ queryKey: ['issues'] })
     queryClient.invalidateQueries({ queryKey: ['dashboard'] })
   }, [items, announce, queryClient])
 }

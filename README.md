@@ -1146,15 +1146,15 @@ Run as one continuous pass (D-020): items in order, one commit each, a reviewer 
 ### Phase 5: Deployment and polish ← **current**
 
 - [ ] ⛔ P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos). (not needed now: the demo runs locally, D-026; setup is ready in docs/DEPLOYMENT.md)
-- [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices.
-- [x] P5-03 Demo script and final screenshots for the report.
+- [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices. (dab5327)
+- [x] P5-03 Demo script and final screenshots for the report. (dab5327)
 - [ ] P5-04 Owner approves the final version.
 
 **Added during work**
 
-- [ ] 🔄 P5-05 Rounder look, smoother motion, one colour per role, cursor circle (D-026; owner asked for it).
-- [ ] P5-06 Alerts for the matching trade, live on open pages (D-026; owner asked for it).
-- [ ] P5-07 Own login page and own home page for every role (D-027; owner asked for it).
+- [x] P5-05 Rounder look, smoother motion, one colour per role, cursor circle (D-026; owner asked for it).
+- [x] P5-06 Alerts for the matching trade, live on open pages (D-026; owner asked for it).
+- [x] P5-07 Own login page and own home page for every role (D-027; owner asked for it).
 
 ### Future scope (do not build unless the owner asks)
 

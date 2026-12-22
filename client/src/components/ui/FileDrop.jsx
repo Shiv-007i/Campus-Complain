@@ -118,7 +118,7 @@ export default function FileDrop({
         <ul aria-label="Chosen photos" className="mt-2 flex flex-wrap gap-4">
           {files.map((file, index) => (
             <FilePreview
-              key={`${file.name}-${file.size}-${file.lastModified}`}
+              key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
               file={file}
               index={index}
               onRemove={remove}

@@ -23,6 +23,8 @@ export function useAuth() {
     enabled: mayHaveSession,
     retry: false,
     staleTime: 5 * 60 * 1000,
+    // Another tab may have signed in as someone else: one browser holds one session.
+    refetchOnWindowFocus: 'always',
   })
 
   const loginMutation = useMutation({

@@ -80,7 +80,7 @@ export default function AnalyticsPage() {
   const { data, isLoading, isError, error, refetch } = useAnalytics(days)
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow={user.role === ROLE.ADMIN ? 'All categories' : 'Your categories'}
         title="Analytics"

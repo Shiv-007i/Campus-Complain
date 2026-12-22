@@ -27,6 +27,8 @@ const INSTITUTION = import.meta.env.VITE_INSTITUTION_NAME ?? 'Demo Institute of 
 function activeNavMatch(navItems, pathname) {
   const exact = navItems.find((item) => item.to === pathname)
   if (exact) return exact.to
+  // The admin reaches notifications from the bell; no menu entry stands for that page.
+  if (pathname.endsWith('/notifications')) return pathname
   const prefix = navItems
     .filter((item) => pathname.startsWith(`${item.to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0] // the closest match, not the role's home

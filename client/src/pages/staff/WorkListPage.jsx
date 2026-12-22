@@ -6,7 +6,12 @@ import Figures from '@/components/ui/Figures.jsx'
 import LoadError from '@/components/ui/LoadError.jsx'
 import Skeleton from '@/components/ui/Skeleton.jsx'
 import SkeletonGroup from '@/components/ui/SkeletonGroup.jsx'
-import { DAY_MS, DEADLINE_STATE as D, ISSUE_STATUS as S } from '@/domain/constants.js'
+import {
+  DAY_MS,
+  DEADLINE_STATE as D,
+  ISSUE_STATUS as S,
+  WORK_STATUSES,
+} from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
 import { useAuth } from '@/hooks/useAuth.js'
 import { useIssuePath } from '@/hooks/useIssuePath.js'
@@ -21,7 +26,7 @@ export default function WorkListPage() {
   const [now] = useState(() => new Date())
   const active = useIssues({
     scope: 'queue',
-    status: `${S.ASSIGNED},${S.IN_PROGRESS}`,
+    status: WORK_STATUSES.join(','),
     sort: 'deadline',
     pageSize: 100,
   })
@@ -41,7 +46,7 @@ export default function WorkListPage() {
   const failed = queries.find((query) => query.isError)
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow={[user?.trade, user?.identifier].filter(Boolean).join(' · ')}
         title={`Hello, ${user.name.split(' ')[0]}`}
@@ -64,7 +69,7 @@ export default function WorkListPage() {
       )}
 
       {queries.every((query) => query.data) && (
-        <Reveal className="flex flex-col gap-10">
+        <Reveal className="flex flex-col gap-8">
           {next && <NextJob issue={next} to={pathFor(next.code)} now={now} />}
           <Figures
             items={[

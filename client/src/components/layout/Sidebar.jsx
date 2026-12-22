@@ -24,7 +24,7 @@ export default function Sidebar({ items, currentPath, institution }) {
         {currentIndex >= 0 && (
           <li
             aria-hidden="true"
-            className="absolute inset-x-2 top-2 h-11 rounded-sm bg-accent shadow-card transition-transform duration-300 ease-soft"
+            className="absolute inset-x-2 top-2 h-11 rounded-sm bg-accent shadow-card transition-transform duration-200 ease-soft"
             style={{ transform: `translateY(${currentIndex * 48}px)` }}
           />
         )}
@@ -38,7 +38,7 @@ export default function Sidebar({ items, currentPath, institution }) {
                 title={label}
                 className={clsx(
                   'group ink-trigger flex min-h-11 items-center justify-center gap-3 rounded-sm px-3 text-base lg:justify-start',
-                  'transition-colors duration-300',
+                  'transition-colors duration-150',
                   current ? 'font-medium text-accent-ink' : 'text-ink-2 hover:text-ink',
                 )}
               >

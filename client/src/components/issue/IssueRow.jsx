@@ -4,8 +4,7 @@ import CategoryIcon from '@/components/issue/CategoryIcon.jsx'
 import DeadlineMeter from '@/components/issue/DeadlineMeter.jsx'
 import PriorityMark from '@/components/issue/PriorityMark.jsx'
 import StatusBadge from '@/components/issue/StatusBadge.jsx'
-import Timestamp from '@/components/issue/Timestamp.jsx'
-import { formatRelative } from '@/domain/format.js'
+import { formatDateTime, formatRelative } from '@/domain/format.js'
 
 /**
  * One complaint row inside a semantic <table> (README §13.1, §14.6).
@@ -75,11 +74,11 @@ export default function IssueRow({ issue, to, now = new Date(), showReporter = f
       <td className="min-w-36 xl:min-w-40 px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5">
         <DeadlineMeter issue={issue} now={now} />
       </td>
-      <td className="hidden xl:table-cell min-w-32 px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5 text-sm text-ink-2">
+      <td className="hidden xl:table-cell min-w-26 px-2 py-3 xl:px-3 align-top first:pl-5 last:pr-5 text-sm text-ink-2">
         {updatedAt ? (
-          <span title={formatRelative(updatedAt, now)}>
-            <Timestamp iso={updatedAt} now={now} />
-          </span>
+          <time dateTime={updatedAt} title={formatDateTime(updatedAt)}>
+            {formatRelative(updatedAt, now)}
+          </time>
         ) : (
           '—'
         )}

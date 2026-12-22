@@ -4,6 +4,7 @@ import {
   ERROR_CODE,
   ISSUE_STATUS as S,
   ROLE,
+  WORK_STATUSES,
   isTerminal,
 } from '@/domain/constants.js'
 import { getEscalationEligibility } from '@/domain/escalation.js'
@@ -145,8 +146,9 @@ export function handleCoordinatorDashboard(db, viewer, now = new Date()) {
       identifier: member.identifier,
       name: member.name,
       trade: member.trade,
-      openAssignments: db.issues.filter((i) => i.assigneeId === member.id && !isTerminal(i.status))
-        .length,
+      openAssignments: db.issues.filter(
+        (i) => i.assigneeId === member.id && WORK_STATUSES.includes(i.status),
+      ).length,
     }))
 
   return ok({

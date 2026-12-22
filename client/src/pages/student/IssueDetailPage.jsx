@@ -115,7 +115,10 @@ export default function StudentIssueDetailPage() {
       <IssueHeader issue={issue} now={now} />
 
       {/* Phones show actions first, then the report, then the timeline (README §14.5). */}
-      <Reveal className="mt-8 grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr]" stagger={0.1}>
+      <Reveal
+        className="mt-8 grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start"
+        stagger={0.1}
+      >
         <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
           <ActionsPanel issue={issue} viewer={user} now={now} onAction={handleAction} />
         </div>

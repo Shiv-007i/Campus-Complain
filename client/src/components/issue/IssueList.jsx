@@ -4,7 +4,7 @@ import IssueCard from '@/components/issue/IssueCard.jsx'
 import IssueRow from '@/components/issue/IssueRow.jsx'
 
 /**
- * A list of issues: a real table from 1024 px up, cards below (README §13.1, §14.5).
+ * A list of issues: a real table from 1280 px up, cards below (README §13.1, §14.5).
  * Same data in both. The table scrolls inside its own frame when space runs out.
  */
 export default function IssueList({ issues, caption, linkFor, now, showReporter = false }) {
@@ -25,7 +25,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
         role="region"
         aria-label={caption}
         tabIndex={0}
-        className="panel relative hidden overflow-x-auto lg:block"
+        className="panel relative hidden overflow-x-auto xl:block"
       >
         <table className="w-full border-collapse">
           <caption className="sr-only">{caption}</caption>
@@ -59,7 +59,7 @@ export default function IssueList({ issues, caption, linkFor, now, showReporter 
         </table>
       </div>
 
-      <Reveal className="grid gap-3 sm:grid-cols-2 lg:hidden" stagger={0.05}>
+      <Reveal className="grid gap-3 sm:grid-cols-2 xl:hidden" stagger={0.05}>
         {issues.map((issue) => (
           <IssueCard
             key={issue.id}

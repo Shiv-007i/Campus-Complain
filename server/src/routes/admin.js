@@ -8,7 +8,7 @@ import {
   updateCategorySchema,
   updateUserSchema,
 } from '@/domain/adminSchemas.js'
-import { ERROR_CODE, ROLE, TERMINAL_STATUSES } from '@/domain/constants.js'
+import { ERROR_CODE, ROLE, TERMINAL_STATUSES, WORK_STATUSES } from '@/domain/constants.js'
 import { prisma } from '../db.js'
 import { conflict, notFound, validationError } from '../http/errors.js'
 import { parseOrThrow, readPage, readSearch } from '../http/validate.js'
@@ -32,7 +32,9 @@ const uniqueOr422 = (field, message) => (err) => {
 // ── Users ───────────────────────────────────────────────────────────────────
 const USER_INCLUDE = {
   categories: { select: { id: true, name: true } },
-  _count: { select: { reported: true, assigned: { where: open } } },
+  _count: {
+    select: { reported: true, assigned: { where: { status: { in: [...WORK_STATUSES] } } } },
+  },
 }
 
 const presentUser = (u) => ({
@@ -111,10 +113,12 @@ adminRouter.patch('/users/:id', async (req, res) => {
     if (user.id === req.viewer.id) {
       throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'You cannot switch off your own account.')
     }
-    if (user._count.assigned > 0) {
+    // Resolved jobs count too: the student may still reopen them.
+    const unfinished = await prisma.issue.count({ where: { assigneeId: user.id, ...open } })
+    if (unfinished > 0) {
       throw conflict(
         ERROR_CODE.NOT_ELIGIBLE,
-        `${user.name} still has open work (${user._count.assigned}). Reassign it first.`,
+        `${user.name} still has unfinished jobs (${unfinished}). Reassign them, or wait until the students confirm the fixes.`,
       )
     }
     if (user.role === ROLE.COORDINATOR && user.categories.length > 0) {

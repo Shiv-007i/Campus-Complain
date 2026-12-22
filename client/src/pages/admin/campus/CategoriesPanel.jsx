@@ -143,7 +143,7 @@ export default function CategoriesPanel() {
         columns={columns}
         rows={categories}
         rowKey={(category) => category.id}
-        minWidth="sm:min-w-[42rem]"
+        minWidth="lg:min-w-[42rem]"
       />
       <div>
         <Button variant="secondary" onClick={() => setEditing('new')}>

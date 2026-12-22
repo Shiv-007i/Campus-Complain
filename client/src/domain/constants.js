@@ -76,6 +76,9 @@ export const TERMINAL_STATUSES = Object.freeze([
   ISSUE_STATUS.WITHDRAWN,
 ])
 
+/** Work that is still in a staff member's hands; a resolved job waits for the student. */
+export const WORK_STATUSES = Object.freeze([ISSUE_STATUS.ASSIGNED, ISSUE_STATUS.IN_PROGRESS])
+
 /** The path shown to users on the timeline, including future steps (§4.1, §13.1). */
 export const HAPPY_PATH = Object.freeze([
   ISSUE_STATUS.REPORTED,

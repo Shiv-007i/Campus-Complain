@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { issuePathForRole } from '@/app/routes.js'
 import Timestamp from '@/components/issue/Timestamp.jsx'
 import PageHeader from '@/components/layout/PageHeader.jsx'
+import Badge from '@/components/ui/Badge.jsx'
 import Button from '@/components/ui/Button.jsx'
 import Card from '@/components/ui/Card.jsx'
 import EmptyState from '@/components/ui/EmptyState.jsx'
@@ -62,12 +63,7 @@ export default function NotificationsPage() {
         }
         actions={
           unreadCount > 0 && (
-            <Button
-              variant="secondary"
-              size="sm"
-              loading={markAllRead.isPending}
-              onClick={handleMarkAll}
-            >
+            <Button variant="secondary" loading={markAllRead.isPending} onClick={handleMarkAll}>
               <CheckCheck aria-hidden="true" className="size-4" />
               Mark all as read
             </Button>
@@ -113,11 +109,7 @@ export default function NotificationsPage() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        {!item.read && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-accent bg-surface-2 px-2 py-0.5 text-xs font-medium text-accent">
-                            Unread
-                          </span>
-                        )}
+                        {!item.read && <Badge tone="accent">Unread</Badge>}
                         <p className="text-sm font-medium text-ink">{item.title}</p>
                         {item.issueCode && (
                           <Link

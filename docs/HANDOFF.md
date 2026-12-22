@@ -1,25 +1,23 @@
 # Handoff
 Updated: 2026-12-22 · Agent: Claude Code
 
-Working on: nothing in progress. Phases 3 to 5 were built in one pass (D-023).
-Done so far: everything except the owner's approvals and going online.
-Not done yet:
-- P5-01: the setup is ready (`render.yaml`, `client/vercel.json`, Cloudinary storage). Creating the accounts and
-  deploying is for the owner: follow `docs/DEPLOYMENT.md`. Nothing has been tried on the real services yet.
-- P2-10, P3-04, P4-05, P5-04: the owner checks everything at the end.
+Working on: nothing in progress. Everything in the checklist is built except going online (P5-01), which the owner does
+not need: the demo runs on this computer (D-026).
+Not done yet: the owner's approvals (P2-10, P3-04, P4-05, P5-04).
 Uncommitted files: none.
-Checks last run: client lint ✓ test ✓ (217) build ✓; server lint ✓ test ✓ (111).
-Lighthouse (production build, 7 pages): accessibility 100, best practices 100.
-Next step: the owner tests the site, then deploys it.
+Checks last run: client lint ✓ test ✓ (223) build ✓; server lint ✓ test ✓ (121). Lighthouse accessibility and best
+practices 100 on login, staff, coordinator and admin home. The demo in docs/DEMO_SCRIPT.md was rehearsed in Chrome with
+five people signed in at once.
+Next step: the owner checks the site.
 
-How to run: see "Before you start" in `docs/DEMO_SCRIPT.md`.
+How to run: `powershell -ExecutionPolicy Bypass -File .\start-demo.ps1` (add `-Fresh` for new demo data).
+It serves the built website. For development use `npm run dev` in `server/` and `client/` instead.
 - PostgreSQL is the container campusfix-db on port 5434 (5432 and 5433 belong to another project; do not touch).
 - `server/.env` and `client/.env` are git-ignored; copy the `.env.example` files if they are missing.
 
 Watch out:
-- The local database holds issues made during testing. `npm run db:reset` in `server/` wipes it and puts fresh demo
-  data in. Prisma refuses to run it for an AI agent unless the owner agrees in that session.
+- One browser holds one login. Show several people at once in different browsers or a private window.
 - Admin, analytics and password screens need the real server; the in-browser mock covers the Phase 1 screens only.
 - If a session expires while a report is being typed, the text is lost.
-Open question for the owner: should "Assign" list only staff whose trade matches the category? Today any staff member
-can be assigned.
+- Tested in Chrome only. Sending a level-2 escalation was not tried in the browser (it needs 24 h after the first).
+Open question for the owner: "Assign" lists the right trade first but still allows other staff. Should it refuse them?

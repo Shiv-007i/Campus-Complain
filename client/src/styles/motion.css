@@ -40,6 +40,8 @@
   left: 0;
   width: var(--marker-width, 0);
   transform: translateX(var(--marker-x, 0));
+}
+[data-placed] > .slide-marker {
   transition:
     transform 280ms var(--ease-soft),
     width 280ms var(--ease-soft);

@@ -13,7 +13,7 @@ export default function Figures({ items }) {
     <dl
       className={clsx(
         'grid grid-cols-2 gap-3 sm:gap-4',
-        items.length === 4 && 'sm:grid-cols-4',
+        items.length === 4 && 'lg:grid-cols-4',
         items.length === 3 && 'sm:grid-cols-3',
       )}
     >

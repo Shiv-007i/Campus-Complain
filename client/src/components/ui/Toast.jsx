@@ -9,7 +9,8 @@ const TONES = {
   error: { Icon: CircleAlert, iconClass: 'text-danger' },
 }
 // Errors stay until dismissed, since they usually ask the reader to do something.
-const AUTO_DISMISS_MS = 5000
+// An alert is news with a sentence to read; a confirmation is a glance.
+const AUTO_DISMISS_MS = { success: 5000, info: 10_000 }
 const EXIT_MS = 200
 
 /** One toast: enters with a short fade and scale (§14.7), closes itself or by its button. */
@@ -26,7 +27,7 @@ export default function Toast({ id, message, tone, onDismiss }) {
 
   useEffect(() => {
     if (tone === 'error') return undefined
-    const timer = setTimeout(() => setLeaving(true), AUTO_DISMISS_MS)
+    const timer = setTimeout(() => setLeaving(true), AUTO_DISMISS_MS[tone])
     return () => clearTimeout(timer)
   }, [tone])
 

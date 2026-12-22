@@ -66,6 +66,8 @@ function RejectForm({ issue, candidates, onClose, onTransition, pending }) {
           placeholder="Search all open issues by title, room or code"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
+          // Enter here means "search", not "reject the issue".
+          onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
         />
       )}
       {isDuplicate && (

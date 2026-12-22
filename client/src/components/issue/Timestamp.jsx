@@ -5,7 +5,8 @@ import { formatDateTime, formatRelative } from '@/domain/format.js'
  * Screen readers always get the relative time, so the element needs no tab stop.
  */
 export default function Timestamp({ iso, now = new Date() }) {
-  const relative = formatRelative(iso, now)
+  // `now` is when the page opened, so something added since then would look like the future.
+  const relative = formatRelative(iso, new Date(iso) > now ? iso : now)
   return (
     <time
       dateTime={iso}
