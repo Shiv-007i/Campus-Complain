@@ -6,7 +6,7 @@ import CategoryIcon from '@/components/issue/CategoryIcon.jsx'
  */
 export default function PhotoPlaceholder({ categoryId }) {
   return (
-    <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-surface-2 text-ink-3">
+    <div className="flex aspect-[4/3] w-full rounded-sm flex-col items-center justify-center gap-3 bg-surface-2 text-ink-3">
       <CategoryIcon categoryId={categoryId} className="size-12" />
       <p className="text-sm text-ink-2">Demo photo</p>
     </div>

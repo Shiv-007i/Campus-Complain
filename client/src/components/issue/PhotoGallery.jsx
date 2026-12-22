@@ -22,7 +22,7 @@ function PhotoFrame({ photo, categoryId, alt, className }) {
       src={photo.url}
       alt={alt}
       className={clsx(
-        'aspect-[4/3] w-full border border-rule bg-surface-2 object-cover',
+        'aspect-[4/3] w-full rounded-sm border border-rule bg-surface-2 object-cover',
         className,
       )}
     />
@@ -66,7 +66,7 @@ export default function PhotoGallery({ photos = [], categoryId }) {
       <ul
         className={clsx(
           'grid gap-3',
-          total === 1 ? 'max-w-lg grid-cols-1' : 'grid-cols-2 sm:grid-cols-3',
+          total === 1 ? 'max-w-lg grid-cols-1 lg:max-w-none' : 'grid-cols-2 sm:grid-cols-3',
         )}
       >
         {photos.map((photo, index) => {

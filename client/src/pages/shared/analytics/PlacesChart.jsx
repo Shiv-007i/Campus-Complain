@@ -35,7 +35,7 @@ export default function PlacesChart({ rows, label }) {
             />
             <Bar
               dataKey="count"
-              fill="var(--color-status-verified)"
+              fill="var(--color-accent)"
               barSize={12}
               radius={[0, 4, 4, 0]}
               isAnimationActive={false}

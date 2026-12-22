@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { ROLE, TERMINAL_STATUSES } from '@/domain/constants.js'
+import { ROLE, WORK_STATUSES } from '@/domain/constants.js'
 import { prisma } from '../db.js'
 import { requireRole } from '../middleware/auth.js'
 
@@ -54,7 +54,7 @@ referenceRouter.get(
       // Open assignments per staff member, counted by the database in one query.
       prisma.issue.groupBy({
         by: ['assigneeId'],
-        where: { assigneeId: { not: null }, status: { notIn: [...TERMINAL_STATUSES] } },
+        where: { assigneeId: { not: null }, status: { in: [...WORK_STATUSES] } },
         _count: { _all: true },
       }),
     ])

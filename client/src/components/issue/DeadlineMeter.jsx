@@ -24,8 +24,13 @@ export default function DeadlineMeter({ issue, now = new Date(), className }) {
     <span className={clsx('inline-flex items-start gap-1.5 text-sm', stateClass, className)}>
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <span>
-        {info.clockLabel && <span className="font-normal text-ink-2">{info.clockLabel} · </span>}
-        {info.label}
+        {info.clockLabel && (
+          <span className="font-normal text-ink-2">
+            {info.clockLabel}
+            {'\u00a0· '}
+          </span>
+        )}
+        <span className="whitespace-nowrap">{info.label}</span>
       </span>
     </span>
   )

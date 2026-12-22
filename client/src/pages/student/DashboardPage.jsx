@@ -73,7 +73,7 @@ export default function StudentDashboardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow={todayLabel}
         title={`Good day, ${firstName}`}
@@ -96,7 +96,7 @@ export default function StudentDashboardPage() {
       )}
 
       {data && (
-        <Reveal className="flex flex-col gap-10">
+        <Reveal className="flex flex-col gap-6">
           <Counts counts={data.counts} />
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
             <AttentionList items={data.attention} />

@@ -46,7 +46,7 @@ export default function DesksPanel({ categories, workload, reported }) {
           columns={COLUMNS}
           rows={coordinatorDesks(categories, workload, reported.data)}
           rowKey={(desk) => desk.id}
-          minWidth="sm:min-w-[26rem]"
+          minWidth="xl:min-w-[26rem]"
         />
       )}
       {/* shortcut: one page of reports (100 at most); a count per desk from the server would lift this. */}

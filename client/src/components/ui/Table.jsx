@@ -8,7 +8,7 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
  * which is focusable and labelled so keyboard users can scroll it too (§14.5).
  *
  * columns: [{ key, header, align?, className?, secondary?, render?(row) }]
- *          (a `secondary` column is left out on phones)
+ *          (a `secondary` column is left out below 1024 px)
  * rows:    plain objects; `rowKey(row)` gives each a stable key.
  * `framed` draws the round box; leave it off inside a panel.
  * The first column is the row header (scope="row") for screen readers.
@@ -18,7 +18,7 @@ export default function Table({
   columns,
   rows,
   rowKey,
-  minWidth = 'sm:min-w-[40rem]',
+  minWidth = 'lg:min-w-[40rem]',
   framed = true,
 }) {
   return (
@@ -37,10 +37,10 @@ export default function Table({
                 key={column.key}
                 scope="col"
                 className={clsx(
-                  'label-caps px-3 py-2.5',
+                  'label-caps px-1.5 py-2.5 sm:px-2 xl:px-3',
                   framed ? 'first:pl-5 last:pr-5' : 'first:pl-0 last:pr-0',
                   ALIGN[column.align ?? 'left'],
-                  column.secondary && 'hidden sm:table-cell',
+                  column.secondary && 'hidden lg:table-cell',
                 )}
               >
                 {column.header}
@@ -58,11 +58,11 @@ export default function Table({
                     key={column.key}
                     scope={index === 0 ? 'row' : undefined}
                     className={clsx(
-                      'px-3 py-3 align-top text-sm font-normal text-ink',
+                      'px-1.5 py-3 sm:px-2 xl:px-3 align-top text-sm font-normal text-ink',
                       framed ? 'first:pl-5 last:pr-5' : 'first:pl-0 last:pr-0',
                       ALIGN[column.align ?? 'left'],
                       column.className,
-                      column.secondary && 'hidden sm:table-cell',
+                      column.secondary && 'hidden lg:table-cell',
                     )}
                   >
                     {column.render ? column.render(row) : row[column.key]}

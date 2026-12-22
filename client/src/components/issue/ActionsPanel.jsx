@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import EscalationPanel from '@/components/issue/EscalationPanel.jsx'
 import Button from '@/components/ui/Button.jsx'
 import { ACTION } from '@/domain/constants.js'
@@ -13,8 +14,8 @@ const ACTION_BUTTON = {
   [ACTION.VERIFY]: { label: 'Verify', variant: 'primary' },
   [ACTION.REJECT]: { label: 'Reject', variant: 'secondary' },
   [ACTION.ASSIGN]: { label: 'Assign staff', variant: 'primary' },
-  [ACTION.REASSIGN]: { label: 'Reassign', variant: 'secondary' },
   [ACTION.START]: { label: 'Start work', variant: 'primary' },
+  [ACTION.REASSIGN]: { label: 'Reassign', variant: 'secondary' },
   [ACTION.RESOLVE]: { label: 'Mark resolved', variant: 'primary' },
   [ACTION.CHANGE_PRIORITY]: { label: 'Change priority', variant: 'secondary' },
   [ACTION.ACKNOWLEDGE_ESCALATION]: { label: 'Acknowledge escalation', variant: 'secondary' },
@@ -26,7 +27,9 @@ const ACTION_BUTTON = {
  * escalation part (§6.4). `onAction(action)` is wired up in P1-20/P1-21.
  */
 export default function ActionsPanel({ issue, viewer, now = new Date(), onAction }) {
-  const buttons = getAvailableActions(issue, viewer, now).filter((action) => ACTION_BUTTON[action])
+  const available = getAvailableActions(issue, viewer, now)
+  // In the order above, so the main action always comes first.
+  const buttons = Object.keys(ACTION_BUTTON).filter((action) => available.includes(action))
   return (
     <section aria-labelledby="actions-heading" className="panel p-5 sm:p-6">
       <h2 id="actions-heading" className="label-caps">
@@ -34,15 +37,21 @@ export default function ActionsPanel({ issue, viewer, now = new Date(), onAction
       </h2>
       {buttons.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-3">
-          {buttons.map((action) => (
-            <Button
-              key={action}
-              variant={ACTION_BUTTON[action].variant}
-              onClick={() => onAction?.(action)}
-            >
-              {ACTION_BUTTON[action].label}
-            </Button>
-          ))}
+          {buttons.map((action) => {
+            const isMeToo = action === ACTION.ME_TOO
+            const added = isMeToo && issue.viewerAffected
+            return (
+              <Button
+                key={action}
+                variant={added ? 'primary' : ACTION_BUTTON[action].variant}
+                aria-pressed={isMeToo ? Boolean(added) : undefined}
+                onClick={() => onAction?.(action)}
+              >
+                {added && <Check aria-hidden="true" className="size-4" />}
+                {ACTION_BUTTON[action].label}
+              </Button>
+            )
+          })}
         </div>
       ) : (
         <p className="mt-2 text-ink-2">

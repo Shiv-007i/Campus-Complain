@@ -17,7 +17,7 @@ export default function DuplicateWarning({ issues, categoryName, roomLabel, onMe
   return (
     <section
       aria-label="Possible duplicate reports"
-      className="mt-4 rounded-md border border-warning bg-surface p-4"
+      className="mt-4 rounded-sm border border-warning bg-surface p-4"
     >
       <p className="text-sm font-medium text-ink">
         {issues.length} open{' '}

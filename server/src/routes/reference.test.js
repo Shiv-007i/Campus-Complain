@@ -45,7 +45,7 @@ describe('categories, locations and staff (P2-04)', () => {
     expect(res.body.data).toHaveLength(10)
     const ravi = res.body.data.find((s) => s.identifier === 'STF-001')
     const expected = await prisma.issue.count({
-      where: { assigneeId: ravi.id, status: { notIn: ['CLOSED', 'REJECTED', 'WITHDRAWN'] } },
+      where: { assigneeId: ravi.id, status: { in: ['ASSIGNED', 'IN_PROGRESS'] } },
     })
     expect(ravi.openAssignments).toBe(expected)
   })

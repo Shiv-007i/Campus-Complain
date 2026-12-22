@@ -4,11 +4,14 @@ import { getCategories } from '@/services/api/categories.js'
 import { getLocations } from '@/services/api/locations.js'
 import { getStaff } from '@/services/api/users.js'
 
+// The admin changes these now and then, so an open page looks again after a while.
+const SETUP_STALE_MS = 30_000
+
 export function useCategories() {
   return useQuery({
     queryKey: queryKeys.categories,
     queryFn: getCategories,
-    staleTime: Infinity,
+    staleTime: SETUP_STALE_MS,
   })
 }
 
@@ -16,7 +19,7 @@ export function useLocations() {
   return useQuery({
     queryKey: queryKeys.locations,
     queryFn: getLocations,
-    staleTime: Infinity,
+    staleTime: SETUP_STALE_MS,
   })
 }
 

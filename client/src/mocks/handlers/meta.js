@@ -1,4 +1,4 @@
-import { ERROR_CODE, ROLE, isTerminal } from '@/domain/constants.js'
+import { ERROR_CODE, ROLE, WORK_STATUSES } from '@/domain/constants.js'
 import { fail, ok } from '@/mocks/httpResponse.js'
 
 export function handleGetCategories(db) {
@@ -17,7 +17,7 @@ export function handleGetStaff(db, viewer) {
     .filter((u) => u.role === ROLE.STAFF)
     .map((member) => {
       const openAssignments = db.issues.filter(
-        (i) => i.assigneeId === member.id && !isTerminal(i.status),
+        (i) => i.assigneeId === member.id && WORK_STATUSES.includes(i.status),
       ).length
       return {
         id: member.id,

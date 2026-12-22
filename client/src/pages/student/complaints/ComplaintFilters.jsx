@@ -6,7 +6,7 @@ import { STATUS_LABEL } from '@/domain/constants.js'
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
-  { value: 'deadline', label: 'Soonest deadline' },
+  { value: 'deadline', label: 'Soonest due' },
   { value: 'priority', label: 'Highest priority' },
 ]
 

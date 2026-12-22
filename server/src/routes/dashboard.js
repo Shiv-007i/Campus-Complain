@@ -6,6 +6,7 @@ import {
   ROLE,
   SYSTEM_ROLE,
   TERMINAL_STATUSES,
+  WORK_STATUSES,
   isTerminal,
 } from '@/domain/constants.js'
 import { getEscalationEligibility } from '@/domain/escalation.js'
@@ -167,7 +168,7 @@ dashboardRouter.get('/coordinator', requireRole(ROLE.COORDINATOR, ROLE.ADMIN), a
     by: ['assigneeId'],
     where: {
       assigneeId: { in: staff.map((s) => s.id) },
-      status: { notIn: [...TERMINAL_STATUSES] },
+      status: { in: [...WORK_STATUSES] },
     },
     _count: { _all: true },
   })
