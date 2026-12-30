@@ -1,10 +1,10 @@
-# Dependencies and build output (README §17: never commit these)
+# Dependencies and build output (docs/SPEC.md §17: never commit these)
 node_modules/
 dist/
 dist-ssr/
 coverage/
 
-# Environment files: commit only .env.example (README §9.3)
+# Environment files: commit only .env.example (docs/SPEC.md §9.3)
 .env
 .env.*
 !.env.example

@@ -2,8 +2,8 @@
 
 A full-stack web app where students report campus problems (a broken light, a leaking tap, no Wi-Fi) and follow them until they are fixed.
 
-**Experiment 10:** Upload MongoDB + Express Project to GitHub
-**Submitted by:** Shivendra Kumar Srivastava, Roll No. 2500321540175
+- **Experiment 10:** Upload MongoDB + Express Project to GitHub
+- **Submitted by:** Shivendra Kumar Srivastava, Roll No. 2500321540175
 
 ## Objectives
 
