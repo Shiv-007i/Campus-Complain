@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Project** | CampusFix: FSD (Full-Stack Development) Mini Project, Semester III |
-| **Owner** | Suryansh Dixit (roll no. 2500321540200), CSE (Data Science), Section A |
+| **Owner** | Shivendra Kumar Srivastava, CSE (Data Science), Section A |
 | **Course** | FSD Mini Project, course code 25VA351, Department of CSE (Data Science) |
 | **Type** | Full-stack web application (React + Express + PostgreSQL) |
 | **Current phase** | **Finished and approved (D-032). Only going online (P5-01) is open, and not needed for the demo.** |
