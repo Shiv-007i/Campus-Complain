@@ -1049,113 +1049,113 @@ Work from top to bottom. Mark items as described in [§18.4](#184-how-the-checkl
 
 **1a. Foundation**
 
-- [x] P1-01 Scaffold `client/`: Vite, React, Tailwind v4, React Router, react-query, ESLint, Prettier, Vitest, `@/` alias, `.env.example`, `.gitignore`. (b2c58a0)
+- [x] P1-01 Scaffold `client/`: Vite, React, Tailwind v4, React Router, react-query, ESLint, Prettier, Vitest, `@/` alias, `.env.example`, `.gitignore`. (8ad736d)
   - *Done when:* `npm run dev`, `build`, `preview`, `lint`, `test` and `format` all work inside `client/`; `package.json` holds only §9.1 packages; Tailwind reads its tokens from `src/styles/theme.css`; the `@/` alias works in the app and in tests; `.env.example` has every §9.3 variable; `.gitignore` covers `node_modules/`, `dist/`, `.env` and `*.local`.
-- [x] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`. (1b6b8c1)
+- [x] P1-02 Create `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` (§10.1), `docs/HANDOFF.md` and `docs/DECISIONS.md`. (ee07f4a)
   - *Done when:* the three pointer files contain exactly the §10.1 text; `DECISIONS.md` uses the §18.6 format and records every decision the owner has approved so far; `HANDOFF.md` follows the §18.3 template.
-- [x] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`). (b096001)
+- [x] P1-03 Domain constants: statuses, priorities, SLA windows, categories (`domain/constants.js`). (ec3081a)
   - *Done when:* one place defines the statuses and the terminal set, roles, priorities, SLA windows, the 24 h verification window, the 72 h confirm/reopen window, the reopen cap (2), the escalation level cap (2) and 24 h cooldown, minimum note and reason lengths, and categories with their coordinator and icon. No other file repeats these strings or numbers.
-- [x] P1-04 Lifecycle rules + tests (`domain/lifecycle.js`, §4.2). (43ba001)
+- [x] P1-04 Lifecycle rules + tests (`domain/lifecycle.js`, §4.2). (a0b1d39)
   - *Done when:* `canTransition` and `getAvailableActions` follow §4.2 and the §3.1 matrix; tests cover every allowed row, several illegal ones (refused with `INVALID_TRANSITION`), the reopen window and the reopen cap, all with a fixed `now`.
-- [x] P1-05 SLA and deadline states + tests (`domain/sla.js`, §5). (9aa4019)
+- [x] P1-05 SLA and deadline states + tests (`domain/sla.js`, §5). (83fbaa7)
   - *Done when:* deadlines are computed from `verifiedAt` and the priority; all five states work for both clocks (verification and resolution); tests include exactly 25 % remaining and exactly at the deadline; labels match §5.2 ("Overdue by 2 d 4 h").
-- [x] P1-06 Escalation eligibility + tests (`domain/escalation.js`, §6). (2c5d382)
+- [x] P1-06 Escalation eligibility + tests (`domain/escalation.js`, §6). (e85158d)
   - *Done when:* `getEscalationEligibility` returns `{ eligible, reasons[], availableAt }` for every §6.1 condition; tests cover both triggers, the 24 h cooldown, the level-2 cap, a non-reporter viewer, terminal statuses and the correct `availableAt`.
-- [x] P1-07 Zod schemas + formatting helpers (`domain/schemas.js`, `domain/format.js`). (8d8d55c)
+- [x] P1-07 Zod schemas + formatting helpers (`domain/schemas.js`, `domain/format.js`). (a08a799)
   - *Done when:* schemas exist for the §7.1 report form, login identifiers (§13.1) and every transition, escalation, acknowledgement and comment input, with the README's length limits; `format.js` gives IST absolute and relative times (§5.3), issue codes and location labels; both have tests.
-- [x] P1-08 **Visual direction proposal**: token sheet, type specimen, buttons, form controls, status badges, priority marks, sidebar and one static Issue detail page. → **Stop and wait for the owner's approval.** (eee5c9f)
+- [x] P1-08 **Visual direction proposal**: token sheet, type specimen, buttons, form controls, status badges, priority marks, sidebar and one static Issue detail page. → **Stop and wait for the owner's approval.** (52bad33)
   - *Done when:* the dev-only `/_design` route (§13) shows the colour tokens with measured contrast ratios (all AA), a type specimen of the §14.3 scale, every Button variant and state (focus, disabled, loading), the form controls, StatusBadge × 8, PriorityMark × 4, DeadlineMeter × 5, the sidebar, top bar and mobile bottom nav; `/_design/issue` shows a static Issue detail page (§13.1) built from demo issue #4 (§8.3), with past events and hollow future steps; screenshots at 390, 768 and 1280 px are in `docs/screenshots/phase-1/`; the item is marked 🔄 and the owner has been asked. It is ticked only after the owner approves and the approval is in `DECISIONS.md`.
   - Components and tokens built here are first drafts in their final folders. P1-09 to P1-11 finish them; do not rebuild them from scratch.
-- [x] P1-09 Design tokens in `theme.css` and fonts (self-hosted). (a72fcf4)
+- [x] P1-09 Design tokens in `theme.css` and fonts (self-hosted). (a8fba30)
   - *Done when:* the approved tokens are final in `theme.css`; fonts load from `@fontsource` packages; no hex value appears outside `theme.css`.
-- [x] P1-10 Base UI components from §14.6 (Button, inputs, FormField, Badge, Card, Table, Tabs, Dialog, Toast, EmptyState, Skeleton, FileDrop). (f439d47)
+- [x] P1-10 Base UI components from §14.6 (Button, inputs, FormField, Badge, Card, Table, Tabs, Dialog, Toast, EmptyState, Skeleton, FileDrop). (3b045c8)
   - *Done when:* each component exists, uses only tokens, works with the keyboard, meets §14.8, and is shown on `/_design`.
-- [x] P1-11 Issue components: StatusBadge, PriorityMark, DeadlineMeter, IssueRow, IssueCard, IssueTimeline, EscalationPanel, LocationPicker, PhotoGallery. (0015223)
+- [x] P1-11 Issue components: StatusBadge, PriorityMark, DeadlineMeter, IssueRow, IssueCard, IssueTimeline, EscalationPanel, LocationPicker, PhotoGallery. (dac1dc6)
   - *Done when:* each component gets its rules only from `domain/` (deadline state from `sla.js`, eligibility from `escalation.js`); IssueTimeline shows hollow future steps; all are shown on `/_design`.
-- [x] P1-12 Seed data generators (§8): locations, categories, 85 students, coordinators, staff, admin, about 60 issues, the curated demo student + a test for the §8.2 minimums. (98b4c4f)
+- [x] P1-12 Seed data generators (§8): locations, categories, 85 students, coordinators, staff, admin, about 60 issues, the curated demo student + a test for the §8.2 minimums. (01fa55a)
   - *Done when:* the same seed always gives the same data; a test proves every §8.2 minimum and the exact seven §8.3 issues; no placeholder text and no repeated descriptions.
-- [x] P1-13 Mock layer: `db.js` with localStorage, axios mock adapter, handlers for the §12 endpoints, latency, auth and permission checks. (8fe902a)
+- [x] P1-13 Mock layer: `db.js` with localStorage, axios mock adapter, handlers for the §12 endpoints, latency, auth and permission checks. (e86826f)
   - *Done when:* every §12.1 endpoint answers with the §12 envelope and real status codes; illegal actions are refused by the mock itself; validation returns 422 with field errors; data survives a reload under `campusfix:mockdb:v1`; "Reset demo data" regenerates it.
-- [x] P1-14 Services (`services/api/*`) and react-query hooks. (cb36c2b)
+- [x] P1-14 Services (`services/api/*`) and react-query hooks. (c221626)
   - *Done when:* services return plain data and throw `ApiError`; each resource has hooks; no component imports from `mocks/`.
 
 **1b. Student experience**
 
-- [x] P1-15 Login page, auth flow, role redirect, protected routes, demo accounts helper. (6d0d403)
+- [x] P1-15 Login page, auth flow, role redirect, protected routes, demo accounts helper. (c28de95)
   - *Done when:* the page matches §13.1 (one generic error message, identifier format check, show/hide password); each role lands on its own home; wrong roles get `/403`; the demo helper appears only when `VITE_DEMO_MODE=true`.
-- [x] P1-16 App shell: sidebar, top bar, mobile bottom nav, notifications bell, "Reset demo data". (5b46c91)
+- [x] P1-16 App shell: sidebar, top bar, mobile bottom nav, notifications bell, "Reset demo data". (2a381bb)
   - *Done when:* the layout follows the §14.5 breakpoints; the bell shows the unread count; "Reset demo data" appears only in demo mode.
-- [x] P1-17 Student dashboard. (f73ed67)
+- [x] P1-17 Student dashboard. (5aecec5)
   - *Done when:* every block in the §13.1 student dashboard spec is present, with loading, empty and error states.
-- [x] P1-18 Report issue form: validation, mandatory photos, cascading location, duplicate panel and "Me too", success screen. (7cb663c)
+- [x] P1-18 Report issue form: validation, mandatory photos, cascading location, duplicate panel and "Me too", success screen. (64b34eb)
   - *Done when:* every §7 rule holds (fields, photo rules and downscaling, duplicate panel, the 5-open-reports limit), the first invalid field gets focus, unsaved changes are confirmed before leaving, and the success screen matches §13.1.
-- [x] P1-19 My complaints: tabs, filters in the URL, table on desktop and cards on mobile, pagination. (6304353)
+- [x] P1-19 My complaints: tabs, filters in the URL, table on desktop and cards on mobile, pagination. (b134a5e)
   - *Done when:* tabs, filters, search and sort match §13.1 and live in the URL; Back restores them; 20 per page.
-- [x] P1-20 Issue detail: gallery, details, timeline, actions panel, comments. (76cc6e3)
+- [x] P1-20 Issue detail: gallery, details, timeline, actions panel, comments. (e5fae8e)
   - *Done when:* the page matches §13.1; the actions panel shows only what `getAvailableActions()` returns; other students' issues hide the reporter (§3.1).
-- [x] P1-21 Escalation flow, plus confirm-fix and reopen flows. (8490e30)
+- [x] P1-21 Escalation flow, plus confirm-fix and reopen flows. (f2fd0f3)
   - *Done when:* the escalation dialog, the muted "available on" line, "Yes, it's fixed" and "Not fixed" follow §4.2 and §6; every action adds a timeline event.
-- [x] P1-22 Notifications page. (0edab12)
+- [x] P1-22 Notifications page. (f90e0e7)
   - *Done when:* notifications are grouped by day, unread items are marked, "Mark all as read" works, and the bell count updates.
-- [x] P1-23 Not found and Forbidden pages. (6d0d403)
+- [x] P1-23 Not found and Forbidden pages. (c28de95)
   - *Done when:* both pages explain what happened in the §14.9 voice and offer a way back.
 
 **1c. Coordinator experience**
 
-- [x] P1-24 Coordinator dashboard. (e64e2da)
+- [x] P1-24 Coordinator dashboard. (d218d60)
   - *Done when:* counts, the escalated list (level 2 first), the CSS workload bars and the staff load table match §13.1.
-- [x] P1-25 Coordinator issue queue. (65930eb)
+- [x] P1-25 Coordinator issue queue. (c4d39c4)
   - *Done when:* the five saved filter tabs from §13.1 work, filters live in the URL, and the coordinator sees only their own categories.
-- [x] P1-26 Coordinator issue detail: verify, reject, assign, start, resolve, acknowledge escalation. (d198b0b)
+- [x] P1-26 Coordinator issue detail: verify, reject, assign, start, resolve, acknowledge escalation. (adb7a56)
   - *Done when:* each form follows §4.2 and §6.3 (the priority picker shows the computed deadline, the assign list shows each person's load), and the student sees each change on their timeline.
 
 **1d. Phase 1 sign-off**
 
-- [x] P1-27 Full walkthrough: log in as `2599900000001`, see every state in §8.3, report a new issue with a photo, verify and assign it as the coordinator, then see the updated timeline as the student. (1f1c1de)
-- [x] P1-28 Responsive pass at 360, 390, 768, 1024, 1280 and 1440 px, with screenshots in `docs/screenshots/phase-1/`. (b1fe4d7)
-- [x] P1-29 Keyboard-only pass of the student flow and a contrast check. (5bca7fd)
+- [x] P1-27 Full walkthrough: log in as `2599900000001`, see every state in §8.3, report a new issue with a photo, verify and assign it as the coordinator, then see the updated timeline as the student. (3185487)
+- [x] P1-28 Responsive pass at 360, 390, 768, 1024, 1280 and 1440 px, with screenshots in `docs/screenshots/phase-1/`. (364f34c)
+- [x] P1-29 Keyboard-only pass of the student flow and a contrast check. (bab0b85)
 - [x] P1-30 Owner approves Phase 1.
 
 **Added during work**
 
-- [x] P1-27a Browser walkthrough of P1-27 by hand (reason: P1-27 was ticked from an automated test only; see docs/reviews/2026-12-22-review-p1-11-to-p1-27.md). (b1fe4d7)
-- [x] P1-27b Review fixes after the agent switch: phone and tablet overflow, empty-state text, queue table, search history, wording, Prettier. (968c557)
+- [x] P1-27a Browser walkthrough of P1-27 by hand (reason: P1-27 was ticked from an automated test only; see docs/reviews/2026-12-22-review-p1-11-to-p1-27.md). (364f34c)
+- [x] P1-27b Review fixes after the agent switch: phone and tablet overflow, empty-state text, queue table, search history, wording, Prettier. (5a7db00)
 
 ### Phase 2: Backend
 
 Run as one continuous pass (D-020): items in order, one commit each, a reviewer and tester subagent after each item.
 
-- [x] P2-01 Express app setup: structure, helmet, CORS, rate limiting, error handler. (2f12a0d)
-- [x] P2-02 Prisma schema (§20), first migration, seed script that reuses the Phase 1 generators. (2fa7a5f)
-- [x] P2-03 Auth: login, me, logout, bcrypt, JWT in an httpOnly cookie. (e66d737)
-- [x] P2-04 Categories and locations endpoints. (e43e6a7)
-- [x] P2-05 Issues: list, detail, create with Multer photo upload, edit. (2fe6c44)
-- [x] P2-06 Transitions endpoint using the shared lifecycle rules. (ea35244)
-- [x] P2-07 Escalations, comments, "Me too". (377f9f6)
-- [x] P2-08 Notifications and dashboards. (3f050f4)
-- [x] P2-09 API tests with Vitest + Supertest. (54c9d1c)
+- [x] P2-01 Express app setup: structure, helmet, CORS, rate limiting, error handler. (8798b82)
+- [x] P2-02 Prisma schema (§20), first migration, seed script that reuses the Phase 1 generators. (0a95e67)
+- [x] P2-03 Auth: login, me, logout, bcrypt, JWT in an httpOnly cookie. (ea46063)
+- [x] P2-04 Categories and locations endpoints. (d452cab)
+- [x] P2-05 Issues: list, detail, create with Multer photo upload, edit. (1029a4c)
+- [x] P2-06 Transitions endpoint using the shared lifecycle rules. (1dbf4db)
+- [x] P2-07 Escalations, comments, "Me too". (28347f6)
+- [x] P2-08 Notifications and dashboards. (0ffef1d)
+- [x] P2-09 API tests with Vitest + Supertest. (5462c06)
 - [x] P2-10 Owner approves Phase 2. (D-032)
 
 ### Phase 3: Integration
 
-- [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components. (4236bab)
-- [x] P3-02 Auto-close job and deadline notifications. (57eb088)
-- [x] P3-03 Full walkthrough against the real backend. (c6efe2b)
+- [x] P3-01 Set `VITE_USE_MOCK=false` and fix contract mismatches in services or the server, not in components. (9f79167)
+- [x] P3-02 Auto-close job and deadline notifications. (ab243ae)
+- [x] P3-03 Full walkthrough against the real backend. (e217a68)
 - [x] P3-04 Owner approves Phase 3. (D-032)
 
 ### Phase 4: Staff, admin and analytics
 
-- [x] P4-01 Staff work list and status updates. (1e5a1f0)
-- [x] P4-02 Admin: users, categories, locations. (1e5a1f0)
-- [x] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance. (1e5a1f0)
-- [x] P4-04 CSV export. (d797170)
+- [x] P4-01 Staff work list and status updates. (a9fb8d8)
+- [x] P4-02 Admin: users, categories, locations. (a9fb8d8)
+- [x] P4-03 Analytics with Recharts: open vs resolved, category and location trends, average resolution time, SLA compliance. (a9fb8d8)
+- [x] P4-04 CSV export. (4aef0bc)
 - [x] P4-05 Owner approves Phase 4. (D-032)
 
 ### Phase 5: Deployment and polish ← **current**
 
 - [ ] ⛔ P5-01 Deploy: Vercel (client), Render/Railway (server), Neon (database), Cloudinary (photos). (not needed now: the demo runs locally, D-026; setup is ready in docs/DEPLOYMENT.md)
-- [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices. (dab5327)
-- [x] P5-03 Demo script and final screenshots for the report. (dab5327)
+- [x] P5-02 Lighthouse ≥ 90 for accessibility and best practices. (63d114d)
+- [x] P5-03 Demo script and final screenshots for the report. (63d114d)
 - [x] P5-04 Owner approves the final version. (D-032)
 
 **Added during work**

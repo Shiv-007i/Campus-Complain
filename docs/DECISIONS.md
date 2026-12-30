@@ -51,7 +51,7 @@ Context: measured on `/_design`, `ink-3` (#7A766D) was 4.15:1 on paper and 3.81:
 Decision: **Proposed**, awaiting owner approval with P1-08. `ink-3` → #6B675E (5.17 paper, 5.63 surface, 4.74 surface-2). New `rule-strong` #8A857B for control borders and hollow timeline steps (≥ 3.09:1 everywhere); `rule` stays for dividers only. `@theme static` so every token reaches the page and `/_design` can measure it live. Motion tokens `animate-reveal` (180 ms) and `animate-enter` (160 ms). Heading face Fraunces (D-008), with Newsreader shown beside it on `/_design` for comparison.
 
 ## D-013 · 2026-12-22 · P1-08 visual direction approved
-Context: the owner reviewed `/_design` and `/_design/issue` (commit eee5c9f).
+Context: the owner reviewed `/_design` and `/_design/issue` (commit 52bad33).
 Decision: the "Campus Gazette" direction is approved, and with it the D-012 token changes (`ink-3` #6B675E, `rule-strong` #8A857B, `@theme static`, motion tokens) and Fraunces as the heading face (settles D-008; Newsreader is not used beyond the specimen). P1-09 to P1-11 finish the drafts. Approved by owner ("Approve design", 2026-12-22).
 
 ## D-014 · 2026-12-22 · Senior/implementer workflow through `docs/BRIEF.md`
