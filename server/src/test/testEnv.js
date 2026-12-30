@@ -3,7 +3,7 @@ export const TEST_ENV = {
   NODE_ENV: 'test',
   DATABASE_URL:
     process.env.TEST_DATABASE_URL ??
-    'postgresql://campusfix:campusfix@localhost:5434/campusfix_test',
+    'mongodb://localhost:27018/campusfix_test?replicaSet=rs0&directConnection=true',
   JWT_SECRET: 'test-secret-only-used-by-vitest-0123456789',
   UPLOAD_DIR: 'uploads-test',
 }

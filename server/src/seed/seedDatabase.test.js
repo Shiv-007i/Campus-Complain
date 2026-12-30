@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { prisma } from '../db.js'
+import { nextIssueSeq } from '../issues/records.js'
 import { seedDatabase } from './seedDatabase.js'
 
 const NOW = new Date('2026-12-22T06:30:00.000Z')
@@ -45,9 +46,7 @@ describe('seedDatabase (P2-02)', () => {
 
   it('continues issue numbering after the seeded issues', async () => {
     const max = await prisma.issue.aggregate({ _max: { seq: true } })
-    const [{ nextval }] =
-      await prisma.$queryRaw`SELECT nextval(pg_get_serial_sequence('"Issue"', 'seq'))::int AS nextval`
-    expect(nextval).toBe(max._max.seq + 1)
+    expect(await nextIssueSeq(prisma)).toBe(max._max.seq + 1)
   })
 
   it('can run twice (reseed wipes the old rows first)', async () => {

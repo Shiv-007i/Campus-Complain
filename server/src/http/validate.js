@@ -3,11 +3,11 @@ import { validationError } from './errors.js'
 
 const MAX_PAGE = 100_000
 
-/** Search text for a Prisma `contains`, where % and _ would match anything. */
+/** Search text for a Prisma `contains`, which MongoDB reads as a regular expression. */
 export const readSearch = (value) =>
   String(value ?? '')
     .trim()
-    .replace(/[\\%_]/g, '\\$&')
+    .replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
 
 /** A page number from the query string: 1 when missing or nonsense. */
 export const readPage = (value) => Math.min(MAX_PAGE, Math.max(1, Math.trunc(Number(value)) || 1))

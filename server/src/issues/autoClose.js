@@ -6,7 +6,7 @@ import {
   SYSTEM_ROLE,
 } from '@/domain/constants.js'
 import { canTransition } from '@/domain/lifecycle.js'
-import { prisma } from '../db.js'
+import { inTransaction, prisma } from '../db.js'
 import { notify, recordEvent } from './records.js'
 import { toDomainIssue } from './view.js'
 
@@ -25,7 +25,7 @@ export async function closeStaleResolved(now = new Date()) {
   for (const row of stale) {
     const system = { role: SYSTEM_ROLE }
     if (!canTransition(toDomainIssue(row), ISSUE_STATUS.CLOSED, system, now).allowed) continue
-    await prisma.$transaction(async (tx) => {
+    await inTransaction(async (tx) => {
       // Only close it if nobody else changed it in the meantime.
       const { count } = await tx.issue.updateMany({
         where: { id: row.id, status: ISSUE_STATUS.RESOLVED },

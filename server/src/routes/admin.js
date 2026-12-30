@@ -9,7 +9,7 @@ import {
   updateUserSchema,
 } from '@/domain/adminSchemas.js'
 import { ERROR_CODE, ROLE, TERMINAL_STATUSES, WORK_STATUSES } from '@/domain/constants.js'
-import { prisma } from '../db.js'
+import { inTransaction, prisma } from '../db.js'
 import { conflict, notFound, validationError } from '../http/errors.js'
 import { parseOrThrow, readPage, readSearch } from '../http/validate.js'
 import { requireRole } from '../middleware/auth.js'
@@ -25,8 +25,9 @@ const open = { status: { notIn: [...TERMINAL_STATUSES] } }
 const uniqueOr422 = (field, message) => (err) => {
   if (err.code === 'P2025') throw validationError({ categoryIds: 'This category no longer exists' })
   if (err.code !== 'P2002') throw err
-  const target = [err.meta?.target ?? field].flat()
-  throw validationError({ [target[0]]: message })
+  // MongoDB names the index, e.g. "User_email_key"; the field is the middle part.
+  const taken = /^[^_]+_(\w+)_key$/.exec(err.meta?.target)?.[1] ?? field
+  throw validationError({ [taken]: message })
 }
 
 // ── Users ───────────────────────────────────────────────────────────────────
@@ -189,12 +190,10 @@ async function setCoordinator(tx, categoryId, coordinatorId) {
 
 adminRouter.post('/categories', async (req, res) => {
   const { id, name, coordinatorId } = parseOrThrow(createCategorySchema, req.body)
-  await prisma
-    .$transaction(async (tx) => {
-      await tx.category.create({ data: { id, name, icon: 'circle-help' } })
-      await setCoordinator(tx, id, coordinatorId)
-    })
-    .catch(uniqueOr422('id', 'This code is already used'))
+  await inTransaction(async (tx) => {
+    await tx.category.create({ data: { id, name, icon: 'circle-help' } })
+    await setCoordinator(tx, id, coordinatorId)
+  }).catch(uniqueOr422('id', 'This code is already used'))
   res.status(201).json({ data: { id } })
 })
 
@@ -202,7 +201,7 @@ adminRouter.patch('/categories/:id', async (req, res) => {
   const { id } = req.params
   if (!(await prisma.category.findUnique({ where: { id } }))) throw notFound('Category not found.')
   const { name, coordinatorId } = parseOrThrow(updateCategorySchema, req.body)
-  await prisma.$transaction(async (tx) => {
+  await inTransaction(async (tx) => {
     if (name) await tx.category.update({ where: { id }, data: { name } })
     if (coordinatorId) await setCoordinator(tx, id, coordinatorId)
   })

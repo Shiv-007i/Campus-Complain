@@ -12,7 +12,8 @@ Next step: none. Ask the owner before building anything new.
 The server and website run without a window; `-Stop` ends them, and `server.log` and `website.log` hold their output.
 How to run: `powershell -ExecutionPolicy Bypass -File .\start-demo.ps1` (add `-Fresh` for new demo data).
 It serves the built website. For development use `npm run dev` in `server/` and `client/` instead.
-- PostgreSQL is the container campusfix-db on port 5434 (5432 and 5433 belong to another project; do not touch).
+- On the `mongodb` branch the database is the container campusfix-mongo on port 27018. `master` still uses PostgreSQL (campusfix-db, port 5434).
+- After switching branches, copy `DATABASE_URL` from `server/.env.example` and run `npm install`, `npx prisma generate` and `npm run db:push` in `server/`.
 - `server/.env` and `client/.env` are git-ignored; copy the `.env.example` files if they are missing.
 
 Watch out:

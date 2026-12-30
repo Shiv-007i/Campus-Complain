@@ -5,15 +5,16 @@ All four services have a free plan. Do them in this order.
 
 | Part | Service | Setup file |
 |---|---|---|
-| Database | Neon | none |
+| Database | MongoDB Atlas | none |
 | Photos | Cloudinary | none |
 | Server (API) | Render | `render.yaml` |
 | Website | Vercel | `client/vercel.json` |
 
-## 1. Neon (database)
+## 1. MongoDB Atlas (database)
 
-1. Sign in at neon.tech and create a project named `campusfix`.
-2. Copy the **direct** connection string (switch "Connection pooling" off). It starts with `postgresql://`.
+1. Sign in at mongodb.com/atlas, create a free cluster and a database user.
+2. Under **Network Access**, allow the server to connect.
+3. Copy the connection string and add the database name: `mongodb+srv://<user>:<password>@<cluster>/campusfix`.
 
 ## 2. Cloudinary (photos)
 
@@ -47,10 +48,10 @@ All four services have a free plan. Do them in this order.
 
 ## 5. Fill the database with the demo data (once)
 
-This **deletes everything** in that database and puts the demo data in. Run it on your computer, in `server/`, with the Neon address:
+This **deletes everything** in that database and puts the demo data in. Run it on your computer, in `server/`, with the Atlas address:
 
 ```powershell
-$env:DATABASE_URL = "<the Neon connection string>"; npm run db:seed
+$env:DATABASE_URL = "<the Atlas connection string>"; npm run db:seed
 ```
 
 Close that terminal afterwards, so later commands go to your local database again.

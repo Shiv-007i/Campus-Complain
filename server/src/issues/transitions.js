@@ -10,6 +10,7 @@ import {
   isTerminal,
 } from '@/domain/constants.js'
 import { getResolutionDeadline } from '@/domain/sla.js'
+import { isEmpty } from '../db.js'
 import { conflict, validationError } from '../http/errors.js'
 import { categoryCoordinatorId, clearStaffAlerts, notify, recordEvent } from './records.js'
 
@@ -199,7 +200,11 @@ export async function applyTransition(tx, { issue, to, action, input, viewer, no
   // colleague acting at the same moment gets a clear refusal instead of a double change.
   // The assignee is checked too, because a reassignment keeps the status.
   const { count } = await tx.issue.updateMany({
-    where: { id: issue.id, status: issue.status, assigneeId: issue.assigneeId },
+    where: {
+      id: issue.id,
+      status: issue.status,
+      ...(issue.assigneeId ? { assigneeId: issue.assigneeId } : isEmpty('assigneeId')),
+    },
     data: { ...plan.data, status: to },
   })
   if (count === 0) {

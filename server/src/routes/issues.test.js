@@ -62,9 +62,16 @@ describe('hostile requests', () => {
     expect((await student.get(url)).status).toBe(status)
   })
 
-  it('treats % and _ in a search as plain characters', async () => {
-    expect((await student.get('/api/issues?scope=public&q=%25')).body.data).toHaveLength(0)
-  })
+  it.each(['%', '_', '.', '(', '[', '*', '\\'])(
+    'treats %s in a search as a plain character',
+    async (q) => {
+      const res = await student.get(`/api/issues?scope=public&q=${encodeURIComponent(q)}`)
+      expect(res.status).toBe(200)
+      for (const { code, title, location } of res.body.data) {
+        expect([code, title, ...Object.values(location)].join(' ')).toContain(q)
+      }
+    },
+  )
 
   it('counts a line break in an upload as one character, as the form does', async () => {
     const res = await report(student, { photo: null }).field(
@@ -173,6 +180,18 @@ describe('issues: list, detail, create, edit (P2-05)', () => {
     const res = await report(student)
     expect(res.status).toBe(409)
     expect(res.body.error.code).toBe('LIMIT_REACHED')
+  })
+
+  it('keeps the limit and gives every report its own code when many arrive at once', async () => {
+    const eager = await signIn(['2599900000003', 'Student@123'])
+    const waiting = await prisma.issue.count({
+      where: { reporterId: 'stu_003', status: 'REPORTED' },
+    })
+    const sent = await Promise.all(Array.from({ length: 7 }, () => report(eager)))
+    const created = sent.filter((res) => res.status === 201)
+    expect(created).toHaveLength(5 - waiting)
+    expect(sent.filter((res) => res.status === 409)).toHaveLength(7 - created.length)
+    expect(new Set(created.map((res) => res.body.data.code)).size).toBe(created.length)
   })
 
   it('only coordinators are refused when reporting', async () => {

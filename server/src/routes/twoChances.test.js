@@ -31,13 +31,25 @@ const move = (agent, code, body) => agent.post(`/api/issues/${code}/transitions`
 const send = (agent, code, body) => agent.post(`/api/issues/${code}/escalations`).send(body)
 const read = async (agent, code) => (await agent.get(`/api/issues/${code}`)).body.data
 /** Moves every clock of the issue back, as if that many hours had passed. */
-const pass = (code, hours) =>
-  prisma.$executeRaw`UPDATE "Issue" SET
-    "reportedAt" = "reportedAt" - make_interval(hours => ${hours}::int),
-    "verifiedAt" = "verifiedAt" - make_interval(hours => ${hours}::int),
-    "resolvedAt" = "resolvedAt" - make_interval(hours => ${hours}::int),
-    "lastEscalatedAt" = "lastEscalatedAt" - make_interval(hours => ${hours}::int)
-    WHERE "code" = ${code}`
+const pass = async (code, hours) => {
+  const { updatedAt, ...clocks } = await prisma.issue.findUnique({
+    where: { code },
+    select: {
+      reportedAt: true,
+      verifiedAt: true,
+      resolvedAt: true,
+      lastEscalatedAt: true,
+      updatedAt: true,
+    },
+  })
+  const earlier = Object.entries(clocks)
+    .filter(([, at]) => at)
+    .map(([field, at]) => [field, new Date(at.getTime() - hours * 3_600_000)])
+  await prisma.issue.update({
+    where: { code },
+    data: { ...Object.fromEntries(earlier), updatedAt },
+  })
+}
 const alertsFor = (userId, code) =>
   prisma.notification.findMany({
     where: { userId, issue: { code } },

@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt'
 import { CATEGORIES } from '@/domain/constants.js'
 import { createSeedData } from '@/mocks/data/seed.js'
+import { setIssueSeq } from '../issues/records.js'
 
 const BCRYPT_ROUNDS = 10
 const SEQ_FROM_CODE = (code) => Number(code.split('-').pop())
@@ -153,7 +154,7 @@ export async function seedDatabase(prisma, now = new Date()) {
       await tx.notification.createMany({ data: data.notifications })
 
       // New reports continue numbering after the seeded ones.
-      await tx.$executeRaw`SELECT setval(pg_get_serial_sequence('"Issue"', 'seq'), (SELECT MAX(seq) FROM "Issue"))`
+      await setIssueSeq(tx, Math.max(...data.issues.map((i) => SEQ_FROM_CODE(i.code))))
     },
     { timeout: 60_000 },
   )

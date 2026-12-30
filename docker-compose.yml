@@ -1,21 +1,23 @@
-# Local PostgreSQL for Phase 2 (D-021). Start it with: docker compose up -d
-# The user and password are for this local container only; production uses Neon (Phase 5).
+# Local MongoDB. Start it with: docker compose up -d --wait
+# Transactions need a replica set, so this is a set with one member; the health check creates it.
 services:
   db:
-    image: postgres:17-alpine
-    container_name: campusfix-db
-    environment:
-      POSTGRES_USER: campusfix
-      POSTGRES_PASSWORD: campusfix
-      POSTGRES_DB: campusfix
+    image: mongo:8
+    container_name: campusfix-mongo
+    command: ['--replSet', 'rs0', '--bind_ip_all']
     ports:
-      - '5434:5432' # 5434 on this PC, so it never clashes with another PostgreSQL
+      - '127.0.0.1:27018:27017' # 27018 on this PC, so it never clashes with an installed MongoDB
     volumes:
-      - campusfix-db:/var/lib/postgresql/data
+      - campusfix-mongo:/data/db
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U campusfix']
-      interval: 2s
-      retries: 15
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }) }; if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 3s
+      retries: 20
 
 volumes:
-  campusfix-db:
+  campusfix-mongo:

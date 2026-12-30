@@ -1,6 +1,16 @@
 import { ERROR_CODE } from '@/domain/constants.js'
 import { ApiError, SERVER_ERROR_CODE } from '../http/errors.js'
 
+/** MongoDB cannot search for a NUL character; only a hand-made address contains one. */
+export function rejectNul(req, _res, next) {
+  const bad = req.originalUrl.includes('%00')
+  next(
+    bad
+      ? new ApiError(400, ERROR_CODE.VALIDATION_ERROR, 'The request contains an invalid character.')
+      : undefined,
+  )
+}
+
 /** Any request that matched no route. */
 export function notFoundHandler(req, _res, next) {
   next(new ApiError(404, ERROR_CODE.NOT_FOUND, `No route for ${req.method} ${req.path}.`))
@@ -36,14 +46,7 @@ export function errorHandler(err, _req, res, _next) {
       .json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request could not be read.'))
   }
 
-  // PostgreSQL text cannot hold a NUL character; only a hand-made request contains one.
-  if (err.message?.includes('invalid byte sequence for encoding')) {
-    return res
-      .status(400)
-      .json(envelope(ERROR_CODE.VALIDATION_ERROR, 'The request contains an invalid character.'))
-  }
-
-  // Unexpected: log it here, but never send internals (stack, SQL) to the client.
+  // Unexpected: log it here, but never send internals (stack, queries) to the client.
   console.error(err)
   return res
     .status(500)

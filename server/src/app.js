@@ -7,7 +7,7 @@ import path from 'node:path'
 import { SESSION_COOKIE, readSession } from './auth/session.js'
 import { config } from './config.js'
 import { ApiError, SERVER_ERROR_CODE } from './http/errors.js'
-import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
+import { errorHandler, notFoundHandler, rejectNul } from './middleware/errorHandler.js'
 import { apiRouter } from './routes/index.js'
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000
@@ -56,7 +56,7 @@ export function createApp() {
       setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
     }),
   )
-  app.use('/api', apiRouter)
+  app.use('/api', rejectNul, apiRouter)
   app.use(notFoundHandler)
   app.use(errorHandler)
   return app

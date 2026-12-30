@@ -76,7 +76,7 @@ An open page shows a new alert by itself within about 10 seconds.
 - **How is the login protected?** Passwords are hashed with bcrypt. The session is a signed token in an httpOnly cookie, which page scripts cannot read. Ten wrong passwords in 15 minutes block that account from that network.
 - **What if the student never confirms?** A job on the server closes the issue 72 hours after it was resolved.
 - **Two people act at the same moment?** The change is written only if the issue is still in the state that person saw; the second one gets a clear message.
-- **Why PostgreSQL?** The data is relational: issues belong to rooms, categories and people, and the analytics group by them.
+- **Why MongoDB?** An issue is a document with optional parts (rating, rejection reason, admin answer), which fits MongoDB well. Changes that touch several collections run in a transaction, so they are saved together or not at all.
 
 ## If something goes wrong
 

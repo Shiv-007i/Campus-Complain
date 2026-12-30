@@ -50,7 +50,7 @@ Invoke-Step 'Starting the database (Docker Desktop must be running)...' {
 Push-Location "$root\server"
 try {
     if ($Fresh) { Invoke-Step 'Loading fresh demo data...' { npm run db:reset } }
-    else { Invoke-Step 'Checking the database tables...' { npx prisma migrate deploy } }
+    else { Invoke-Step 'Checking the database collections...' { npx prisma db push --skip-generate } }
 }
 finally { Pop-Location }
 

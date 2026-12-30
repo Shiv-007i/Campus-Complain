@@ -13,9 +13,9 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "db:up": "docker compose -f ../docker-compose.yml up -d",
-    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
     "db:seed": "prisma db seed",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "prisma db push --force-reset && prisma db seed"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

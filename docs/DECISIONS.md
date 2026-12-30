@@ -166,3 +166,11 @@ Decision: we took the ideas, not the material: no logo, image, text, font file o
 - Motion from Arboresens: titles rise word by word (the name letter by letter) from behind an edge, panels unroll, links draw their line, arrows swap, timeline steps slide in on scroll. One curve: `cubic-bezier(0.07, 0.36, 0.11, 0.99)`.
 - Left out on purpose: its loading screen, its smooth-scroll library (D-018) and fading text on scroll, which was too pale to read.
 Requested by the owner.
+
+## D-034 · 2026-12-30 · MongoDB on the `mongodb` branch
+Context: Experiment 10 needs a MongoDB + Express project. Asked what to do, the submitter chose to convert this project on a separate branch.
+Decision: Prisma stays and its provider becomes MongoDB, so the routes keep their shape. `master` keeps PostgreSQL.
+- Issue numbers come from a `Counter` document, because MongoDB has no auto-increment.
+- Transactions that clash are run again (`inTransaction`), because MongoDB refuses the later one instead of making it wait. Transactions need a replica set.
+- "No value" filters use `isEmpty`, because a missing field is not the same as null.
+- Search text is escaped, because MongoDB reads it as a regular expression.

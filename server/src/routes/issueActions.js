@@ -22,7 +22,7 @@ import {
   commentSchema,
 } from '@/domain/schemas.js'
 import { getResolutionDeadline } from '@/domain/sla.js'
-import { prisma } from '../db.js'
+import { inTransaction, isEmpty, prisma } from '../db.js'
 import { conflict, forbidden, notFound, validationError } from '../http/errors.js'
 import { parseOrThrow } from '../http/validate.js'
 import { categoryCoordinatorId, findIssueOr404, notify, recordEvent } from '../issues/records.js'
@@ -105,54 +105,52 @@ issueActionsRouter.post('/:idOrCode/escalations', acceptPhotos, async (req, res)
   const { title, body: alert, event, note } = describeEscalation(issue, level, input)[kind]
   const [photoUrl = null] = photo ? await savePhotos([photo]) : []
 
-  await prisma
-    .$transaction(async (tx) => {
-      if (kind === K.STUDENT_APPLICATION && issue.status === S.RESOLVED) {
-        // The fix was bad again: the job goes back to the staff while the admin reads.
-        await applyTransition(tx, {
-          issue,
-          to: S.ASSIGNED,
-          action: ACTION.REOPEN,
-          input: { note: 'Not fixed. The student has written to the admin.' },
-          viewer,
-          now,
-        })
-      } else {
-        // The status never changes (§6.2). Comparing updatedAt stops a double submit and
-        // an escalation of an issue that someone changed a moment ago.
-        const { count } = await tx.issue.updateMany({
-          where: { id: issue.id, status: issue.status, updatedAt: new Date(issue.updatedAt) },
-          data:
-            kind === K.COORDINATOR_REQUEST
-              ? { updatedAt: now }
-              : { escalationLevel: level, lastEscalatedAt: now },
-        })
-        if (count === 0) {
-          throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was changed a moment ago. Reload it.')
-        }
-      }
-      await tx.escalation.create({
-        data: { issueId: issue.id, kind, level, ...input, photoUrl, createdAt: now },
+  await inTransaction(async (tx) => {
+    if (kind === K.STUDENT_APPLICATION && issue.status === S.RESOLVED) {
+      // The fix was bad again: the job goes back to the staff while the admin reads.
+      await applyTransition(tx, {
+        issue,
+        to: S.ASSIGNED,
+        action: ACTION.REOPEN,
+        input: { note: 'Not fixed. The student has written to the admin.' },
+        viewer,
+        now,
       })
-      await recordEvent(tx, issue.id, event, viewer, { note })
-      for (const recipient of await recipientsOf(tx, issue, kind)) {
-        await notify(tx, recipient, N.ESCALATED, issue.id, title, alert)
+    } else {
+      // The status never changes (§6.2). Comparing updatedAt stops a double submit and
+      // an escalation of an issue that someone changed a moment ago.
+      const { count } = await tx.issue.updateMany({
+        where: { id: issue.id, status: issue.status, updatedAt: new Date(issue.updatedAt) },
+        data:
+          kind === K.COORDINATOR_REQUEST
+            ? { updatedAt: now }
+            : { escalationLevel: level, lastEscalatedAt: now },
+      })
+      if (count === 0) {
+        throw conflict(ERROR_CODE.NOT_ELIGIBLE, 'This issue was changed a moment ago. Reload it.')
       }
-      if (kind === K.STUDENT_APPLICATION) {
-        await notify(
-          tx,
-          await categoryCoordinatorId(tx, issue.categoryId),
-          N.ESCALATED,
-          issue.id,
-          'The student went to the admin',
-          `${issue.code} was not solved after ${level} chances. Please keep working on it.`,
-        )
-      }
+    }
+    await tx.escalation.create({
+      data: { issueId: issue.id, kind, level, ...input, photoUrl, createdAt: now },
     })
-    .catch(async (err) => {
-      if (photoUrl) await deletePhotoFiles([photoUrl])
-      throw err
-    })
+    await recordEvent(tx, issue.id, event, viewer, { note })
+    for (const recipient of await recipientsOf(tx, issue, kind)) {
+      await notify(tx, recipient, N.ESCALATED, issue.id, title, alert)
+    }
+    if (kind === K.STUDENT_APPLICATION) {
+      await notify(
+        tx,
+        await categoryCoordinatorId(tx, issue.categoryId),
+        N.ESCALATED,
+        issue.id,
+        'The student went to the admin',
+        `${issue.code} was not solved after ${level} chances. Please keep working on it.`,
+      )
+    }
+  }).catch(async (err) => {
+    if (photoUrl) await deletePhotoFiles([photoUrl])
+    throw err
+  })
   await sendDetail(res, issue.id, viewer, 201)
 })
 
@@ -194,13 +192,13 @@ issueActionsRouter.post('/:idOrCode/escalations/:escId/ack', async (req, res) =>
     esc.kind
   ]
 
-  await prisma.$transaction(async (tx) => {
+  await inTransaction(async (tx) => {
     const { count } = await tx.escalation.updateMany({
       // One answer covers every reminder still waiting.
       where:
         esc.kind === K.REMINDER
-          ? { issueId: issue.id, kind: K.REMINDER, ackAt: null }
-          : { id: esc.id, ackAt: null },
+          ? { issueId: issue.id, kind: K.REMINDER, ...isEmpty('ackAt') }
+          : { id: esc.id, ...isEmpty('ackAt') },
       data: {
         ackById: viewer.id,
         ackNote: answer.note,
@@ -230,7 +228,7 @@ issueActionsRouter.post('/:idOrCode/priority', async (req, res) => {
   }
   const change = `${PRIORITY_LABEL[issue.priority]} to ${PRIORITY_LABEL[priority]}`
 
-  await prisma.$transaction(async (tx) => {
+  await inTransaction(async (tx) => {
     const { count } = await tx.issue.updateMany({
       where: { id: issue.id, status: issue.status, priority: issue.priority },
       data: { priority, resolutionDeadline: getResolutionDeadline(issue.verifiedAt, priority) },
@@ -265,7 +263,7 @@ issueActionsRouter.post('/:idOrCode/comments', async (req, res) => {
   }
   const { body } = parseOrThrow(commentSchema, req.body)
 
-  const comment = await prisma.$transaction(async (tx) => {
+  const comment = await inTransaction(async (tx) => {
     const created = await tx.comment.create({
       data: { issueId: issue.id, authorId: viewer.id, body },
       include: { author: { select: { id: true, name: true, role: true } } },
@@ -315,11 +313,12 @@ issueActionsRouter.post('/:idOrCode/me-too', async (req, res) => {
   if (existing) {
     await prisma.affectedUser.deleteMany({ where: { issueId: issue.id, userId: viewer.id } })
   } else {
-    // skipDuplicates: a double click still counts once per student.
-    await prisma.affectedUser.createMany({
-      data: [{ issueId: issue.id, userId: viewer.id }],
-      skipDuplicates: true,
-    })
+    // The unique index makes a double click count once per student.
+    await prisma.affectedUser
+      .create({ data: { issueId: issue.id, userId: viewer.id } })
+      .catch((err) => {
+        if (err.code !== 'P2002') throw err
+      })
   }
   const affectedCount = await prisma.affectedUser.count({ where: { issueId: issue.id } })
   res.json({ data: { affectedCount, viewerAffected: !existing } })

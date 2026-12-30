@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -89,7 +89,7 @@ enum NotificationType {
 }
 
 model User {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @map("_id")
   role         Role
   identifier   String   @unique // roll number or staff ID
   name         String
@@ -105,7 +105,8 @@ model User {
   createdAt    DateTime @default(now())
 
   // Categories a coordinator handles (§3.2) or a staff member works on.
-  categories    Category[]
+  categoryIds   String[]
+  categories    Category[]     @relation(fields: [categoryIds], references: [id])
   reported      Issue[]        @relation("reporter")
   assigned      Issue[]        @relation("assignee")
   events        IssueEvent[]
@@ -116,15 +117,16 @@ model User {
 }
 
 model Category {
-  id     String  @id // ELEC, PLMB, ...
-  name   String
-  icon   String
-  users  User[]
-  issues Issue[]
+  id      String   @id @map("_id") // ELEC, PLMB, ...
+  name    String
+  icon    String
+  userIds String[]
+  users   User[]   @relation(fields: [userIds], references: [id])
+  issues  Issue[]
 }
 
 model Block {
-  id       String  @id
+  id       String  @id @map("_id")
   position Int     @default(0) // display order from the location list (§7.3)
   code     String  @unique
   name     String
@@ -132,7 +134,7 @@ model Block {
 }
 
 model Floor {
-  id       String @id
+  id       String @id @map("_id")
   position Int    @default(0)
   label    String
   blockId  String
@@ -141,7 +143,7 @@ model Floor {
 }
 
 model Room {
-  id       String  @id
+  id       String  @id @map("_id")
   position Int     @default(0)
   code     String  @unique
   name     String
@@ -151,10 +153,10 @@ model Room {
 }
 
 model Issue {
-  id                   String        @id @default(cuid())
-  // Running number behind the human code CF-YYYY-NNNN; the database hands it out,
-  // so two reports sent at the same moment can never get the same code.
-  seq                  Int           @unique @default(autoincrement())
+  id                   String        @id @default(cuid()) @map("_id")
+  // Running number behind the human code CF-YYYY-NNNN, taken from the Counter collection
+  // (nextIssueSeq), so two reports sent at the same moment can never get the same code.
+  seq                  Int           @unique
   code                 String        @unique
   title                String
   description          String
@@ -188,7 +190,7 @@ model Issue {
   room          Room           @relation(fields: [roomId], references: [id])
   reporter      User           @relation("reporter", fields: [reporterId], references: [id])
   assignee      User?          @relation("assignee", fields: [assigneeId], references: [id])
-  duplicateOf   Issue?         @relation("duplicates", fields: [duplicateOfId], references: [id])
+  duplicateOf   Issue?         @relation("duplicates", fields: [duplicateOfId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   duplicates    Issue[]        @relation("duplicates")
   photos        IssuePhoto[]
   events        IssueEvent[]
@@ -207,7 +209,7 @@ model Issue {
 }
 
 model IssuePhoto {
-  id        String    @id @default(cuid())
+  id        String    @id @default(cuid()) @map("_id")
   issueId   String
   url       String
   kind      PhotoKind
@@ -218,7 +220,7 @@ model IssuePhoto {
 }
 
 model IssueEvent {
-  id         String       @id @default(cuid())
+  id         String       @id @default(cuid()) @map("_id")
   issueId    String
   type       EventType
   fromStatus IssueStatus?
@@ -233,7 +235,7 @@ model IssueEvent {
 }
 
 model Comment {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   issueId   String
   authorId  String
   body      String
@@ -245,7 +247,7 @@ model Comment {
 }
 
 model Escalation {
-  id        String         @id @default(cuid())
+  id        String         @id @default(cuid()) @map("_id")
   issueId   String
   kind      EscalationKind @default(REMINDER)
   level     Int
@@ -268,17 +270,18 @@ model Escalation {
 
 // "Me too" (§7.5): one row per student per issue.
 model AffectedUser {
+  id        String   @id @default(cuid()) @map("_id")
   issueId   String
   userId    String
   createdAt DateTime @default(now())
   issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id])
 
-  @@id([issueId, userId])
+  @@unique([issueId, userId])
 }
 
 model Notification {
-  id        String           @id @default(cuid())
+  id        String           @id @default(cuid()) @map("_id")
   userId    String
   type      NotificationType
   issueId   String?
@@ -292,4 +295,10 @@ model Notification {
   @@index([userId, createdAt])
   @@index([userId, read])
   @@index([issueId])
+}
+
+// Running numbers: MongoDB has no auto-increment. One document per sequence.
+model Counter {
+  id    String @id @map("_id")
+  value Int
 }

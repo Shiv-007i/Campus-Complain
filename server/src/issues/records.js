@@ -8,6 +8,27 @@ import { ISSUE_DETAIL_INCLUDE } from './view.js'
  * saved together or not at all.
  */
 
+const ISSUE_COUNTER = 'issue'
+
+/** The next issue number. Two transactions asking at once conflict, and inTransaction retries. */
+export async function nextIssueSeq(tx) {
+  const { value } = await tx.counter.upsert({
+    where: { id: ISSUE_COUNTER },
+    create: { id: ISSUE_COUNTER, value: 1 },
+    update: { value: { increment: 1 } },
+  })
+  return value
+}
+
+/** New reports continue numbering after `value` (used by the seed). */
+export function setIssueSeq(tx, value) {
+  return tx.counter.upsert({
+    where: { id: ISSUE_COUNTER },
+    create: { id: ISSUE_COUNTER, value },
+    update: { value },
+  })
+}
+
 /** Adds a timeline entry (§4.2: every change creates an IssueEvent). */
 export function recordEvent(tx, issueId, type, actor, { fromStatus, toStatus, note } = {}) {
   return tx.issueEvent.create({

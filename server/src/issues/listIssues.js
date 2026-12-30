@@ -7,7 +7,7 @@ import {
   isTerminal,
 } from '@/domain/constants.js'
 import { getDeadlineInfo } from '@/domain/sla.js'
-import { prisma } from '../db.js'
+import { isEmpty, prisma } from '../db.js'
 import { readPage, readSearch } from '../http/validate.js'
 import { ISSUE_INCLUDE, presentIssue, toDomainIssue } from './view.js'
 
@@ -33,7 +33,7 @@ function buildWhere(viewer, query) {
   if (scope === 'trade') {
     and.push({
       categoryId: { in: viewer.categoryIds },
-      assigneeId: null,
+      ...isEmpty('assigneeId'),
       status: { in: [S.REPORTED, S.VERIFIED] },
     })
   }

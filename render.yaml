@@ -7,7 +7,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci --prefix client && npm ci --include=dev --prefix server && cd server && npx prisma generate
-    startCommand: cd server && npx prisma migrate deploy && npm start
+    startCommand: cd server && npx prisma db push --skip-generate && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
@@ -18,7 +18,7 @@ services:
         generateValue: true
       - key: CLIENT_ORIGIN # the Vercel address, for example https://campusfix.vercel.app
         sync: false
-      - key: DATABASE_URL # from Neon
+      - key: DATABASE_URL # from MongoDB Atlas
         sync: false
       - key: CLOUDINARY_URL # from Cloudinary
         sync: false
